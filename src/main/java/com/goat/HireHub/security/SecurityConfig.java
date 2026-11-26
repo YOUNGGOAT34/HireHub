@@ -18,12 +18,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
-//
-//    private final JwtAuthenticationFilter jwtAuthenticationFilter;
-//
-//    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-//        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-//    }
+
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    public SecurityConfig(JwtAuthenticationFilter authenticationFilter){
+         this.jwtAuthenticationFilter=authenticationFilter;
+    }
+
+
 //
 //    @Bean // Registers BCryptPasswordEncoder in Spring's application context
 //    public PasswordEncoder passwordEncoder() {
@@ -90,9 +92,8 @@ public class SecurityConfig {
                                    .requestMatchers("/auth/**").permitAll()
 //                                   .requestMatchers(HttpMethod.GET,"/jobs/**","/companies/**").permitAll()
 //                                   .requestMatchers("/swagger-ui.html","/swagger-ui/**","/v3/api-docs/**").permitAll()
-                                   .anyRequest().authenticated());
-//                 .addFilterBefore(jwtAuthenticationFilter,UsernamePasswordAuthenticationFilter.class);
-
+                                   .anyRequest().authenticated())
+                 .addFilterBefore(jwtAuthenticationFilter,UsernamePasswordAuthenticationFilter.class);
                  return http.build();
     }
    @Bean
