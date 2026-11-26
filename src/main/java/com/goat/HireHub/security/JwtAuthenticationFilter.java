@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.apache.http.HttpHeaders;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -47,13 +49,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         log.debug("Bearer token received, length {}",token.length());
         try{
              String email=jwtService.extractEmail(token);
-             log.debug("Token parsed,subject present: {}",email!=null);
+             if(email!=null && SecurityContextHolder.getContext().getAuthentication()==null){
+                 UserDetails user=userDetailsService.loadUserByUsername(email);
+
+                 boolean accountUsable=user.isEnabled()
+                         && user.isAccountNonLocked()
+                         && user.isAccountNonExpired()
+                         && user.isCredentialsNonExpired();
+
+                 if(accountUsable && jwtService.isTokenValid(token,user)){
+                     log.debug("Token accepted for {}",user.getUsername());
+                 }else{
+                     log.debug("Token rejected: account unusable or token not for this user");
+                 }
+             }
         }catch(JwtException | IllegalArgumentException e){
              log.debug("JWT rejected: {}",e.getClass().getSimpleName());
         }
         filterChain.doFilter(request,response);
     }
-
 
 
 //    @Override
