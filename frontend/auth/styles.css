@@ -26,5 +26,20 @@ body{
      padding: 40px 30px;
      border-radius: 12px;
      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-
 }
+
+.hidden{
+     display: none;
+}
+
+h1{
+    font-size: 1.8rem;
+    color:#333;
+    margin-bottom: 5px;
+}
+
+.subtitle{
+     color:#777;
+     margin-bottom: 25px;
+}
+
