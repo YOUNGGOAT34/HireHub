@@ -43,3 +43,29 @@ h1{
      margin-bottom: 25px;
 }
 
+.form-group{
+     margin-bottom: 18px;
+}
+
+label{
+    display:block;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #444;
+}
+
+input{
+     width:100%;
+     border: 2px solid #ddd;
+     border-radius: 8px;
+     font-size: 1rem;
+     transition: boarder-color 0.2s;
+     padding: 12px 14px;
+}
+
+input:focus{
+  outline:none;
+  border-color: #667eea;
+}
+
