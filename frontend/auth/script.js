@@ -35,7 +35,6 @@ function clearError(input){
     
 }
 
-
 const allInputs=document.querySelectorAll("#login-form input,#signup-form input")
 allInputs.forEach(clearError)
 
