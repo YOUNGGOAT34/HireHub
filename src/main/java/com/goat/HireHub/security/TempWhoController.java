@@ -13,6 +13,6 @@ public class TempWhoController {
 
     @GetMapping("/jobs/tmp-who")
     public Long who(){
-         return securityUtils.getCurrentUser();
+         return securityUtils.currentUserId();
     }
 }

@@ -92,7 +92,7 @@ public class SecurityConfig {
                                    .requestMatchers("/error").permitAll()
                                    .requestMatchers("/auth/**").permitAll()
                                    .requestMatchers(HttpMethod.GET,"/jobs/**","/companies/**").permitAll()
-//                                   .requestMatchers("/swagger-ui.html","/swagger-ui/**","/v3/api-docs/**").permitAll()
+                                   .requestMatchers("/swagger-ui.html","/swagger-ui/**","/v3/api-docs/**").permitAll()
                                    .anyRequest().authenticated())
                  .addFilterBefore(jwtAuthenticationFilter,UsernamePasswordAuthenticationFilter.class);
                  return http.build();

@@ -17,7 +17,7 @@ public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificati
       Boolean existsByEmailIgnoreCase(String email);
       @Query(
               """
-                      SELECT new com.goat.HireHub.security.AuthenticatedUser(
+                      SELECT new com.goat.HireHub.security.dto.AuthenticatedUser(
                           u.id,
                           u.email,
                           u.passwordHash

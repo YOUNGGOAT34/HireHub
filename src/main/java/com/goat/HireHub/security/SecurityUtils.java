@@ -26,5 +26,13 @@ public class SecurityUtils {
          return principal;
     }
 
+    public Long currentUserId(){
+         return currentPrincipal().getUser().id();
+    }
+    public String currentEmail(){
+         return currentPrincipal().getUser().email();
+    }
+
+
 
 }
