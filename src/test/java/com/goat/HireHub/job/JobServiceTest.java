@@ -1,9 +1,7 @@
 package com.goat.HireHub.job;
 
 import com.goat.HireHub.company.Company;
-import com.goat.HireHub.company.membership.CompanyMembership;
 import com.goat.HireHub.company.CompanyService;
-import com.goat.HireHub.company.Role;
 import com.goat.HireHub.exception.BadRequestException;
 import com.goat.HireHub.exception.ResourceNotFoundException;
 import com.goat.HireHub.job.dto.JobPatchRequest;
@@ -11,15 +9,12 @@ import com.goat.HireHub.job.dto.JobRequest;
 import com.goat.HireHub.job.dto.JobResponse;
 import com.goat.HireHub.job.dto.JobUpdateRequest;
 import com.goat.HireHub.job.requirement.JobRequirementsRepository;
-import com.goat.HireHub.security.AuthenticatedUser;
+import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.security.SecurityUtils;
 import com.goat.HireHub.skill.SkillRepository;
-import com.goat.HireHub.user.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;

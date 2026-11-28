@@ -15,18 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @SecurityRequirements
 @RequestMapping("/auth")
 public class AuthController {
-//
-//    private final AuthenticationManager authenticationManager;
-//    private final JwtService jwtService;
-//    private final UserService userService;
-//
-//    public AuthController(AuthenticationManager authenticationManager,JwtService jwtService, UserService userService) {
-//        this.authenticationManager = authenticationManager;
-//        this.jwtService=jwtService;
-//        this.userService=userService;
-//    }
-//
-//
+
 //    @PostMapping("/register")
 //    public ResponseEntity<Void> registerUser(@RequestBody @Valid UserRequest userRequest){
 //        userService.registerUser(userRequest);

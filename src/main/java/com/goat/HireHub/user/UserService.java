@@ -58,12 +58,12 @@ public class UserService {
      }
 
      @Transactional
-     @Caching(
-             evict = {
-                     @CacheEvict(value="user",key="#userId"),
-                     @CacheEvict(value="authUsers",key="#email.trim().toLowerCase()")
-             }
-     )
+//     @Caching(
+//             evict = {
+//                     @CacheEvict(value="user",key="#userId"),
+//                     @CacheEvict(value="authUsers",key="#email.trim().toLowerCase()")
+//             }
+//     )
      public void deleteUserById(Long currentUserId){
            userRepository.deleteUserById(currentUserId);
      }

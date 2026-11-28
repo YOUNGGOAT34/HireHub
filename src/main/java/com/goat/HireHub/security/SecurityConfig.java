@@ -1,5 +1,6 @@
 package com.goat.HireHub.security;
 
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -90,7 +91,7 @@ public class SecurityConfig {
                            auth-> auth
                                    .requestMatchers("/error").permitAll()
                                    .requestMatchers("/auth/**").permitAll()
-//                                   .requestMatchers(HttpMethod.GET,"/jobs/**","/companies/**").permitAll()
+                                   .requestMatchers(HttpMethod.GET,"/jobs/**","/companies/**").permitAll()
 //                                   .requestMatchers("/swagger-ui.html","/swagger-ui/**","/v3/api-docs/**").permitAll()
                                    .anyRequest().authenticated())
                  .addFilterBefore(jwtAuthenticationFilter,UsernamePasswordAuthenticationFilter.class);
@@ -112,5 +113,12 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration){
         return configuration.getAuthenticationManager();
+    }
+
+    @Bean
+    FilterRegistrationBean<JwtAuthenticationFilter> disableJwtServletRegistration(JwtAuthenticationFilter filter){
+        FilterRegistrationBean<JwtAuthenticationFilter> registration=new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 }

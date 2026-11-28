@@ -3,7 +3,7 @@ package com.goat.HireHub.education;
 import com.goat.HireHub.education.dto.EducationRequest;
 import com.goat.HireHub.education.dto.EducationResponse;
 import com.goat.HireHub.exception.ResourceNotFoundException;
-import com.goat.HireHub.security.AuthenticatedUser;
+import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.security.SecurityUtils;
 import org.springframework.transaction.annotation.Transactional;
 import com.goat.HireHub.profile.CandidateProfile;

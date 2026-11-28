@@ -10,7 +10,7 @@ import com.goat.HireHub.company.membership.dto.CompanyMemberResponse;
 import com.goat.HireHub.exception.BadRequestException;
 import com.goat.HireHub.exception.ConflictException;
 import com.goat.HireHub.exception.ResourceNotFoundException;
-import com.goat.HireHub.security.AuthenticatedUser;
+import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.security.SecurityUtils;
 import com.goat.HireHub.user.User;
 import com.goat.HireHub.user.UserRepository;

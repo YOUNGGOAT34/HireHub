@@ -1,8 +1,7 @@
 package com.goat.HireHub.security;
 
-import com.goat.HireHub.user.User;
+import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.user.UserRepository;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

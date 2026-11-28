@@ -1,6 +1,6 @@
 package com.goat.HireHub.devTests;
 
-import com.goat.HireHub.security.AuthenticatedUser;
+import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.security.CustomUserDetails;
 import org.junit.jupiter.api.Test;
 

@@ -1,8 +1,7 @@
 package com.goat.HireHub.security;
 
-import com.goat.HireHub.user.User;
+import com.goat.HireHub.security.dto.AuthenticatedUser;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
