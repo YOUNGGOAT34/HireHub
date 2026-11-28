@@ -30,8 +30,51 @@
        
             <p class="switch-text">
                Don't have an account?
+               <a href="#" id="show-signup">Sign up</a>
             </p>
+        </section>
+        <section class="auth-card hidden" id="signup-section">
+           <h1>Create account</h1>
+           <p class="subtitle" >
+             Sign up to get started
+           </p>
+           <form id="sigunp-form" novalideate>
+               <div class="form-group">
+                   <label for="signup-first-name">First Name</label>
+                   <input type="text" id="signup-first-name" name="firstName" plcaeholder="first name" required>
+                  <label for="signup-last-name">Last Name</label>
+                  <input type="text" id="signup-last-name" name="lastName" plcaeholder="last name" required>
+                  <small class="error-message"></small>
+               </div>
+               <div class=""form-group>
+                   <label for="signup-email">Email</label>
+                   <input type="email" id="signup-email" name="email"
+                     placeholder="example@gmail.com" required
+                   >
+                   <small class="error-message"></small>
+               </div>
+               <div class="form-group">
+                   <label for="signup-password">Password</label>
+                   <input type="password" id="signup-password" name="password" required minlength="8"
+                    placeholder="At least 8 characters"
+                   >
+                   <small class="error-message"></small>
+               </div>
+               <div class="form-group">
+                   <label for="signup-confirm">Confirm password</label>
+                   <input type="password" id="signup-confirm" name=""confirm
+                    placeholder="Repeat your password"
+                    required
+                   >
+                   <small class="error-message"></small>
+               </div>
 
+               <button type="submit" class="btn">Sign up</button>
+           </form>
+           <p class="switch-text">
+              Already have an account?
+              <a href="#" id="show-login">Log in</a>
+           </p>
         </section>
      </main>
   <script src="script.js"></script>
