@@ -1,6 +1,5 @@
 package com.goat.HireHub.security;
 import com.goat.HireHub.security.dto.AuthenticatedUser;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,4 +17,14 @@ public class SecurityUtils {
         }
        throw new AuthenticationCredentialsNotFoundException("No authenticated user found in session");
     }
+
+    public CustomUserDetails currentPrincipal(){
+         Authentication auth=SecurityContextHolder.getContext().getAuthentication();
+         if(auth==null || !(auth.getPrincipal() instanceof CustomUserDetails principal )){
+             throw new AuthenticationCredentialsNotFoundException("No authenticated user found in the session");
+         }
+         return principal;
+    }
+
+
 }
