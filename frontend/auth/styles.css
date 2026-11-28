@@ -77,7 +77,7 @@ input:focus{
      min-height: 1em;
 }
 
-input.valid{
+input.invalid{
      border-color: #e74c3c;
 }
 .btn{
