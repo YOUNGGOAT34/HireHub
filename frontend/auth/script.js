@@ -1,20 +1,29 @@
 const loginSection=document.getElementById("login-section")
-const signUpSection=document.getElementById("signup-section")
+const signupSection=document.getElementById("signup-section")
 const showSignup=document.getElementById("show-signup")
 const showLogin=document.getElementById("show-login")
 
+
+
 //show sign up form
+function showSignupView(){
+    loginSection.classList.add("hidden")
+     signupSection.classList.remove("hidden")
+}
+//show login form
+function showLoginView(){
+    loginSection.classList.remove("hidden")
+     signupSection.classList.add("hidden")
+}
+
 showSignup.addEventListener("click",function(event){
-      event.preventDefault()
-      loginSection.classList.add("hidden")
-      signUpSection.classList.remove("hidden")
+     event.preventDefault()
+     showSignupView();
 })
 
-//show login form
 showLogin.addEventListener("click",function(event){
-     event.preventDefault()
-     loginSection.classList.remove("hidden")
-     signUpSection.classList.add("hidden")
+      event.preventDefault()
+      showLoginView();
 })
 
 // error helper functions
@@ -137,22 +146,21 @@ function attachLiveValidation(input,validate){
 const loginEmail=document.getElementById("login-email")
 const loginPassword=document.getElementById("login-password")
 
-const firstName=document.getElementById("signup-first-name")
-const lastName=document.getElementById("signup-last-name")
+const signupFirstName=document.getElementById("signup-first-name")
+const signupLastName=document.getElementById("signup-last-name")
 const signupEmail=document.getElementById("signup-email")
 const signupPassword=document.getElementById("signup-password")
 const signupConfirm=document.getElementById("signup-confirm")
 
 attachLiveValidation(loginEmail,validateEmail)
 attachLiveValidation(loginPassword,validateLoginPassword)
-attachLiveValidation(firstName,function(){
-    return validateName(firstName,"First name")
+attachLiveValidation(signupFirstName,function(){
+    return validateName(signupFirstName,"First name")
 })
 
-attachLiveValidation(lastName,function(){
-     return validateName(lastName,"Last name")
+attachLiveValidation(signupLastName,function(){
+     return validateName(signupLastName,"Last name")
 })
-
 attachLiveValidation(signupEmail,validateEmail)
 attachLiveValidation(signupPassword,validateSignupPassword)
 attachLiveValidation(signupConfirm,function(input){
@@ -177,15 +185,44 @@ loginForm.addEventListener("submit",function(event){
 })
 
 //sign up form logic
-const signUpForm=document.getElementById("signup-form")
-signUpForm.addEventListener("submit",function(event){
-    
+const signupForm=document.getElementById("signup-form")
+signupForm.addEventListener("submit",async function(event){
      event.preventDefault();
-     const firstNameOk=validateName(firstName,"First name")
-     const lastNameOk=validateName(lastName,"Last name")
+     const firstNameOk=validateName(signupFirstName,"First name")
+     const lastNameOk=validateName(signupLastName,"Last name")
      const passwordOk=validateSignupPassword(signupPassword)
      const confirmOk=validateConfirm(signupConfirm,signupPassword)
-     if(firstNameOk && lastNameOk && passwordOk && confirmOk){
-          alert("account created successfully")
+     if(!(firstNameOk && lastNameOk && passwordOk && confirmOk)){
+          return
+     }
+
+     try{
+         await apiRequest("/auth/register",{
+              method:"POST",
+              body:{
+                  firstName: signupFirstName.value.trim(),
+                  lastName:signupLastName.value.trim(),
+                  email: signupEmail.value.trim(),
+                  password: signupPassword.value
+              }
+         })
+
+         signupForm.reset()
+         updateRuleList("")
+        
+     }catch(error){
+         console.log(error.message)
      }
 })
+
+
+//helpers
+function setFormMessage(element,text,type){
+      element.textContent=text
+      element.className="form-message "+type
+}
+
+function setLoading(button,isLoading,text){
+      button.disabled=isLoading;
+      button.textContent=text;
+}
