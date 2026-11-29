@@ -176,12 +176,33 @@ signupPassword.addEventListener("input",function(){
 // login form logic
 const loginForm=document.getElementById("login-form")
 const loginMessage=document.getElementById("login-form-message")
-loginForm.addEventListener("submit",function(event){
-     event.preventDefault()
 
+loginForm.addEventListener("submit",async function(event){
+     event.preventDefault()
       const emailOk=validateEmail(loginEmail)
-      if(emailOk){
-         alert("Login successful")
+      const passwordOk=validateLoginPassword(loginPassword)
+      if(!emailOk || !passwordOk){
+         return
+      }
+
+      const submitButton=loginForm.querySelector(".btn")
+      setFormMessage(loginMessage,"","")
+      setLoading(submitButton,true,"Loggin in...")
+
+      try{
+          const data=await apiRequest("/auth/login",{
+               method: "POST",
+               body:{
+                   email:loginEmail.value.trim(),
+                   password:loginPassword.value
+               }
+          })
+         saveToken(data.token)
+         window.location.href="dashboard.html"
+      }catch(error){
+           setFormMessage(loginMessage,error.message,"error")
+      }finally{
+         setLoading(submitButton,false,"Log in")
       }
 })
 
