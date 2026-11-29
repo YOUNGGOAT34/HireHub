@@ -19,14 +19,16 @@ showLogin.addEventListener("click",function(event){
 
 // error helper functions
 function showError(input,message){
-     const errorE1=input.parentElement.querySelector(".error-message")
+    const formGroup=input.closest(".form-group")
+     const errorE1=formGroup.querySelector(".error-message")
      errorE1.textContent=message
      input.classList.add("invalid");
 }
 
 function clearError(input){
     input.addEventListener("focus", function (event) {
-        const errorE1=input.parentElement?.querySelector(".error-message");
+        const formGroup=input.closest(".form-group")
+        const errorE1=formGroup.parentElement?.querySelector(".error-message");
         if(errorE1){
             errorE1.textContent="";
         }
@@ -34,7 +36,6 @@ function clearError(input){
     })
     
 }
-
 const allInputs=document.querySelectorAll("#login-form input,#signup-form input")
 allInputs.forEach(clearError)
 
