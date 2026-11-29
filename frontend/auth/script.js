@@ -175,6 +175,7 @@ signupPassword.addEventListener("input",function(){
 })
 // login form logic
 const loginForm=document.getElementById("login-form")
+const loginMessage=document.getElementById("login-form-message")
 loginForm.addEventListener("submit",function(event){
      event.preventDefault()
 
@@ -186,6 +187,7 @@ loginForm.addEventListener("submit",function(event){
 
 //sign up form logic
 const signupForm=document.getElementById("signup-form")
+const signupMessage=document.getElementById("signup-form-message")
 signupForm.addEventListener("submit",async function(event){
      event.preventDefault();
      const firstNameOk=validateName(signupFirstName,"First name")
@@ -195,7 +197,9 @@ signupForm.addEventListener("submit",async function(event){
      if(!(firstNameOk && lastNameOk && passwordOk && confirmOk)){
           return
      }
-
+     const submitButton=signupForm.querySelector(".btn")
+     setFormMessage(signupMessage,"","")
+     setLoading(submitButton, true, "Creating account")
      try{
          await apiRequest("/auth/register",{
               method:"POST",
@@ -209,9 +213,13 @@ signupForm.addEventListener("submit",async function(event){
 
          signupForm.reset()
          updateRuleList("")
+         showLoginView();
+         setFormMessage(loginMessage,"Account created. Please log in.","success")
         
      }catch(error){
-         console.log(error.message)
+         setFormMessage(signupMessage,error.message,"error")
+     }finally{
+         setLoading(submitButton,false,"sign up")
      }
 })
 

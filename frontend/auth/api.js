@@ -23,6 +23,7 @@ async function apiRequest(path,{method="GET",body,auth=false}={}){
             }
         }
 
+    
         let response;
         try{
              response=await fetch(API_BASE_URL+path,{
@@ -33,7 +34,6 @@ async function apiRequest(path,{method="GET",body,auth=false}={}){
         }catch(networkError){
              throw new Error("Cannot reach the server.")
         }
-
         const data=await response.json().catch(function (){
              return null;
         })
@@ -43,10 +43,8 @@ async function apiRequest(path,{method="GET",body,auth=false}={}){
              window.location.href="index.html";
              throw new Error("Session expired. Please log in again")
         }
-
         if(!response.ok){
-              throw new Error((data && data.message) || "Request failed (" +response.status+")")
+              throw new Error(data.detail || data.message || "Request failed (" +response.status+")")
         }
-
         return data;
 }
