@@ -22,6 +22,7 @@
                    <label for="login-password">Password</label>
                    <input type="password" id="login-password" name="password" 
                      placeholder="Enter your password" required minlength="8"
+                     maxlength="72"
                    >
                    <small class="error-message"></small>
                 </div>
@@ -38,12 +39,15 @@
            <p class="subtitle" >
              Sign up to get started
            </p>
-           <form id="sigunp-form" novalideate>
+           <form id="signup-form" novalidate>
                <div class="form-group">
                    <label for="signup-first-name">First Name</label>
-                   <input type="text" id="signup-first-name" name="firstName" plcaeholder="first name" required>
+                   <input type="text" id="signup-first-name" name="firstName" placeholder="first name" required>
+                  <small class="error-message"></small>
+               </div>
+               <div class="form-group">
                   <label for="signup-last-name">Last Name</label>
-                  <input type="text" id="signup-last-name" name="lastName" plcaeholder="last name" required>
+                  <input type="text" id="signup-last-name" name="lastName" placeholder="last name" required>
                   <small class="error-message"></small>
                </div>
                <div class="form-group">
@@ -56,7 +60,7 @@
                <div class="form-group">
                    <label for="signup-password">Password</label>
                    <input type="password" id="signup-password" name="password" required minlength="8"
-                    placeholder="At least 8 characters"
+                     maxLength="72" placeholder="At least 8 characters"
                    >
                    <small class="error-message"></small>
                </div>
@@ -68,7 +72,6 @@
                    >
                    <small class="error-message"></small>
                </div>
-
                <button type="submit" class="btn">Sign up</button>
            </form>
            <p class="switch-text">

@@ -74,4 +74,47 @@ loginForm.addEventListener("submit",function(event){
 })
 
 
+//sign up form logic
+const signUpForm=document.getElementById("signup-form")
+signUpForm.addEventListener("submit",function(event){
+    
+     event.preventDefault();
+     const firstName=document.getElementById("signup-first-name")
+     const lastName=document.getElementById("signup-last-name")
+     const email=document.getElementById("signup-email")
+     const password=document.getElementById("signup-password")
+     const confirm=document.getElementById("signup-confirm")
+     
+    let isValid=true
+    if(firstName.value.trim().length<2){
+         showError(firstName,"first name is required")
+         isValid=false;
+    }
+
+    if(lastName.value.trim().length<2){
+         showError(lastName,"last name is required")
+         isValid=false
+    }
+
+    if(!isValidEmail(email.value.trim())){
+         showError(email,"Please enter a valid email address")
+         isValid=false;
+    }
+
+    if(password.value.length<8){
+         showError(password,"Password must be at least 8 characters")
+         isValid=false;
+    }
+
+    if(confirm.value!==password.value){
+        showError(confirm,"passwords do not match")
+        isValid=false
+    }
+
+    if(isValid){
+        alert("account created successfully")
+    }
+    
+})
+
 
