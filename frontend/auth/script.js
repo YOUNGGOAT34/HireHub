@@ -118,16 +118,16 @@ signUpForm.addEventListener("submit",function(event){
 })
 
 const toggleButtons=document.querySelectorAll(".toggle-password")
-const eyeOpen=document.querySelector(".eye-open")
-const eyeClose=document.querySelector(".eye-closed")
 toggleButtons.forEach(function (button){
+    const eyeOpen = button.querySelector(".eye-open")
+    const eyeClose = button.querySelector(".eye-closed")
      button.addEventListener("click",function(){
          const passwordInput=button.previousElementSibling
          const isHidden=passwordInput.type==="password"
          passwordInput.type=isHidden ? "text" : "password"
          eyeOpen.classList.toggle("hidden",isHidden)
          eyeClose.classList.toggle("hidden",!isHidden)
-        
+        button.setAttribute("aria-label",isHidden?"Hide password":"Show password")
      })
 })
 
