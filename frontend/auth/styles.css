@@ -119,3 +119,27 @@ input.invalid{
      text-decoration:underline;
 }
 
+.password-wrapper{
+     position: relative;
+}
+
+.password-wrapper input{
+   padding-right: 70px;
+}
+
+.toggle-password{
+     position:absolute;
+     top:50%;
+     right:10px;
+     transform: translateY(-50%);
+     background:none;
+     border:none;
+     color:#667eea;
+     font-size:0.85rem;
+     font-weight:600;
+     cursor:pointer;
+}
+
+.toggle-password:hover{
+     text-decoration:underline;
+}

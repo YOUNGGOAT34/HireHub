@@ -110,11 +110,26 @@ signUpForm.addEventListener("submit",function(event){
         showError(confirm,"passwords do not match")
         isValid=false
     }
-
+     
     if(isValid){
         alert("account created successfully")
     }
-    
+ 
 })
+
+const toggleButtons=document.querySelectorAll(".toggle-password")
+const eyeOpen=document.querySelector(".eye-open")
+const eyeClose=document.querySelector(".eye-closed")
+toggleButtons.forEach(function (button){
+     button.addEventListener("click",function(){
+         const passwordInput=button.previousElementSibling
+         const isHidden=passwordInput.type==="password"
+         passwordInput.type=isHidden ? "text" : "password"
+         eyeOpen.classList.toggle("hidden",isHidden)
+         eyeClose.classList.toggle("hidden",!isHidden)
+        
+     })
+})
+
 
 
