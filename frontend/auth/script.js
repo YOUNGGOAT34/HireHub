@@ -28,7 +28,7 @@ function showError(input,message){
 function clearError(input){
     input.addEventListener("focus", function (event) {
         const formGroup=input.closest(".form-group")
-        const errorE1=formGroup.parentElement?.querySelector(".error-message");
+        const errorE1=formGroup?.querySelector(".error-message");
         if(errorE1){
             errorE1.textContent="";
         }
@@ -53,7 +53,7 @@ loginForm.addEventListener("submit",function(event){
      const email=document.getElementById("login-email")
      const password=document.getElementById("login-password")
      let isValid=true
-      
+    
      if(!isValidEmail(email.value.trim())){
          showError(email,"please enter a valid email address")
          isValid=false;
