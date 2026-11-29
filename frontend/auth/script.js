@@ -132,5 +132,20 @@ toggleButtons.forEach(function (button){
      })
 })
 
+const passwordRules={
+     length: (value)=>value.legth>=8,
+     uppercase: (value)=>/[A-Z]/.test(value),
+     number: (value)=>/[0-9]/.test(value)
+}
+
+
+function updateRuleList(value){
+     const items=document.querySelectorAll("#password-rules li")
+     items.forEach(function(item){
+          const ruleName=item.dataset.rule;
+          const passed=passwordRules[ruleName](value);
+          item.classList.toggle("met",passed)
+     })
+}
 
 

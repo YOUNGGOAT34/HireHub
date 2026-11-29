@@ -143,3 +143,31 @@ input.invalid{
 .toggle-password:hover{
      text-decoration:underline;
 }
+ 
+.rules{
+     list-style:none;
+     margin-top:8px;
+     font-size:0.8rem;
+     color: #888;
+}
+
+.rules li{
+    position: relative;
+    padding-left:20px;
+    margin-bottom:3px;
+    transition:color 0.2s;
+}
+
+.rules li::before{
+     content: "○";
+     position: absolute;
+     left:0;
+}
+
+.rules li.met{
+     color: #2ecc71
+}
+
+.rules li.met::before{
+     content: "✓";
+}
