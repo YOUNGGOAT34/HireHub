@@ -171,3 +171,24 @@ input.invalid{
 .rules li.met::before{
      content: "✓";
 }
+
+@media(
+     max-width:480px
+){
+     .auth-container{
+         padding:12px;
+     }
+
+     .auth-card{
+         padding:30px 20px;
+         border-radius: 10px;
+     }
+
+     h1{
+         font-size:1.5rem;
+     }
+
+     input{
+         font-size:16px;
+     }
+}

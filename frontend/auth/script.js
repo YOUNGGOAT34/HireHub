@@ -181,12 +181,10 @@ const signUpForm=document.getElementById("signup-form")
 signUpForm.addEventListener("submit",function(event){
     
      event.preventDefault();
-
      const firstNameOk=validateName(firstName,"First name")
      const lastNameOk=validateName(lastName,"Last name")
      const passwordOk=validateSignupPassword(signupPassword)
      const confirmOk=validateConfirm(signupConfirm,signupPassword)
-
      if(firstNameOk && lastNameOk && passwordOk && confirmOk){
           alert("account created successfully")
      }
