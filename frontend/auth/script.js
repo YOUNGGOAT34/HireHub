@@ -45,79 +45,6 @@ function isValidEmail(email){
      return pattern.test(email)
 }
 
-
-// login form logic
-const loginForm=document.getElementById("login-form")
-loginForm.addEventListener("submit",function(event){
-     event.preventDefault()
-     const email=document.getElementById("login-email")
-     const password=document.getElementById("login-password")
-     let isValid=true
-    
-     if(!isValidEmail(email.value.trim())){
-         showError(email,"please enter a valid email address")
-         isValid=false;
-     }
-
-     if(password.value.length<8){
-         showError(password,"Password must be atleast 8 characters.")
-         isValid=false
-     }
-
-     if(isValid){
-        console.log("Login data",{
-             email: email.value.trim(),
-             password: password.value
-        })
-
-        alert("Login successful (demo")
-     }
-})
-
-
-//sign up form logic
-const signUpForm=document.getElementById("signup-form")
-signUpForm.addEventListener("submit",function(event){
-    
-     event.preventDefault();
-     const firstName=document.getElementById("signup-first-name")
-     const lastName=document.getElementById("signup-last-name")
-     const email=document.getElementById("signup-email")
-     const password=document.getElementById("signup-password")
-     const confirm=document.getElementById("signup-confirm")
-     
-    let isValid=true
-    if(firstName.value.trim().length<2){
-         showError(firstName,"first name is required")
-         isValid=false;
-    }
-
-    if(lastName.value.trim().length<2){
-         showError(lastName,"last name is required")
-         isValid=false
-    }
-
-    if(!isValidEmail(email.value.trim())){
-         showError(email,"Please enter a valid email address")
-         isValid=false;
-    }
-
-    if(password.value.length<8){
-         showError(password,"Password must be at least 8 characters")
-         isValid=false;
-    }
-
-    if(confirm.value!==password.value){
-        showError(confirm,"passwords do not match")
-        isValid=false
-    }
-     
-    if(isValid){
-        alert("account created successfully")
-    }
- 
-})
-
 const toggleButtons=document.querySelectorAll(".toggle-password")
 toggleButtons.forEach(function (button){
     const eyeOpen = button.querySelector(".eye-open")
@@ -128,12 +55,12 @@ toggleButtons.forEach(function (button){
          passwordInput.type=isHidden ? "text" : "password"
          eyeOpen.classList.toggle("hidden",isHidden)
          eyeClose.classList.toggle("hidden",!isHidden)
-        button.setAttribute("aria-label",isHidden?"Hide password":"Show password")
-     })
-})
+         button.setAttribute("aria-label",isHidden?"Hide password":"Show password")
+        })
+    })
 
-const passwordRules={
-     length: (value)=>value.legth>=8,
+    const passwordRules={
+     length: (value)=>value.length>=8,
      uppercase: (value)=>/[A-Z]/.test(value),
      number: (value)=>/[0-9]/.test(value)
 }
@@ -149,3 +76,118 @@ function updateRuleList(value){
 }
 
 
+function validateName(input,message){
+     if(input.value.trim().length<2){
+         showError(input,message+" is required")
+         return false
+        }
+     return true
+}
+
+function validateEmail(input){
+      if(!isValidEmail(input.value.trim())){
+         showError(input,"please enter a valid email address")
+         return false
+        }
+        return true
+    }
+
+function validateLoginPassword(input){
+     if(input.value===""){
+         showError(input,"Please enter your password")
+         return false
+     }
+     return true;
+}
+
+function validateSignupPassword(input){
+     const allRulesMet=Object.values(passwordRules).every(function(rule){
+         return rule(input.value)
+        })
+
+     if(!allRulesMet){
+        showError(input,"Password does not meet all the rules")
+        return false;
+    }
+     return true
+}
+
+function validateConfirm(confirmInput,passwordInput){
+     if(confirmInput.value==="" || confirmInput.value !==passwordInput.value){
+         showError(confirmInput,"Passwords do not match")
+         return false
+        }
+
+        return true
+}
+
+function attachLiveValidation(input,validate){
+     input.addEventListener("blur",function(){
+           validate(input)
+     })
+      
+     input.addEventListener("input",function(){
+          if(input.classList.contains("invalid")){
+             validate(input)
+          }
+     })
+}
+
+
+const loginEmail=document.getElementById("login-email")
+const loginPassword=document.getElementById("login-password")
+
+const firstName=document.getElementById("signup-first-name")
+const lastName=document.getElementById("signup-last-name")
+const signupEmail=document.getElementById("signup-email")
+const signupPassword=document.getElementById("signup-password")
+const signupConfirm=document.getElementById("signup-confirm")
+
+attachLiveValidation(loginEmail,validateEmail)
+attachLiveValidation(loginPassword,validateLoginPassword)
+attachLiveValidation(firstName,function(){
+    return validateName(firstName,"First name")
+})
+
+attachLiveValidation(lastName,function(){
+     return validateName(lastName,"Last name")
+})
+
+attachLiveValidation(signupEmail,validateEmail)
+attachLiveValidation(signupPassword,validateSignupPassword)
+attachLiveValidation(signupConfirm,function(input){
+      return validateConfirm(input,signupPassword)
+})
+signupPassword.addEventListener("input",function(){
+      updateRuleList(signupPassword.value);
+      if(signupConfirm.value !==""){
+         validateConfirm(signupConfirm,signupPassword)
+      }
+
+})
+// login form logic
+const loginForm=document.getElementById("login-form")
+loginForm.addEventListener("submit",function(event){
+     event.preventDefault()
+
+      const emailOk=validateEmail(loginEmail)
+      if(emailOk){
+         alert("Login successful")
+      }
+})
+
+//sign up form logic
+const signUpForm=document.getElementById("signup-form")
+signUpForm.addEventListener("submit",function(event){
+    
+     event.preventDefault();
+
+     const firstNameOk=validateName(firstName,"First name")
+     const lastNameOk=validateName(lastName,"Last name")
+     const passwordOk=validateSignupPassword(signupPassword)
+     const confirmOk=validateConfirm(signupConfirm,signupPassword)
+
+     if(firstNameOk && lastNameOk && passwordOk && confirmOk){
+          alert("account created successfully")
+     }
+})
