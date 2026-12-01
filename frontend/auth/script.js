@@ -142,7 +142,6 @@ function attachLiveValidation(input,validate){
      })
 }
 
-
 const loginEmail=document.getElementById("login-email")
 const loginPassword=document.getElementById("login-password")
 
@@ -198,14 +197,13 @@ loginForm.addEventListener("submit",async function(event){
                }
           })
          saveToken(data.token)
-         window.location.href="dashboard.html"
+         window.location.href="../jobs/jobs.html"
       }catch(error){
            setFormMessage(loginMessage,error.message,"error")
       }finally{
          setLoading(submitButton,false,"Log in")
       }
 })
-
 //sign up form logic
 const signupForm=document.getElementById("signup-form")
 const signupMessage=document.getElementById("signup-form-message")
@@ -243,7 +241,6 @@ signupForm.addEventListener("submit",async function(event){
          setLoading(submitButton,false,"sign up")
      }
 })
-
 
 //helpers
 function setFormMessage(element,text,type){
