@@ -5,17 +5,7 @@ let currentPage=0
 const jobList=document.getElementById("job-list")
 const statusE1=document.getElementById("job-status")
 const pageInfo=document.getElementById("page-info")
-const loginLink = document.getElementById("login-link")
-const logoutBtn=document.getElementById("logout-btn")
-if(getToken()){
-     loginLink.classList.add("hidden")
-     logoutBtn.classList.remove("hidden")
-}
 
-logoutBtn.addEventListener("click",function(){
-     clearToken()
-     window.location.reload()
-})
 //job card
 function createJobCard(job){
      const card=document.createElement("li")
@@ -23,7 +13,11 @@ function createJobCard(job){
     // job title
      const title=document.createElement("h2")
      title.className="job-title"
-     title.textContent=job.title;
+     const link=document.createElement("a")
+     link.className="job-link"
+     link.href="job.html?id"+encodeURIComponent(job.id)
+     link.textContent=job.title
+     title.appendChild(link)
      //the company that posted the job
      const company=document.createElement("p")
      company.className="job-company"
@@ -33,7 +27,7 @@ function createJobCard(job){
     const locationTag=document.createElement("p")
     locationTag.className="job-meta"
     locationTag.textContent=location
-    
+
      //job metadata
      const meta=document.createElement("p")
      meta.className="job-meta"
@@ -71,19 +65,16 @@ async function loadJobs(){
 
           nextPage=data.number+1
           loadMoreBtn.textContent="Load more"
-
           if(data.last){
              loadMoreBtn.classList.add("hidden")
           }else{
              loadMoreBtn.disabled=false
           }
-
        }catch(error){
           setStatus(error.message)
           loadMoreBtn.textContent="Try again"
           loadMoreBtn.disabled=false
        }
 }
-
 loadMoreBtn.addEventListener("click",loadJobs);
 loadJobs()

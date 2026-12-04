@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job</title>
+    <link rel="stylesheet" href="../auth/styles.css">
+    <link rel="stylesheet" href="jobs.css">
+</head>
+<body class="jobs-body">
+     <header class="navbar">
+         <a href="../auth/index.html" class="brand" >HireHub</a>
+         <nav>
+             <a href="../auth/index.html" class="nav-link" id="login-link">Log in</a>
+             <button type="button" class="nav-link hidden" id="logout-btn">Log out</button>
+         </nav>
+     </header>
+
+     <main class="jobs-container">
+          <a href="jobs.html" class="back-link">⬅Back to jobs</a>
+          <p class="status" id="job-status" role="status"></p>
+
+          <article class="job-detail hidden" id="job-detail">
+              <h1 id="job-title"></h1>
+              <p class="job-company"></p>
+              <p class="job-meta" id="job-meta"></p>
+              <div id="job-sections"></div>
+          </article>
+     </main>
+<script src="../auth/api.js"></script>
+<script src="navbar.js"></script>
+<script src="job.js"></script>
+
+</body>
+</html>
