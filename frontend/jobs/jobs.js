@@ -15,7 +15,7 @@ function createJobCard(job){
      title.className="job-title"
      const link=document.createElement("a")
      link.className="job-link"
-     link.href="job.html?id"+encodeURIComponent(job.id)
+     link.href="job.html?id="+encodeURIComponent(job.id)
      link.textContent=job.title
      title.appendChild(link)
      //the company that posted the job
@@ -23,6 +23,7 @@ function createJobCard(job){
      company.className="job-company"
      company.textContent=job.companyName
      //location
+
     const location=job.location
     const locationTag=document.createElement("p")
     locationTag.className="job-meta"
@@ -32,9 +33,11 @@ function createJobCard(job){
      const meta=document.createElement("p")
      meta.className="job-meta"
      const posted=job.createdAt?new Date(job.createdAt).toLocaleDateString():""
-     meta.textContent="Posted "+posted+""
+     meta.textContent=[
+      "Posted "+posted+""
+   ].filter(Boolean).join(" . ")
      
-     card.append(title,company,location,meta)
+     card.append(title,company,location,meta,createBadges(job))
      return card
 }
 //loading a page of jobs
@@ -51,7 +54,7 @@ async function loadJobs(){
     
        try{
           const data=await apiRequest(`/jobs?page=${nextPage}&size=${PAGE_SIZE}`)
-         
+      
               setStatus("")
               data.content.forEach(function(job){
                  jobList.appendChild(createJobCard(job))

@@ -131,7 +131,6 @@
 .back-link{
       display:inline-block;
       margin-bottom:16px;
-      color:#667eea;
       text-decoration: none;
       font-weight: 600;
       text-decoration: none;
@@ -178,6 +177,26 @@
       .job-detail{
            padding:20px 16px;
       }
+}
+
+.badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+}
+
+.badges:empty{
+       display:none;
+}
+
+.badge{
+       padding:4px 10px;
+       border-radius:999px;
+       background:#eef0ff;
+       color:#4a5bd1;
+       font-size:0.8rem;
+       font-weight:600;
 }
 
 
