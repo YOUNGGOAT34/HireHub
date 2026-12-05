@@ -85,8 +85,7 @@ async function loadJob(){
                      ]
                 )
                 
-                const job=Object.assign({},results[0],results[1])
-               //  console.log(job)      
+                const job=Object.assign({},results[0],results[1])      
                 renderJob(job)
                 setStatus("")
                 detailE1.classList.remove("hidden")
