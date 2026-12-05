@@ -46,3 +46,26 @@ function getInitial(name){
      return trimmed ? Array.from(trimmed)[0].toUpperCase():"?"
 }
 
+
+function colorFromName(name){
+      if(!name){
+           return "#6b7280"
+      }
+
+      let hash=0
+      for(let i=0;i<name.length;i++){
+           hash=name.charCodeAt(i)+((hash<<5)-hash)
+      }
+
+      const hue=Math.abs(hash)%360
+      return "hsl("+hue+",55%,38%)"
+}
+
+function createAvatar(name,extraClass){
+      const avatar=document.createElement("div")
+      avatar.className="avator"+(extraClass? " "+extraClass: "")
+      avatar.textContent=getInitial(name)
+      avatar.style.backgroundColor=colorFromName(name)
+      avatar.setAttribute("aria-hidden","true")
+      return avatar
+}
