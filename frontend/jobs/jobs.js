@@ -1,0 +1,80 @@
+
+const PAGE_SIZE=10
+let currentPage=0
+
+const jobList=document.getElementById("job-list")
+const statusE1=document.getElementById("job-status")
+const pageInfo=document.getElementById("page-info")
+
+//job card
+function createJobCard(job){
+     const card=document.createElement("li")
+     card.className="job-card"
+    // job title
+     const title=document.createElement("h2")
+     title.className="job-title"
+     const link=document.createElement("a")
+     link.className="job-link"
+     link.href="job.html?id"+encodeURIComponent(job.id)
+     link.textContent=job.title
+     title.appendChild(link)
+     //the company that posted the job
+     const company=document.createElement("p")
+     company.className="job-company"
+     company.textContent=job.companyName
+     //location
+    const location=job.location
+    const locationTag=document.createElement("p")
+    locationTag.className="job-meta"
+    locationTag.textContent=location
+
+     //job metadata
+     const meta=document.createElement("p")
+     meta.className="job-meta"
+     const posted=job.createdAt?new Date(job.createdAt).toLocaleDateString():""
+     meta.textContent="Posted "+posted+""
+     
+     card.append(title,company,location,meta)
+     return card
+}
+//loading a page of jobs
+function setStatus(text){
+      statusE1.textContent=text
+}
+
+let nextPage=0
+const loadMoreBtn=document.getElementById("load-more-btn")
+async function loadJobs(){
+       setStatus(jobList.children.length===0 ? "Loading jobs...":"")
+       loadMoreBtn.disabled=true
+       loadMoreBtn.textContent="Loading..."
+    
+       try{
+          const data=await apiRequest(`/jobs?page=${nextPage}&size=${PAGE_SIZE}`)
+         
+              setStatus("")
+              data.content.forEach(function(job){
+                 jobList.appendChild(createJobCard(job))
+              })
+
+         if(jobList.children.length===0){
+            setStatus("No jobs found")
+         }else{
+             setStatus("")
+         }
+
+          nextPage=data.number+1
+          loadMoreBtn.textContent="Load more"
+          if(data.last){
+             loadMoreBtn.classList.add("hidden")
+          }else{
+             loadMoreBtn.disabled=false
+          }
+       }catch(error){
+          setStatus(error.message)
+          loadMoreBtn.textContent="Try again"
+          loadMoreBtn.disabled=false
+       }
+}
+loadMoreBtn.addEventListener("click",loadJobs);
+loadJobs()

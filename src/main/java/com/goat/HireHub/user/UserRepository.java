@@ -1,6 +1,6 @@
 package com.goat.HireHub.user;
 import com.goat.HireHub.user.dto.UserSummary;
-import com.goat.HireHub.security.AuthenticatedUser;
+import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.user.dto.UserResponse;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -17,7 +17,7 @@ public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificati
       Boolean existsByEmailIgnoreCase(String email);
       @Query(
               """
-                      SELECT new com.goat.HireHub.security.AuthenticatedUser(
+                      SELECT new com.goat.HireHub.security.dto.AuthenticatedUser(
                           u.id,
                           u.email,
                           u.passwordHash

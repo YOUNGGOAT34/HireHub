@@ -6,7 +6,6 @@ import com.goat.HireHub.exception.ResourceNotFoundException;
 import com.goat.HireHub.job.dto.*;
 import com.goat.HireHub.job.requirement.JobRequirementsRepository;
 import com.goat.HireHub.security.SecurityUtils;
-import com.goat.HireHub.skill.Skill;
 import com.goat.HireHub.skill.SkillRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -63,7 +61,7 @@ public class JobService {
             String companyName,
             String location,
             Long companyId,
-            WorkPlaceType workPlaceType,
+            WorkplaceType workPlaceType,
             ExperienceLevel experienceLevel,
             EmploymentType employmentType,
             Pageable pageable
@@ -88,9 +86,9 @@ public class JobService {
                 );
     }
 
-    @Cacheable(value="job",key="#id")
-    public JobResponse getById(Long id){
-            return JobResponse.from(findWithCompanyOrThrow(id));
+    @Cacheable(value="job",key="#jobId")
+    public JobResponse getById(Long jobId){
+            return JobResponse.from(findWithCompanyOrThrow(jobId));
     }
 
     @Transactional
@@ -114,12 +112,11 @@ public class JobService {
         job.setCompany(company);
         job.setLocation(request.location());
         job.setUrl(request.url());
-        job.setWorkPlaceType(request.workPlaceType());
+        job.setWorkPlaceType(request.workplaceType());
         job.setEmploymentType(request.employmentType());
         job.setExperienceLevel(request.experienceLevel());
         return JobResponse.from(jobRepository.save(job));
     }
-
     @Transactional
     @CacheEvict(value="job",key="#id")
     public void updateJob(Long id, JobUpdateRequest updatedJob){
@@ -131,7 +128,7 @@ public class JobService {
                 updatedJob.description(),
                 updatedJob.url(),
                 updatedJob.location(),
-                updatedJob.workPlaceType().name(),
+                updatedJob.workplaceType().name(),
                 updatedJob.employmentType().name(),
                 updatedJob.experienceLevel().name()
         );
@@ -139,7 +136,7 @@ public class JobService {
 
     @Transactional
     @CacheEvict(value="job",key="#id")
-    public void patchJob(Long id, JobPatchRequest updatedJob){
+    public void patchJob(Long jobId, JobPatchRequest updatedJob){
         if(updatedJob.salary()==null && updatedJob.title()==null
                 && updatedJob.description()==null
                 && updatedJob.url()==null
@@ -149,11 +146,11 @@ public class JobService {
                 && updatedJob.experienceLevel()==null
         ) throw new BadRequestException("empty patch body");
 
-        Long companyId=jobRepository.findCompanyIdByJobId(id)
-                        .orElseThrow(()->new ResourceNotFoundException("job",id));
+        Long companyId=jobRepository.findCompanyIdByJobId(jobId)
+                        .orElseThrow(()->new ResourceNotFoundException("job",jobId));
 
         authorizeAccess(companyId);
-        jobRepository.patchJob(id,updatedJob.salary(),
+        jobRepository.patchJob(jobId,updatedJob.salary(),
                      updatedJob.title(),
                 updatedJob.description(),
                 updatedJob.url(),

@@ -2,8 +2,7 @@ package com.goat.HireHub.user;
 
 
 import com.goat.HireHub.exception.BadRequestException;
-import com.goat.HireHub.feed.dto.UserFeed;
-import com.goat.HireHub.security.AuthenticatedUser;
+import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.security.SecurityUtils;
 import com.goat.HireHub.user.dto.*;
 import jakarta.validation.Valid;

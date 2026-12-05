@@ -1,9 +1,7 @@
 package com.goat.HireHub.experience;
 
 import com.goat.HireHub.exception.ResourceNotFoundException;
-import com.goat.HireHub.security.AuthenticatedUser;
 import com.goat.HireHub.security.SecurityUtils;
-import com.goat.HireHub.user.User;
 import com.goat.HireHub.experience.dto.ExperienceRequest;
 import com.goat.HireHub.experience.dto.ExperienceResponse;
 import org.springframework.transaction.annotation.Transactional;
