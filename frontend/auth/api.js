@@ -13,7 +13,6 @@ function getToken(){
 function clearToken(){
      localStorage.removeItem(TOKEN_KEY)
 }
-
 async function apiRequest(path,{method="GET",body,auth=false}={}){
         const headers={"Content-Type":"application/json"}
         if(auth){

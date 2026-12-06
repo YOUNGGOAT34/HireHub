@@ -37,7 +37,7 @@ function createBadges(job){
          
      ].filter(Boolean)
       .forEach(function(text){
-            wrapper.appendChild(createBadge(text))
+            wrapper?.appendChild(createBadge(text))
       })
       return wrapper
 }

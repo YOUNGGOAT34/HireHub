@@ -4,33 +4,32 @@ const showSignup = document.getElementById("show-signup")
 const showLogin = document.getElementById("show-login")
 //show sign up form
 function showSignupView() {
-     loginSection.classList.add("hidden")
-     signupSection.classList.remove("hidden")
+     loginSection?.classList.add("hidden")
+     signupSection?.classList.remove("hidden")
 }
 //show login form
 function showLoginView() {
-     loginSection.classList.remove("hidden")
-     signupSection.classList.add("hidden")
+     loginSection?.classList.remove("hidden")
+     signupSection?.classList.add("hidden")
 }
 showSignup.addEventListener("click", function (event) {
      event.preventDefault()
      showSignupView();
 })
-
 showLogin.addEventListener("click", function (event) {
      event.preventDefault()
      showLoginView();
 })
 // error helper functions
 function showError(input, message) {
-     const formGroup = input.closest(".form-group")
-     const errorE1 = formGroup.querySelector(".error-message")
-     errorE1.textContent = message
-     input.classList.add("invalid");
+     const formGroup = input?.closest(".form-group")
+     const errorE1 = formGroup?.querySelector(".error-message")
+     errorE1?.textContent = message
+     input?.classList.add("invalid");
 }
 function clearError(input) {
      input.addEventListener("focus", function (event) {
-          const formGroup = input.closest(".form-group")
+          const formGroup = input?.closest(".form-group")
           const errorE1 = formGroup?.querySelector(".error-message");
           if (errorE1) {
                errorE1.textContent = "";
@@ -39,7 +38,7 @@ function clearError(input) {
      })
 }
 const allInputs = document.querySelectorAll("#login-form input,#signup-form input")
-allInputs.forEach(clearError)
+allInputs?.forEach(clearError)
 //validation helpers
 function isValidEmail(email) {
      const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -47,16 +46,16 @@ function isValidEmail(email) {
 }
 
 const toggleButtons = document.querySelectorAll(".toggle-password")
-toggleButtons.forEach(function (button) {
-     const eyeOpen = button.querySelector(".eye-open")
-     const eyeClose = button.querySelector(".eye-closed")
-     button.addEventListener("click", function () {
-          const passwordInput = button.previousElementSibling
-          const isHidden = passwordInput.type === "password"
-          passwordInput.type = isHidden ? "text" : "password"
-          eyeOpen.classList.toggle("hidden", isHidden)
-          eyeClose.classList.toggle("hidden", !isHidden)
-          button.setAttribute("aria-label", isHidden ? "Hide password" : "Show password")
+toggleButtons?.forEach(function (button) {
+     const eyeOpen = button?.querySelector(".eye-open")
+     const eyeClose = button?.querySelector(".eye-closed")
+     button?.addEventListener("click", function () {
+          const passwordInput = button?.previousElementSibling
+          const isHidden = passwordInput?.type === "password"
+          passwordInput?.type = isHidden ? "text" : "password"
+          eyeOpen?.classList.toggle("hidden", isHidden)
+          eyeClose?.classList.toggle("hidden", !isHidden)
+          button?.setAttribute("aria-label", isHidden ? "Hide password" : "Show password")
      })
 })
 
@@ -69,41 +68,37 @@ const passwordRules = {
 
 function updateRuleList(value) {
      const items = document.querySelectorAll("#password-rules li")
-     items.forEach(function (item) {
+     items?.forEach(function (item) {
           const ruleName = item.dataset.rule;
           const passed = passwordRules[ruleName](value);
           item.classList.toggle("met", passed)
      })
 }
 
-
 function validateName(input, message) {
-     if (input.value.trim().length < 2) {
+     if (input?.value.trim().length < 2) {
           showError(input, message + " is required")
           return false
      }
      return true
 }
-
 function validateEmail(input) {
-     if (!isValidEmail(input.value.trim())) {
+     if (!isValidEmail(input?.value.trim())) {
           showError(input, "please enter a valid email address")
           return false
      }
      return true
 }
-
 function validateLoginPassword(input) {
-     if (input.value === "") {
+     if (input?.value === "") {
           showError(input, "Please enter your password")
           return false
      }
      return true;
 }
-
 function validateSignupPassword(input) {
      const allRulesMet = Object.values(passwordRules).every(function (rule) {
-          return rule(input.value)
+          return rule(input?.value)
      })
 
      if (!allRulesMet) {
@@ -114,7 +109,7 @@ function validateSignupPassword(input) {
 }
 
 function validateConfirm(confirmInput, passwordInput) {
-     if (confirmInput.value === "" || confirmInput.value !== passwordInput.value) {
+     if (confirmInput?.value === "" || confirmInput?.value !== passwordInput?.value) {
           showError(confirmInput, "Passwords do not match")
           return false
      }
@@ -122,17 +117,16 @@ function validateConfirm(confirmInput, passwordInput) {
 }
 
 function attachLiveValidation(input, validate) {
-     input.addEventListener("blur", function () {
+     input?.addEventListener("blur", function () {
           validate(input)
      })
 
-     input.addEventListener("input", function () {
-          if (input.classList.contains("invalid")) {
+     input?.addEventListener("input", function () {
+          if (input?.classList.contains("invalid")) {
                validate(input)
           }
      })
 }
-
 const loginEmail = document.getElementById("login-email")
 const loginPassword = document.getElementById("login-password")
 
@@ -156,9 +150,9 @@ attachLiveValidation(signupPassword, validateSignupPassword)
 attachLiveValidation(signupConfirm, function (input) {
      return validateConfirm(input, signupPassword)
 })
-signupPassword.addEventListener("input", function () {
-     updateRuleList(signupPassword.value);
-     if (signupConfirm.value !== "") {
+signupPassword?.addEventListener("input", function () {
+     updateRuleList(signupPassword?.value);
+     if (signupConfirm?.value !== "") {
           validateConfirm(signupConfirm, signupPassword)
      }
 
@@ -166,14 +160,14 @@ signupPassword.addEventListener("input", function () {
 // login form logic
 const loginForm = document.getElementById("login-form")
 const loginMessage = document.getElementById("login-form-message")
-loginForm.addEventListener("submit", async function (event) {
+loginForm?.addEventListener("submit", async function (event) {
      event.preventDefault()
      const emailOk = validateEmail(loginEmail)
      const passwordOk = validateLoginPassword(loginPassword)
      if (!emailOk || !passwordOk) {
           return
      }
-     const submitButton = loginForm.querySelector(".btn")
+     const submitButton = loginForm?.querySelector(".btn")
      setFormMessage(loginMessage, "", "")
      setLoading(submitButton, true, "Loggin in...")
      try {
@@ -184,10 +178,9 @@ loginForm.addEventListener("submit", async function (event) {
                     password: loginPassword.value
                }
           })
-          saveToken(data.token)
+          saveToken(data?.token)
               window.location.href=getSafeRedirect()
      } catch (error){
-          console.log(error)
           setFormMessage(loginMessage, error.message, "error")
      } finally {
           setLoading(submitButton, false, "Log in")
@@ -212,10 +205,10 @@ signupForm.addEventListener("submit", async function (event) {
           await apiRequest("/auth/register", {
                method: "POST",
                body: {
-                    firstName: signupFirstName.value.trim(),
-                    lastName: signupLastName.value.trim(),
-                    email: signupEmail.value.trim(),
-                    password: signupPassword.value
+                    firstName: signupFirstName?.value?.trim(),
+                    lastName: signupLastName?.value?.trim(),
+                    email: signupEmail?.value?.trim(),
+                    password: signupPassword?.value
                }
           })
 

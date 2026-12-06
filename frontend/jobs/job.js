@@ -25,24 +25,24 @@ function setStatus(text){
 
 function createSection(title,value){
       const section=document.createElement("section")
-      section.className="job-section"
+      section?.className="job-section"
       const heading=document.createElement("h2")
-      heading.textContent=title;
-      section.appendChild(heading)
+      heading?.textContent=title;
+      section?.appendChild(heading)
 
       if(Array.isArray(value)){
          const list=document.createElement("ul")
          value.forEach(function(item){
            
               const li=document.createElement("li")
-              li.textContent=item.content
+              li?.textContent=item.content
               list.appendChild(li)
          })
-         section.appendChild(list)
+         section?.appendChild(list)
       }else{
            const paragraph=document.createElement("p")
-           paragraph.textContent=value;
-           section.appendChild(paragraph)
+           paragraph?.textContent=value;
+           section?.appendChild(paragraph)
       }
 
       return section
@@ -51,10 +51,9 @@ function createSection(title,value){
 function isEmpty(value){
      return !value || (Array.isArray(value) && value.length===0)
 }
-
 const applyBtn=document.getElementById("apply-btn")
 let currentJobUrl=""
-applyBtn.addEventListener("click",function(event){
+applyBtn?.addEventListener("click",function(event){
       event.preventDefault()
       if(!currentJobUrl){
           return
@@ -63,22 +62,21 @@ applyBtn.addEventListener("click",function(event){
 }) 
 function renderJob(job){
      document.title=job.title+ " | HireHub"
-     titleE1.textContent=job.title
-     companyE1.textContent=job.companyName
+     titleE1?.textContent=job.title
+     companyE1?.textContent=job.companyName
      const posted=formatDate(job.createdAt)
      const parts=[job.location,posted?"Posted "+posted:"","Job ID: "+job.id]
-     metaE1.textContent=parts.filter(Boolean).join(" . ")
-     badgesE1.replaceChildren(createBadges(job))
-     sectionsE1.replaceChildren()
+     metaE1?.textContent=parts.filter(Boolean).join(" . ")
+     badgesE1?.replaceChildren(createBadges(job))
+     sectionsE1?.replaceChildren()
      SECTIONS.forEach(function(section){
            const value=job[section.key]
            if(!isEmpty(value)){
                 sectionsE1.appendChild(createSection(section.title,value))
            }
      })
-     avatarE1.replaceChildren(createAvatar(job.companyName,"avatar-lg"))
+     avatarE1?.replaceChildren(createAvatar(job.companyName,"avatar-lg"))
      currentJobUrl=job.url || ""
-
 }
 async function loadJob(){
           if(!jobId){

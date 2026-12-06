@@ -12,13 +12,10 @@ const pageInfo=document.getElementById("page-info")
 function createJobCard(job){
      const card=document.createElement("li")
      card.className="job-card"
-
      const body=document.createElement("div")
      body.className="job-card-body"
-
      const info=document.createElement("div")
      info.className="job-info"
-
     // job title
      const title=document.createElement("h2")
      title.className="job-title"
@@ -58,7 +55,6 @@ async function loadJobs(){
        setStatus(jobList.children.length===0 ? "Loading jobs...":"")
        loadMoreBtn.disabled=true
        loadMoreBtn.textContent="Loading..."
-    
        try{
           
           const url=isSearchActive?
@@ -87,11 +83,11 @@ async function loadJobs(){
           loadMoreBtn.disabled=false
        }
 }
-loadMoreBtn.addEventListener("click",loadJobs);
+loadMoreBtn?.addEventListener("click",loadJobs);
 loadJobs()
 //filters
 const filtersForm=document.getElementById("filters-form")
-filtersForm.addEventListener("submit",async function(event){
+filtersForm?.addEventListener("submit",async function(event){
        event.preventDefault()
        const filters=getActiveFilters(filtersForm)  
        const query=buildQuery(filters)
@@ -104,7 +100,6 @@ filtersForm.addEventListener("submit",async function(event){
        setStatus("Loading jobs...")
        try{
           const url=`/jobs/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`
-          console.log(url)
           const data=await apiRequest(url)
           const jobs=data.content || []
           setStatus("")
@@ -184,7 +179,6 @@ clearFiltersBtn?.addEventListener("click",function(event){
 
 function updateFilterCount(form){
     if(!form) return ;
-
     form.querySelectorAll(".filter").forEach((filterBox)=>{
           const badge=filterBox.querySelector(".filter-count")
           if(!badge) return
