@@ -49,8 +49,19 @@ function createSection(title,value){
 }
 //rendering the job
 function isEmpty(value){
-     return !value | (Array.isArray(value) && value.length===0)
+     return !value || (Array.isArray(value) && value.length===0)
 }
+
+const applyBtn=document.getElementById("apply-btn")
+let currentJobUrl=""
+applyBtn.addEventListener("click",function(event){
+      event.preventDefault()
+      console.log("Here")
+      if(!currentJobUrl){
+          return
+     }
+     window.location.href=currentJobUrl
+})
 function renderJob(job){
      document.title=job.title+ " | HireHub"
      titleE1.textContent=job.title
@@ -68,6 +79,8 @@ function renderJob(job){
            }
      })
      avatarE1.replaceChildren(createAvatar(job.companyName,"avatar-lg"))
+     currentJobUrl=job.url || ""
+
 }
 async function loadJob(){
           if(!jobId){

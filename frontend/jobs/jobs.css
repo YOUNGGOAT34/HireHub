@@ -238,4 +238,34 @@
 }
 
 
+.job-actions{
+       display:flex;
+       align-items:center;
+       flex-wrap:wrap;
+       gap:14px;
+       margin-top:20px;
+}
+
+.apply-btn{
+       width:auto;
+       padding:10px 32px;
+}
+
+.job-actions .form-message{
+       margin:0;
+}
+
+@media(max-width:480px){
+       .avatar-lg{
+             width:56px;
+             height:56px;
+             font-size:1.6rem;
+       }
+
+       .job-header{
+             gap:12px;
+       }
+}
+
+
 
