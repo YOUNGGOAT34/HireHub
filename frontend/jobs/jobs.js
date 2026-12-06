@@ -163,3 +163,24 @@ function buildQuery(filters){
        })
      return params.toString()
 }
+
+const clearFiltersBtn=document.getElementById("clear-btn")
+
+clearFiltersBtn?.addEventListener("click",function(event){
+     event.preventDefault()
+     if(filtersForm){
+       filtersForm.reset()
+     }
+     document.querySelectorAll(".filter .filter-count").forEach((badge)=>{
+          badge.textContent=""
+          badge.classList.add("hidden")
+     })
+
+     isSearchActive=false;
+     activeSearchQuery=""
+     currentPage=0
+     nextPage=0
+     jobList.replaceChildren()
+     loadMoreBtn.classList.add("hidden")
+     loadJobs()
+})
