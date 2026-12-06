@@ -18,6 +18,42 @@
     </header>
     <main class="jobs-container">
         <h1>Latest jobs</h1>
+        <form class=""filters id="filters-form" role="search" aria-label="Search and filter jobs">
+            <div class="search-row">
+               <div class="search-field">
+                   <label for="filter-keywords" class="visually-hidden">Job title or keywords</label>
+                   <input type="search" id="filter-keywords" name="keywords"
+                   placeholder="Job title or keywords"
+                   >
+               </div>
+               <div class="search-field">
+                   <label for="filter-location" class="visually-hidden">Location</label>
+                   <input type="search" id="filter-location" name="location"
+                   placeholder="City or location"
+                   >
+               </div>
+               <button type="submit" class="btn search-btn">Search</button>
+               <div class="filter-row">
+                 <details class="filter">
+                     <summary>Date posted <span class="filter-count hidden"></span></summary>
+                     <fieldset class="filter-panel">
+                         <legend class="visually-hidden">Date posted</legend>
+                         <label class="option"><input type="radio" name="postedWithin" value="" checked>Any time</label>
+                         <label class="option"><input type="radio" name="postedWithin" value="1">Past 24 hours</label>
+                         <label class="option"><input type="radio" name="postedWithin" value="2">Past week</label>
+                         <label class="option"><input type="radio" name="postedWithin" value="3">Past month</label>
+                     </fieldset>
+                 </details>
+                 <details class="filter">
+                     <summary>Experience level <span class="filter-count hidden"></span></summary>
+                     <fieldset class="filter-panel">
+                        <legend class="visually-hidden">Experience level</legend>
+                        <label class="option"><input type="checkbox"></label>
+                     </fieldset>
+                 </details>
+               </div>
+            </div>
+        </form>
         <p class="status" id="job-status" role="status"></p>
         <ul class="job-list" id="job-list"></ul>
         <div class="pagination">

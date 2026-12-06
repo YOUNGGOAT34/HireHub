@@ -56,12 +56,11 @@ const applyBtn=document.getElementById("apply-btn")
 let currentJobUrl=""
 applyBtn.addEventListener("click",function(event){
       event.preventDefault()
-      console.log("Here")
       if(!currentJobUrl){
           return
      }
      window.location.href=currentJobUrl
-})
+}) 
 function renderJob(job){
      document.title=job.title+ " | HireHub"
      titleE1.textContent=job.title
@@ -70,7 +69,6 @@ function renderJob(job){
      const parts=[job.location,posted?"Posted "+posted:"","Job ID: "+job.id]
      metaE1.textContent=parts.filter(Boolean).join(" . ")
      badgesE1.replaceChildren(createBadges(job))
-     
      sectionsE1.replaceChildren()
      SECTIONS.forEach(function(section){
            const value=job[section.key]
