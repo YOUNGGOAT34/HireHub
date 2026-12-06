@@ -163,9 +163,7 @@ function buildQuery(filters){
        })
      return params.toString()
 }
-
 const clearFiltersBtn=document.getElementById("clear-btn")
-
 clearFiltersBtn?.addEventListener("click",function(event){
      event.preventDefault()
      if(filtersForm){
@@ -175,7 +173,6 @@ clearFiltersBtn?.addEventListener("click",function(event){
           badge.textContent=""
           badge.classList.add("hidden")
      })
-
      isSearchActive=false;
      activeSearchQuery=""
      currentPage=0
@@ -183,4 +180,27 @@ clearFiltersBtn?.addEventListener("click",function(event){
      jobList.replaceChildren()
      loadMoreBtn.classList.add("hidden")
      loadJobs()
+})
+
+function updateFilterCount(form){
+    if(!form) return ;
+
+    form.querySelectorAll(".filter").forEach((filterBox)=>{
+          const badge=filterBox.querySelector(".filter-count")
+          if(!badge) return
+
+          const checkBoxes=filterBox.querySelectorAll('input[type="checkbox"]:checked')
+          const count=checkBoxes.length
+
+          if(count>0){
+              badge.textContent=String(count)
+              badge.classList.remove("hidden")
+          }else{
+               badge.textContent=""
+               badge.classList.add("hidden")
+          }
+    })
+}
+filtersForm?.addEventListener("change",()=>{
+    updateFilterCount(filtersForm)
 })
