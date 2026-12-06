@@ -8,6 +8,7 @@ const companyE1=document.getElementById("job-company")
 const metaE1=document.getElementById("job-meta")
 const sectionsE1=document.getElementById("job-sections")
 const badgesE1=document.getElementById("job-badges")
+const avatarE1=document.getElementById("job-avatar")
 
 const SECTIONS=[
      {key:"description",title:"About the role"},
@@ -21,7 +22,6 @@ const SECTIONS=[
 function setStatus(text){
       statusE1.textContent=text;
 }
-
 
 function createSection(title,value){
       const section=document.createElement("section")
@@ -38,7 +38,6 @@ function createSection(title,value){
               li.textContent=item.content
               list.appendChild(li)
          })
-
          section.appendChild(list)
       }else{
            const paragraph=document.createElement("p")
@@ -68,7 +67,7 @@ function renderJob(job){
                 sectionsE1.appendChild(createSection(section.title,value))
            }
      })
-     
+     avatarE1.replaceChildren(createAvatar(job.companyName,"avatar-lg"))
 }
 async function loadJob(){
           if(!jobId){
@@ -84,7 +83,6 @@ async function loadJob(){
                           apiRequest("/jobs/"+encodeURIComponent(jobId)+"/requirements")
                      ]
                 )
-                
                 const job=Object.assign({},results[0],results[1])      
                 renderJob(job)
                 setStatus("")

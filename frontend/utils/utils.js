@@ -63,9 +63,20 @@ function colorFromName(name){
 
 function createAvatar(name,extraClass){
       const avatar=document.createElement("div")
-      avatar.className="avator"+(extraClass? " "+extraClass: "")
+      avatar.className="avatar"+(extraClass? " "+extraClass: "")
       avatar.textContent=getInitial(name)
       avatar.style.backgroundColor=colorFromName(name)
       avatar.setAttribute("aria-hidden","true")
       return avatar
+}
+
+//helpers
+function setFormMessage(element,text,type){
+      element.textContent=text
+      element.className="form-message "+type
+}
+
+function setLoading(button,isLoading,text){
+      button.disabled=isLoading;
+      button.textContent=text;
 }

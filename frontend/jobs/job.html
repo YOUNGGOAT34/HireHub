@@ -21,15 +21,24 @@
           <p class="status" id="job-status" role="status"></p>
 
           <article class="job-detail hidden" id="job-detail">
-              <h1 id="job-title"></h1>
-              <p class="job-company" id="job-company"></p>
-              <p class="job-meta" id="job-meta"></p>
-              <div id="job-badges"></div>
-              <div id="job-sections"></div>
+                <div class="job-header">
+                   <div class="avatar-slot" id="job-avatar"></div>
+                   <div>
+                         <h1 id="job-title"></h1>
+                         <p class="job-company" id="job-company"></p>
+                         <p class="job-meta" id="job-meta"></p>
+                         <div id="job-badges"></div>
+                   </div>
+                </div>
+                <div class="job-actions">
+                    <button type="button" class="btn apply-btn" id="apply-btn">Apply</button>
+                    <p class="form-message" id="apply-message" role="alert"></p>
+                </div>
+                <div id="job-sections"></div>
           </article>
      </main>
 <script src="../auth/api.js"></script>
-<script src="utils.js"></script>
+<script src="../utils/utils.js"></script>
 <script src="navbar.js"></script>
 <script src="job.js"></script>
 </body>

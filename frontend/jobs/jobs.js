@@ -10,6 +10,13 @@ const pageInfo=document.getElementById("page-info")
 function createJobCard(job){
      const card=document.createElement("li")
      card.className="job-card"
+
+     const body=document.createElement("div")
+     body.className="job-card-body"
+
+     const info=document.createElement("div")
+     info.className="job-info"
+
     // job title
      const title=document.createElement("h2")
      title.className="job-title"
@@ -23,12 +30,10 @@ function createJobCard(job){
      company.className="job-company"
      company.textContent=job.companyName
      //location
-
     const location=job.location
     const locationTag=document.createElement("p")
     locationTag.className="job-meta"
     locationTag.textContent=location
-
      //job metadata
      const meta=document.createElement("p")
      meta.className="job-meta"
@@ -36,15 +41,16 @@ function createJobCard(job){
      meta.textContent=[
       "Posted "+posted+""
    ].filter(Boolean).join(" . ")
-     
-     card.append(title,company,location,meta,createBadges(job))
+
+   info.append(title,company,meta,createBadges(job))
+   body.append(createAvatar(job.companyName),info)
+   card.appendChild(body)
      return card
 }
 //loading a page of jobs
 function setStatus(text){
       statusE1.textContent=text
 }
-
 let nextPage=0
 const loadMoreBtn=document.getElementById("load-more-btn")
 async function loadJobs(){

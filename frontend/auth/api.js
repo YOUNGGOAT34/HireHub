@@ -39,11 +39,26 @@ async function apiRequest(path,{method="GET",body,auth=false}={}){
 
         if(response.status==401 && auth){
              clearToken();
-             window.location.href="index.html";
+             goToLogin()
              throw new Error("Session expired. Please log in again")
         }
         if(!response.ok){
-              throw new Error(data.detail || data.message || "Request failed (" +response.status+")")
+              const error= new Error(data.detail || data.message || "Request failed (" +response.status+")")
+              error.status=response.status
+              throw error
         }
         return data;
+}
+
+
+function goToLogin(){
+      const page=window.location.pathname.split("/").pop()+window.location.search;
+    
+      window.location.href="index.html?redirect="+encodeURIComponent(page)
+}
+
+function getSafeRedirect(){
+       const target=new URLSearchParams(window.location.search).get("redirect")
+       const isSafe=target && /^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(target)
+       return isSafe ? target:"../jobs/jobs.html"
 }
