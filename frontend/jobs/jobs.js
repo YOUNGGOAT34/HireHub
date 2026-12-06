@@ -1,7 +1,8 @@
 
 const PAGE_SIZE=10
 let currentPage=0
-
+let activeSearchQuery=""
+let isSearchActive=false
 
 const jobList=document.getElementById("job-list")
 const statusE1=document.getElementById("job-status")
@@ -59,7 +60,11 @@ async function loadJobs(){
        loadMoreBtn.textContent="Loading..."
     
        try{
-          const data=await apiRequest(`/jobs?page=${nextPage}&size=${PAGE_SIZE}`)
+          
+          const url=isSearchActive?
+                     `/jobs/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`
+                     :`/jobs?page=${nextPage}&size=${PAGE_SIZE}`
+          const data=await apiRequest(url)
               setStatus("")
               data.content.forEach(function(job){
                  jobList.appendChild(createJobCard(job))
@@ -90,11 +95,18 @@ filtersForm.addEventListener("submit",async function(event){
        event.preventDefault()
        const filters=getActiveFilters(filtersForm)  
        const query=buildQuery(filters)
+       isSearchActive=true
+       activeSearchQuery=query
        currentPage=0
        nextPage=0
+       jobList.replaceChildren()
+       loadMoreBtn.classList.add("hidden")
+       setStatus("Loading jobs...")
        try{
-          const data=await apiRequest(`/jobs/search?${query}`)
-          const jobs=data.content
+          const url=`/jobs/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`
+          console.log(url)
+          const data=await apiRequest(url)
+          const jobs=data.content || []
           setStatus("")
           jobs.forEach(function(job){
                jobList.appendChild(createJobCard(job))
@@ -107,7 +119,14 @@ filtersForm.addEventListener("submit",async function(event){
               return
           }
              setStatus("")
-             jobList.replaceChildren(...jobs.map(createJobCard))
+             nextPage=data.number+1
+             loadMoreBtn.textContent="Load more"
+             if(data.last){
+                 loadMoreBtn.classList.add("hidden")
+             }else{
+                loadMoreBtn.classList.remove("hidden")
+                loadMoreBtn.disabled=false
+             }
        }catch(error){
            jobList.replaceChildren()
           setStatus(error.message)
@@ -129,15 +148,12 @@ function buildQuery(filters){
        if(filters.keywords){
           params.set("title",filters.keywords)
        }
-
        if(filters.location){
           params.set("location",filters.location)
        }
-
        filters.workplaceType.forEach((type)=>{
            params.append("workplaceType",type)
        })
-
        filters.employmentType.forEach((type)=>{
            params.append("employmentType",type)
        })
