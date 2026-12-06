@@ -2,6 +2,7 @@
 const PAGE_SIZE=10
 let currentPage=0
 
+
 const jobList=document.getElementById("job-list")
 const statusE1=document.getElementById("job-status")
 const pageInfo=document.getElementById("page-info")
@@ -41,8 +42,7 @@ function createJobCard(job){
      meta.textContent=[
       "Posted "+posted+""
    ].filter(Boolean).join(" . ")
-
-   info.append(title,company,meta,createBadges(job))
+   info.append(title,company,locationTag,meta,createBadges(job))
    body.append(createAvatar(job.companyName),info)
    card.appendChild(body)
      return card
@@ -60,18 +60,15 @@ async function loadJobs(){
     
        try{
           const data=await apiRequest(`/jobs?page=${nextPage}&size=${PAGE_SIZE}`)
-      
               setStatus("")
               data.content.forEach(function(job){
                  jobList.appendChild(createJobCard(job))
               })
-
          if(jobList.children.length===0){
             setStatus("No jobs found")
          }else{
              setStatus("")
          }
-
           nextPage=data.number+1
           loadMoreBtn.textContent="Load more"
           if(data.last){
@@ -87,16 +84,66 @@ async function loadJobs(){
 }
 loadMoreBtn.addEventListener("click",loadJobs);
 loadJobs()
-
 //filters
 const filtersForm=document.getElementById("filters-form")
-
-filtersForm.addEventListener("submit",function(event){
+filtersForm.addEventListener("submit",async function(event){
        event.preventDefault()
-
-       const formData=new FormData(filtersForm)
-       const keywords=(formData.get("keywords") || "").toString().trim()
-       const location=(formData.get("location") || "").toString().trim()
-       
-
+       const filters=getActiveFilters(filtersForm)  
+       const query=buildQuery(filters)
+       currentPage=0
+       nextPage=0
+       try{
+          const data=await apiRequest(`/jobs/search?${query}`)
+          const jobs=data.content
+          setStatus("")
+          jobs.forEach(function(job){
+               jobList.appendChild(createJobCard(job))
+          })
+        
+          if(jobList.children.length===0){
+              jobList.replaceChildren()
+              setStatus("No jobs found")
+              loadMoreBtn.classList.add("hidden")
+              return
+          }
+             setStatus("")
+             jobList.replaceChildren(...jobs.map(createJobCard))
+       }catch(error){
+           jobList.replaceChildren()
+          setStatus(error.message)
+       }  
 })
+function getActiveFilters(form){
+       const formData=new FormData(form)
+       const keywords=(formData.get("keywords") || "").toString().trim ()
+       const location=(formData.get("location") || "").toString().trim()
+       const postedWithin=(formData.get("postedWithin") || "").toString().trim()
+       const experienceLevel=(formData.getAll("experienceLevel") || "")
+       const employmentType=(formData.getAll("employmentType") || "")
+       const workplaceType=(formData.getAll("workplaceType") || "")
+       return {keywords,location,employmentType,experienceLevel,workplaceType}
+}
+function buildQuery(filters){
+       const params=new URLSearchParams()
+
+       if(filters.keywords){
+          params.set("title",filters.keywords)
+       }
+
+       if(filters.location){
+          params.set("location",filters.location)
+       }
+
+       filters.workplaceType.forEach((type)=>{
+           params.append("workplaceType",type)
+       })
+
+       filters.employmentType.forEach((type)=>{
+           params.append("employmentType",type)
+       })
+
+       filters.experienceLevel.forEach((level)=>{
+          params.append("experienceLevel",level)
+       })
+     return params.toString()
+}
