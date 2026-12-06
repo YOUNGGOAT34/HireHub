@@ -18,7 +18,7 @@
     </header>
     <main class="jobs-container">
         <h1>Latest jobs</h1>
-        <form class=""filters id="filters-form" role="search" aria-label="Search and filter jobs">
+        <form class="filters" id="filters-form" role="search" aria-label="Search and filter jobs">
             <div class="search-row">
                <div class="search-field">
                    <label for="filter-keywords" class="visually-hidden">Job title or keywords</label>
@@ -48,9 +48,32 @@
                      <summary>Experience level <span class="filter-count hidden"></span></summary>
                      <fieldset class="filter-panel">
                         <legend class="visually-hidden">Experience level</legend>
-                        <label class="option"><input type="checkbox"></label>
+                        <label class="option"><input type="checkbox" name="experienceLevel" value="ENTRY_LEVEL">Entry level</label>
+                        <label class="option"><input type="checkbox" name="experienceLevel" value="SENIOR_LEVEL">Senior level</label>
+                        <label class="option"><input type="checkbox" name="experienceLevel" value="EXECUTIVE_LEVEL">Executive level</label>
+                        <label class="option"><input type="checkbox" name="experienceLevel" value="MANAGER_LEVEL">Manager level</label>
                      </fieldset>
                  </details>
+
+                 <details class="filter">
+                     <summary>Job type <span class="filter-count hidden"></span></summary>
+                     <fieldset class="filter-panel">
+                        <legend class="visually-hidden">Job type</legend>
+                         <label class="option"><input type="checkbox" name="employmentType" value="FULL_TIME">Full-time</label>
+                         <label class="option"><input type="checkbox" name="employmentType" value="PART_TIME">Part-time</label>
+                         <label class="option"><input type="checkbox" name="employmentType" value="CONTRACT">Contract</label>
+                         <label class="option"><input type="checkbox" name="employmentType" value="INTERSHIP">Internship</label>
+                     </fieldset>
+                 </details>
+
+                 <details class="filter">
+                    <summary>Workplace <span class="filter-count hidden"></span></summary>
+                    <legend class="visually-hidden">workplace type</legend>
+                    <label class="option"><input type="checkbox" name="workplaceType" value="HYBRID">Hybrid</label>
+                    <label class="option"><input type="checkbox" name="workplaceType" value="ON_SITE">On-site</legend>
+                    <label class="option"><input type="checkbox" name="workplaceType" value="REMOTE">Remote</label>
+                 </details>
+                 <button type="reset" class="clear-btn">Clear all</button>
                </div>
             </div>
         </form>

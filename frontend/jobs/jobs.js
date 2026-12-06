@@ -87,3 +87,16 @@ async function loadJobs(){
 }
 loadMoreBtn.addEventListener("click",loadJobs);
 loadJobs()
+
+//filters
+const filtersForm=document.getElementById("filters-form")
+
+filtersForm.addEventListener("submit",function(event){
+       event.preventDefault()
+
+       const formData=new FormData(filtersForm)
+       const keywords=(formData.get("keywords") || "").toString().trim()
+       const location=(formData.get("location") || "").toString().trim()
+       
+
+})
