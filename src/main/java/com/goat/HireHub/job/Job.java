@@ -59,11 +59,8 @@ public class Job {
 
         @Column(name = "skills_stale_since")
         private Instant skillsStaleSince;
-
         @Column(name = "skills_failures", nullable = false)
         private int skillsFailures = 0;
-
-
 
        public Job(){}
 

@@ -99,7 +99,6 @@ filtersForm?.addEventListener("submit",async function(event){
        loadMoreBtn.classList.add("hidden")
        setStatus("Loading jobs...")
        try{
-          console.log(`/jobs/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`)
           const url=`/jobs/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`
           const data=await apiRequest(url)
           const jobs=data.content || []
@@ -135,7 +134,7 @@ function getActiveFilters(form){
        const experienceLevel=(formData.getAll("experienceLevel") || "")
        const employmentType=(formData.getAll("employmentType") || "")
        const workplaceType=(formData.getAll("workplaceType") || "")
-       return {keywords,location,employmentType,experienceLevel,workplaceType}
+       return {keywords,postedWithin,location,employmentType,experienceLevel,workplaceType}
 }
 function buildQuery(filters){
        const params=new URLSearchParams()
@@ -146,6 +145,11 @@ function buildQuery(filters){
        if(filters.location){
           params.set("location",filters.location)
        }
+   
+       if(filters.postedWithin){
+          params.set("datePosted",filters.postedWithin)
+       }
+
        filters.workplaceType.forEach((type)=>{
            params.append("workplaceType",type)
        })

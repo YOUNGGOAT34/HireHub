@@ -3,6 +3,8 @@ package com.goat.HireHub.job;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Set;
 
 public class JobSpecification {
@@ -36,7 +38,6 @@ public class JobSpecification {
                return criteriaBuilder.like(criteriaBuilder.lower(root.get("company").get("name")),companyName.trim().toLowerCase());
           };
      }
-
     public static Specification<Job> byCompanyId(Long companyId) {
          return (root, query, criteriaBuilder) ->{
                if(companyId==null) return null;
@@ -44,7 +45,6 @@ public class JobSpecification {
          };
 
     }
-
     public static Specification<Job> byLocation(String location) {
         return (root,query,criteriaBuilder)->{
             if(location==null || location.isBlank()) return null;
@@ -71,11 +71,18 @@ public class JobSpecification {
             return root.get("employmentType").in(employmentType);
         };
     }
+    private static Specification<Job> byDatePosted(DatePosted datePosted) {
+        return(root,query,criteriaBuilder)->{
+             if(datePosted==null || datePosted.equals(DatePosted.ANY_TIME)) return null;
+             return criteriaBuilder.greaterThanOrEqualTo(root.get("createdAt"),datePosted.getInstantCutOff());
+        };
+    }
     public static Specification<Job> withFilters(
             String title,
             BigDecimal minSalary,
             BigDecimal maxSalary,
             String location,
+            DatePosted datePosted,
             String companyName,
             Long companyId,
             Set<WorkplaceType> workPlaceTypes,
@@ -88,9 +95,12 @@ public class JobSpecification {
                 .and(JobSpecification.byCompany(companyName))
                 .and(JobSpecification.salaryAtMost(maxSalary))
                 .and(JobSpecification.byLocation(location))
+                .and(JobSpecification.byDatePosted(datePosted))
                 .and(JobSpecification.byCompanyId(companyId))
                 .and(JobSpecification.byWorkPlaceType(workPlaceTypes))
                 .and(JobSpecification.byExperienceLevel(experienceLevel))
                 .and(JobSpecification.byEmploymentType(employmentType));
     }
+
+
 }

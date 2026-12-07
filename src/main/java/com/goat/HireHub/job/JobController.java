@@ -63,6 +63,7 @@ public class JobController {
                                            @RequestParam(required=false) @PositiveOrZero(message = "maximum salary must be positive") BigDecimal maxSalary,
                                            @RequestParam(required = false) String companyName,
                                            @RequestParam(required = false) String location,
+                                           @RequestParam(required=false,defaultValue = "ANY_TIME")DatePosted datePosted,
                                            @RequestParam(required = false) Set<WorkplaceType> workplaceType,
                                            @RequestParam(required = false)Set<ExperienceLevel> experienceLevel,
                                            @RequestParam(required = false)Set<EmploymentType> employmentType,
@@ -77,7 +78,7 @@ public class JobController {
 
           Sort.Direction sortDirection=validateSortDirection(direction.toLowerCase());
           Pageable pageable=PageRequest.of(page,size, Sort.by(sortDirection,sortBy).and(Sort.by(sortDirection,"id")));
-          return jobService.searchJobs(title,minSalary,maxSalary,companyName,location,companyId, workplaceType,experienceLevel,employmentType,pageable);
+          return jobService.searchJobs(title,minSalary,maxSalary,companyName,location,datePosted,companyId, workplaceType,experienceLevel,employmentType,pageable);
     }
       @PostMapping
      public ResponseEntity<JobResponse> addJob(@Valid @RequestBody JobRequest job){
