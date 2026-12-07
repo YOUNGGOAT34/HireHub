@@ -75,7 +75,6 @@ public class JobController {
                     "minimum salary cannot be greater than maximum salary"
             );
         }
-
           Sort.Direction sortDirection=validateSortDirection(direction.toLowerCase());
           Pageable pageable=PageRequest.of(page,size, Sort.by(sortDirection,sortBy).and(Sort.by(sortDirection,"id")));
           return jobService.searchJobs(title,minSalary,maxSalary,companyName,location,datePosted,companyId, workplaceType,experienceLevel,employmentType,pageable);

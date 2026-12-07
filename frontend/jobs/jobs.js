@@ -131,10 +131,12 @@ function getActiveFilters(form){
        const keywords=(formData.get("keywords") || "").toString().trim ()
        const location=(formData.get("location") || "").toString().trim()
        const postedWithin=(formData.get("postedWithin") || "").toString().trim()
+       const companyName=(formData.get("company") || "").toString().trim()
        const experienceLevel=(formData.getAll("experienceLevel") || "")
        const employmentType=(formData.getAll("employmentType") || "")
        const workplaceType=(formData.getAll("workplaceType") || "")
-       return {keywords,postedWithin,location,employmentType,experienceLevel,workplaceType}
+       console.log(companyName)
+       return {keywords,postedWithin,location,companyName,employmentType,experienceLevel,workplaceType}
 }
 function buildQuery(filters){
        const params=new URLSearchParams()
@@ -145,7 +147,11 @@ function buildQuery(filters){
        if(filters.location){
           params.set("location",filters.location)
        }
-   
+
+       if(filters.companyName){
+          params.set("companyName",filters.companyName)
+       }
+
        if(filters.postedWithin){
           params.set("datePosted",filters.postedWithin)
        }
