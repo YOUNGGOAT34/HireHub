@@ -53,7 +53,6 @@ public class JobController {
             return ResponseEntity.ok(jobService.getById(id));
       }
 
-
       //search
     @GetMapping("/search")
     public Slice<JobResponseSummary> searchJobs(@RequestParam(required = false) String title,
@@ -64,9 +63,9 @@ public class JobController {
                                            @RequestParam(required=false) @PositiveOrZero(message = "maximum salary must be positive") BigDecimal maxSalary,
                                            @RequestParam(required = false) String companyName,
                                            @RequestParam(required = false) String location,
-                                           @RequestParam(required = false) WorkplaceType workPlaceType,
-                                           @RequestParam(required = false)ExperienceLevel experienceLevel,
-                                           @RequestParam(required = false)EmploymentType employmentType,
+                                           @RequestParam(required = false) Set<WorkplaceType> workplaceType,
+                                           @RequestParam(required = false)Set<ExperienceLevel> experienceLevel,
+                                           @RequestParam(required = false)Set<EmploymentType> employmentType,
                                            @RequestParam(required = false) @Positive(message = "company id must be greater than zero") Long companyId,
                                            @RequestParam(defaultValue = "desc")String direction){
         validateSortField(sortBy);
@@ -78,14 +77,12 @@ public class JobController {
 
           Sort.Direction sortDirection=validateSortDirection(direction.toLowerCase());
           Pageable pageable=PageRequest.of(page,size, Sort.by(sortDirection,sortBy).and(Sort.by(sortDirection,"id")));
-          return jobService.searchJobs(title,minSalary,maxSalary,companyName,location,companyId,workPlaceType,experienceLevel,employmentType,pageable);
+          return jobService.searchJobs(title,minSalary,maxSalary,companyName,location,companyId, workplaceType,experienceLevel,employmentType,pageable);
     }
-
       @PostMapping
      public ResponseEntity<JobResponse> addJob(@Valid @RequestBody JobRequest job){
         return ResponseEntity.status(HttpStatus.CREATED).body(jobService.addJob(job));
       }
-
       @DeleteMapping("/{id}")
       public ResponseEntity<Void> deleteJob(@PathVariable Long id){
           jobService.deleteById(id);
@@ -125,7 +122,4 @@ public class JobController {
         }
         return Sort.Direction.fromString(direction);
     }
-
-
-
 }

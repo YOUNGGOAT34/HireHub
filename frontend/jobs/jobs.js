@@ -99,6 +99,7 @@ filtersForm?.addEventListener("submit",async function(event){
        loadMoreBtn.classList.add("hidden")
        setStatus("Loading jobs...")
        try{
+          console.log(`/jobs/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`)
           const url=`/jobs/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`
           const data=await apiRequest(url)
           const jobs=data.content || []
@@ -106,7 +107,6 @@ filtersForm?.addEventListener("submit",async function(event){
           jobs.forEach(function(job){
                jobList.appendChild(createJobCard(job))
           })
-        
           if(jobList.children.length===0){
               jobList.replaceChildren()
               setStatus("No jobs found")

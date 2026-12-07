@@ -7,6 +7,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -27,11 +28,9 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter authenticationFilter){
-         this.jwtAuthenticationFilter=authenticationFilter;
+    public SecurityConfig(JwtAuthenticationFilter authenticationFilter) {
+        this.jwtAuthenticationFilter = authenticationFilter;
     }
-
-
 //
 //    @Bean // Registers BCryptPasswordEncoder in Spring's application context
 //    public PasswordEncoder passwordEncoder() {
@@ -85,7 +84,7 @@ public class SecurityConfig {
                                                    ){
          http
                  .csrf(csrf->csrf.disable())
-
+                 .cors(Customizer.withDefaults())
                  .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                  .exceptionHandling(ex->
                          ex.authenticationEntryPoint(entryPoint)
@@ -134,7 +133,6 @@ public class SecurityConfig {
           config.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));
           config.setAllowedHeaders(List.of("Authorization","Content-Type"));
           config.setMaxAge(3600L);
-
           UrlBasedCorsConfigurationSource source=new UrlBasedCorsConfigurationSource();
           source.registerCorsConfiguration("/**",config);
           return source;

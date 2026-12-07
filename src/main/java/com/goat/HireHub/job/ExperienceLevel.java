@@ -1,5 +1,5 @@
 package com.goat.HireHub.job;
 
 public enum ExperienceLevel {
-    ENTRY_LEVEL,SENIOR,MANAGER,DIRECTOR,EXECUTIVE
+    ENTRY_LEVEL,MID_LEVEL,SENIOR,MANAGER,DIRECTOR,EXECUTIVE
 }

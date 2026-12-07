@@ -61,9 +61,9 @@ public class JobService {
             String companyName,
             String location,
             Long companyId,
-            WorkplaceType workPlaceType,
-            ExperienceLevel experienceLevel,
-            EmploymentType employmentType,
+            Set<WorkplaceType> workPlaceType,
+            Set<ExperienceLevel> experienceLevel,
+            Set<EmploymentType> employmentType,
             Pageable pageable
           ){
 

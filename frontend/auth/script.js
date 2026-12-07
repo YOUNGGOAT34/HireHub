@@ -24,7 +24,7 @@ showLogin.addEventListener("click", function (event) {
 function showError(input, message) {
      const formGroup = input?.closest(".form-group")
      const errorE1 = formGroup?.querySelector(".error-message")
-     errorE1?.textContent = message
+     errorE1.textContent = message
      input?.classList.add("invalid");
 }
 function clearError(input) {
@@ -52,7 +52,7 @@ toggleButtons?.forEach(function (button) {
      button?.addEventListener("click", function () {
           const passwordInput = button?.previousElementSibling
           const isHidden = passwordInput?.type === "password"
-          passwordInput?.type = isHidden ? "text" : "password"
+          passwordInput.type = isHidden ? "text" : "password"
           eyeOpen?.classList.toggle("hidden", isHidden)
           eyeClose?.classList.toggle("hidden", !isHidden)
           button?.setAttribute("aria-label", isHidden ? "Hide password" : "Show password")

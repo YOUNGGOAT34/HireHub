@@ -3,10 +3,9 @@ package com.goat.HireHub.job;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
+import java.util.Set;
 
 public class JobSpecification {
-
-
 
     public static Specification<Job> titleContains(String title){
           return (root,query,criteriaBuilder)->{
@@ -31,7 +30,6 @@ public class JobSpecification {
             return criteriaBuilder.lessThanOrEqualTo(root.get("salary"),maxSalary);
         };
     }
-
      public static Specification<Job> byCompany(String companyName){
           return (root,query,criteriaBuilder)->{
                if(companyName==null || companyName.isBlank()) return null;
@@ -54,27 +52,25 @@ public class JobSpecification {
         };
     }
 
-    public static Specification<Job> byWorkPlaceType(WorkplaceType workPlaceType) {
+    public static Specification<Job> byWorkPlaceType(Set<WorkplaceType> workplaceTypes) {
         return (root,query,criteriaBuilder)->{
-            if(workPlaceType==null) return null;
-            return criteriaBuilder.equal(root.get("workPlaceType"),workPlaceType);
+            if(workplaceTypes==null || workplaceTypes.isEmpty()) return null;
+            return (root.get("workPlaceType").in(workplaceTypes));
         };
     }
 
-    public static Specification<Job> byExperienceLevel(ExperienceLevel experienceLevel) {
+    public static Specification<Job> byExperienceLevel(Set<ExperienceLevel> experienceLevel) {
         return (root,query,criteriaBuilder)->{
             if(experienceLevel==null) return null;
-            return criteriaBuilder.equal(root.get("experienceLevel"),experienceLevel);
+            return root.get("experienceLevel").in(experienceLevel);
         };
     }
-
-    public static Specification<Job> byEmplymentType(EmploymentType employmentType) {
+    public static Specification<Job> byEmploymentType(Set<EmploymentType> employmentType) {
         return (root,query,criteriaBuilder)->{
             if(employmentType==null) return null;
-            return criteriaBuilder.equal(root.get("employmentType"),employmentType);
+            return root.get("employmentType").in(employmentType);
         };
     }
-
     public static Specification<Job> withFilters(
             String title,
             BigDecimal minSalary,
@@ -82,9 +78,9 @@ public class JobSpecification {
             String location,
             String companyName,
             Long companyId,
-            WorkplaceType workPlaceType,
-            ExperienceLevel experienceLevel,
-            EmploymentType employmentType
+            Set<WorkplaceType> workPlaceTypes,
+            Set<ExperienceLevel> experienceLevel,
+            Set<EmploymentType> employmentType
     ){
         return JobSpecification
                 .titleContains(title)
@@ -93,8 +89,8 @@ public class JobSpecification {
                 .and(JobSpecification.salaryAtMost(maxSalary))
                 .and(JobSpecification.byLocation(location))
                 .and(JobSpecification.byCompanyId(companyId))
-                .and(JobSpecification.byWorkPlaceType(workPlaceType))
+                .and(JobSpecification.byWorkPlaceType(workPlaceTypes))
                 .and(JobSpecification.byExperienceLevel(experienceLevel))
-                .and(JobSpecification.byEmplymentType(employmentType));
+                .and(JobSpecification.byEmploymentType(employmentType));
     }
 }

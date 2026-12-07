@@ -25,9 +25,9 @@ function setStatus(text){
 
 function createSection(title,value){
       const section=document.createElement("section")
-      section?.className="job-section"
+      section.className="job-section"
       const heading=document.createElement("h2")
-      heading?.textContent=title;
+      heading.textContent=title;
       section?.appendChild(heading)
 
       if(Array.isArray(value)){
