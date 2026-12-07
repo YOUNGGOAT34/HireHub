@@ -418,6 +418,10 @@
        text-decoration:underline;
 }
 
+input[type="search"]::-webkit-search-cancel-button{
+        cursor: pointer;
+}
+
 @media(max-width:480px){
        .search-btn{
              width: 100%;
