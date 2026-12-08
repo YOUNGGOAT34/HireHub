@@ -3,9 +3,12 @@ package com.goat.HireHub.security;
 
 import com.goat.HireHub.security.dto.LoginRequest;
 import com.goat.HireHub.security.dto.LoginResponse;
+import com.goat.HireHub.user.UserService;
+import com.goat.HireHub.user.dto.UserRequest;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -16,11 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/auth")
 public class AuthController {
 
-//    @PostMapping("/register")
-//    public ResponseEntity<Void> registerUser(@RequestBody @Valid UserRequest userRequest){
-//        userService.registerUser(userRequest);
-//        return ResponseEntity.noContent().build();
-//    }
+
 //
 //    @PostMapping("/login")
 //    public ResponseEntity<LoginResponse> login(
@@ -51,10 +50,21 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserService userService;
 
-    public AuthController(AuthenticationManager authenticationManager,JwtService jwtService){
+    public AuthController(AuthenticationManager authenticationManager,
+                          JwtService jwtService,
+                          UserService userService
+                          ){
         this.jwtService=jwtService;
+        this.userService=userService;
         this.authenticationManager=authenticationManager;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<Void> registerUser(@RequestBody @Valid UserRequest userRequest){
+        userService.registerUser(userRequest);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/login")

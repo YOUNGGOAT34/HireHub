@@ -138,7 +138,6 @@ public class DataSeeder implements CommandLineRunner {
         List<Long> companyIds = jdbc.queryForList("SELECT company_id FROM companies", Long.class);
         List<Object[]> jobRows = new ArrayList<>();
         List<String> rolesPerJob = new ArrayList<>();   // same order as the jobs
-
         for (int i = 1; i <= JOBS; i++) {
             String role = TITLES[rnd.nextInt(TITLES.length)];
             rolesPerJob.add(role);
@@ -151,7 +150,6 @@ public class DataSeeder implements CommandLineRunner {
             BigDecimal salary = rnd.nextInt(10) == 0
                     ? null
                     : BigDecimal.valueOf(30_000 + rnd.nextInt(220_000));
-
             jobRows.add(new Object[]{
                     title,
                     "We are hiring a " + title + ". Join our team and help us deliver great work. Ref " + i,

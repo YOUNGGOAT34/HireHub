@@ -124,14 +124,13 @@ public class UserService {
               userRepository.createAccount(userRequest.email().trim().toLowerCase(),
                                            userRequest.firstName().trim(),
                                           userRequest.lastName().trim(),
-                                          userRequest.username().trim().toLowerCase(),
+                                          userRequest.username()!=null?userRequest.username().trim().toLowerCase():null,
                                           passwordEncoder.encode(userRequest.password())
                       );
 
           }catch(DataIntegrityViolationException e){
                throwDataIntegrityViolationException(e);
          }
-
      }
 
      private UserResponse getById(Long id){

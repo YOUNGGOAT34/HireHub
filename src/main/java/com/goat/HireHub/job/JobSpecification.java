@@ -19,7 +19,7 @@ public class JobSpecification {
      public static Specification<Job> salaryAtLeast(BigDecimal minSalary){
            return (root,query,criteriaBuilder)->{
                  if (minSalary==null) return null;
-
+               System.out.println(minSalary);
                  return criteriaBuilder.greaterThanOrEqualTo(root.get("salary"),minSalary);
            };
      }
