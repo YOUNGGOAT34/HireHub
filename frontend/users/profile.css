@@ -44,6 +44,7 @@ body{
 
 .profile-card{
      display:flex;
+     position:relative;
      align-items:center;
      gap:1.5rem;
      padding: 1.5rem;
@@ -93,6 +94,35 @@ body{
      font-size:1.5rem;
 }
 
+
+.edit-btn{
+     position:absolute;
+     top:16px;
+     right:16px;
+     width:38px;
+     height:38px;
+     border-radius: 50%;
+     border:none;
+     background:transparent;
+     color:#555;
+     display:inline-flex;
+     align-items:center;
+     justify-content: center;
+     cursor: pointer;
+     transition: background-color 0.2s, color 0.2s;
+}
+
+.edit-btn:hover{
+     background-color:#eef0ff;
+     color:#667eea;
+}
+
+.bio-text{
+     color:#444;
+     line-height:1.6;
+     white-space:pre-line;
+}
+
 .badge{
      display:inline-block;
      margin-top:0.75rem;
@@ -114,6 +144,10 @@ body{
 .panel h2{
      margin:0 0 1.25rem;
      font-size:1.5rem;
+}
+
+.hidden{
+     display:none !important;
 }
 
 .form-grid{

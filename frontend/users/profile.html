@@ -9,6 +9,14 @@
 <body>
     <main class="profile-page">
        <section class="profile-card" aria-label="profile-name">
+        <button type="button" id="edit-profile-btn" class="icon-btn edit-btn" aria-label="Edit profile" title="Edit profile">
+             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" 
+              stroke-linejoin="round" aria-hidden="true"
+              >
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            <path d="m15 5 4 4"/>
+            </svg>
+        </button>
           <div class="avatar-block">
              <div class="avatar" id="avatar">
                 <img id="avatar-img" class="avatar-img" alt="Your profile photo" hidden/>
@@ -17,7 +25,7 @@
                       <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"/>
                 </svg>
              </div>
-             <div class="avatar-actions">
+             <div class="avatar-actions" hidden id="avatar-actions">
                <input type="file" id="avatar-input" class="visually-hidden"
                 accept="image/png, image/jpeg, image/webp"
                />
@@ -31,9 +39,12 @@
                <span id="profile-role" class="badge">Job Seeker</span>
           </div>
        </section>
-       <section aria-labelledby="details-heading">
-          <h2 id="details-heading">Personal details</h2>
-
+       <section id="view-section" class="panel" aria-labelledby="about-heading">
+          <h2 id="about-heading">About</h2>
+          <p id="profile-bio-display" class="bio-text">No bio added yet.Click the edit icon to tell employers about yourself.</p>
+       </section>
+       <section id="edit-section" class="panel hidden" aria-labelledby="details-heading">
+          <h2 id="details-heading">Edit personal details</h2>
           <form id="profile-form" novalidate>
               <div class="form-grid">
                  <div class="field">
@@ -56,10 +67,9 @@
                      <p class="hint"><span id="bio-count">0</span>/500</p>
                 </div>
               </div>
-
               <p id="form-status" role="status"></p>
               <div class="form-actions">
-                 <button type="button" id="reset-button" class="btn btn-ghost">Reset</button>
+                 <button type="button" id="cancel-edit-btn" class="btn btn-ghost">Cancel</button>
                  <button type="submit" id="save-btn" class="btn btn-primary" disabled>Save changes</button>
               </div>
           </form>
