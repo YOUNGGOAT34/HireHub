@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+    <main class="profile-page">
+       <section class="profile-card" aria-label="profile-name">
+          <div class="avatar-block">
+             <div class="avatar" id="avatar">
+                <img id="avatar-img" class="avatar-img" alt="Your profile photo" hidden/>
+                <svg id="avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"/>
+                </svg>
+             </div>
+             <div class="avatar-actions">
+               <input type="file" id="avatar-input" class="visually-hidden"
+                accept="image/png, image/jpeg, image/webp"
+               />
+               <label for="avatar-input" class="btn btn-secondary">Change photo</label>
+               <button type="button" id="remove-photo" class="btn btn-ghost" hidden>Remove</button>
+               <p id="avatar-error" class="field-error" role="alert" hidden></p>
+             </div>
+          </div>
+          <div class="profile-summary">
+              <h1 id="profile-name">Full name</h1>
+               <span id="profile-role" class="badge">Job Seeker</span>
+          </div>
+       </section>
+       <section aria-labelledby="details-heading">
+          <h2 id="details-heading">Personal details</h2>
+
+          <form id="profile-form" novalidate>
+              <div class="form-grid">
+                 <div class="field">
+                      <label for="fullName">Full name</label>
+                      <input id="fullName" type="text" autocomplete="name" required/>
+                      <p class="field-error" hidden></p>
+                 </div>
+
+                 <div class="field">
+                     <label for="email">Email</label>
+                     <input id="email" name="email" type="email" autocomplete="email" readonly/>
+                 </div>
+                <div class="field field-full">
+                     <label for="bio">About you</label>
+                     <textarea id="bio" name="bio" rows="5" maxlength="500"></textarea>
+                     <p class="hint"><span id="bio-count">0</span>/500</p>
+                </div>
+              </div>
+
+              <p id="form-status" role="status"></p>
+              <div class="form-actions">
+                 <button type="button" id="reset-button" class="btn btn-ghost">Reset</button>
+                 <button type="submit" id="save-btn" class="btn btn-primary" disabled>Save changes</button>
+              </div>
+          </form>
+       </section>
+
+       <section class="panel panel-danger" aria-labelledby="account-heading">
+         <h2 id="account-heading">Account</h2>
+         <div class="account-row">
+             <div>
+                <h3>Log out</h3>
+                <p class="muted">Sign out on this device.</p>
+             </div>
+             <button type="button" id="logout-btn" class="btn btn-secondary">Log out</button>
+         </div>
+         <div class="account-row">
+             <div>
+                 <h3>Delete account</h3>
+                 <p class="muted">This permanently removes your account and cannot be undone</p>
+             </div>
+             <button type="button" id="delete-btn" class="btn btn-danger">Delete account</button>
+         </div>
+       </section>
+       <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title">
+          <h2 id="delete-title">Delete your account?</h2>
+          <p>All your data will be removed. This action cannot be undone.</p>
+          <div class="form-actions">
+              <button type="button" id="cancel-delete" class="btn btn-ghost">Cancel</button>
+              <button type="button" id="confirm-delete">Yes,delete</button>
+          </div>
+       </dialog>
+    </main>
+    <script type="module" src="profile.js"></script>
+</body>
+</html>
