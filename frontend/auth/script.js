@@ -211,14 +211,14 @@ signupForm.addEventListener("submit", async function (event) {
      setFormMessage(signupMessage, "", "")
      setLoading(submitButton, true, "Creating account")
      try {
-          await apiRequest("/auth/register", {
-               method: "POST",
-               body: {
-                    firstName: signupFirstName?.value?.trim(),
-                    lastName: signupLastName?.value?.trim(),
-                    email: signupEmail?.value?.trim(),
-                    password: signupPassword?.value
-               }
+
+          await api.post("/auth/register",{
+                     firstName:signupFirstName!==null?signupFirstName.value.trim():null,
+                     lastName:signupLastName!==null?signupLastName.value.trim():null,
+                     email:signupEmail!==null?signupEmail.value.trim():null,
+                     password:signupPassword!==null?signupPassword.value.trim():null      
+          },{
+                auth:false
           })
 
           signupForm.reset()

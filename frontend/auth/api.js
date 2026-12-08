@@ -39,8 +39,9 @@ async function request(path,{
                  headers,
                  body: body !==undefined ? JSON.stringify(body) :undefined
            })
+
        }catch(error){
-           console.log(error)
+          
            throw new ApiError("Cannot reach the server. Check your internet connection and try again",0,null)
        }
 
@@ -64,7 +65,6 @@ async function request(path,{
        }
        return data
 }
-
 export const api={
        get:(path,opts)=>request(path,{...opts}),
        post:(path,body,opts)=>request(path,{method:"POST",body,...opts}),

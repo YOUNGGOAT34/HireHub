@@ -11,7 +11,6 @@ const metaE1=document.getElementById("job-meta")
 const sectionsE1=document.getElementById("job-sections")
 const badgesE1=document.getElementById("job-badges")
 const avatarE1=document.getElementById("job-avatar")
-
 const SECTIONS=[
      {key:"description",title:"About the role"},
      {key:"responsibilities",title:"Responsibilities"},
@@ -20,11 +19,9 @@ const SECTIONS=[
      {key:"niceToHave",title:"Nice To Have"},
      {key:"aboutUs",title:"About us"}
 ]
-
 function setStatus(text){
       statusE1.textContent=text;
 }
-
 function createSection(title,value){
       const section=document.createElement("section")
       section.className="job-section"
@@ -46,7 +43,6 @@ function createSection(title,value){
            paragraph.textContent=value;
            section?.appendChild(paragraph)
       }
-
       return section
 }
 //rendering the job
