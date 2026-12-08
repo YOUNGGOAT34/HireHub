@@ -1,8 +1,11 @@
 
+import {api} from "../auth/api.js"
+
 const PAGE_SIZE=10
 let currentPage=0
 let activeSearchQuery=""
 let isSearchActive=false
+
 
 const jobList=document.getElementById("job-list")
 const statusE1=document.getElementById("job-status")
@@ -65,9 +68,9 @@ async function loadJobs(){
           const url=isSearchActive?
                      `/jobs/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`
                      :`/jobs?page=${nextPage}&size=${PAGE_SIZE}`
-          const data=await apiRequest(url)
+         const response=await api.get(url,{auth:true})
               setStatus("")
-              data.content.forEach(function(job){
+              response.content.forEach(function(job){
                  jobList.appendChild(createJobCard(job))
               })
          if(jobList.children.length===0){
@@ -75,9 +78,9 @@ async function loadJobs(){
          }else{
              setStatus("")
          }
-          nextPage=data.number+1
+          nextPage=response.number+1
           loadMoreBtn.textContent="Load more"
-          if(data.last){
+          if(response.last){
              loadMoreBtn.classList.add("hidden")
           }else{
              loadMoreBtn.disabled=false
@@ -105,8 +108,8 @@ filtersForm?.addEventListener("submit",async function(event){
        setStatus("Loading jobs...")
        try{
           const url=`/jobs/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`
-          const data=await apiRequest(url)
-          const jobs=data.content || []
+          const response=api.get(url,{auth:false})
+          const jobs=response.content || []
           setStatus("")
           jobs.forEach(function(job){
                

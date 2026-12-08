@@ -1,3 +1,5 @@
+
+import {api,saveToken,getSafeRedirect} from "./api.js"
 const loginSection = document.getElementById("login-section")
 const signupSection = document.getElementById("signup-section")
 const showSignup = document.getElementById("show-signup")
@@ -129,7 +131,6 @@ function attachLiveValidation(input, validate) {
 }
 const loginEmail = document.getElementById("login-email")
 const loginPassword = document.getElementById("login-password")
-
 const signupFirstName = document.getElementById("signup-first-name")
 const signupLastName = document.getElementById("signup-last-name")
 const signupEmail = document.getElementById("signup-email")
@@ -171,15 +172,23 @@ loginForm?.addEventListener("submit", async function (event) {
      setFormMessage(loginMessage, "", "")
      setLoading(submitButton, true, "Loggin in...")
      try {
-          const data = await apiRequest("/auth/login", {
-               method: "POST",
-               body: {
-                    email: loginEmail.value.trim(),
-                    password: loginPassword.value
+          
+
+          const result=await api.post("/auth/login",
+               {
+                    email:loginEmail.value.trim(),
+                    password:loginPassword.value.trim()
+               },
+               {
+                     auth:false
+               })
+
+               if(result.token){
+                    console.log("Here before")
+                    saveToken(result.token)
+                    console.log("Here after")
                }
-          })
-          saveToken(data?.token)
-              window.location.href=getSafeRedirect()
+          window.location.href=getSafeRedirect()
      } catch (error){
           setFormMessage(loginMessage, error.message, "error")
      } finally {

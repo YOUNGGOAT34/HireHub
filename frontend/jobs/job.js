@@ -1,4 +1,6 @@
 
+import {api} from "../auth/api.js"
+
 const params=new URLSearchParams(window.location.search)
 const jobId=params.get("id")
 const statusE1=document.getElementById("job-status")
@@ -87,9 +89,9 @@ async function loadJob(){
           try{
                 const results=await Promise.all(
                      [
-
-                          apiRequest("/jobs/"+encodeURIComponent(jobId)),
-                          apiRequest("/jobs/"+encodeURIComponent(jobId)+"/requirements")
+                          
+                          api.get("/jobs/"+encodeURIComponent(jobId)),
+                          api.get("/jobs/"+encodeURIComponent(jobId)+"/requirements")
                      ]
                 )
                 const job=Object.assign({},results[0],results[1])      
