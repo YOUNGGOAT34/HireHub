@@ -21,8 +21,10 @@ function createJobCard(job){
      title.className="job-title"
      const link=document.createElement("a")
      link.className="job-link"
+
      link.href="job.html?id="+encodeURIComponent(job.id)
      link.textContent=job.title
+     
      title.appendChild(link)
      //the company that posted the job
      const company=document.createElement("p")
@@ -41,8 +43,11 @@ function createJobCard(job){
       "Posted "+posted+""
    ].filter(Boolean).join(" . ")
    info.append(title,company,locationTag,meta,createBadges(job))
+  
    body.append(createAvatar(job.companyName),info)
+     
    card.appendChild(body)
+  
      return card
 }
 //loading a page of jobs
@@ -104,6 +109,7 @@ filtersForm?.addEventListener("submit",async function(event){
           const jobs=data.content || []
           setStatus("")
           jobs.forEach(function(job){
+               
                jobList.appendChild(createJobCard(job))
           })
           if(jobList.children.length===0){
@@ -131,12 +137,13 @@ function getActiveFilters(form){
        const keywords=(formData.get("keywords") || "").toString().trim ()
        const location=(formData.get("location") || "").toString().trim()
        const postedWithin=(formData.get("postedWithin") || "").toString().trim()
+       const minSalary=(formData.get("minSalary") || null)
+       const maxSalary=(formData.get("maxSalary") || null)
        const companyName=(formData.get("company") || "").toString().trim()
        const experienceLevel=(formData.getAll("experienceLevel") || "")
        const employmentType=(formData.getAll("employmentType") || "")
        const workplaceType=(formData.getAll("workplaceType") || "")
-       console.log(companyName)
-       return {keywords,postedWithin,location,companyName,employmentType,experienceLevel,workplaceType}
+       return {keywords,postedWithin,location,companyName,minSalary,maxSalary,employmentType,experienceLevel,workplaceType}
 }
 function buildQuery(filters){
        const params=new URLSearchParams()
@@ -151,7 +158,14 @@ function buildQuery(filters){
        if(filters.companyName){
           params.set("companyName",filters.companyName)
        }
+       
+       if(filters.minSalary){
+          params.set("minSalary",filters.minSalary.trim())
+       }
 
+       if(filters.maxSalary){
+          params.set("maxSalary",filters.maxSalary)
+       }
        if(filters.postedWithin){
           params.set("datePosted",filters.postedWithin)
        }

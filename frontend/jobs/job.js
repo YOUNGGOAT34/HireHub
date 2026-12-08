@@ -35,13 +35,13 @@ function createSection(title,value){
          value.forEach(function(item){
            
               const li=document.createElement("li")
-              li?.textContent=item.content
+              li.textContent=item.content
               list.appendChild(li)
          })
          section?.appendChild(list)
       }else{
            const paragraph=document.createElement("p")
-           paragraph?.textContent=value;
+           paragraph.textContent=value;
            section?.appendChild(paragraph)
       }
 
@@ -62,11 +62,11 @@ applyBtn?.addEventListener("click",function(event){
 }) 
 function renderJob(job){
      document.title=job.title+ " | HireHub"
-     titleE1?.textContent=job.title
-     companyE1?.textContent=job.companyName
+     titleE1.textContent=job.title
+     companyE1.textContent=job.companyName
      const posted=formatDate(job.createdAt)
      const parts=[job.location,posted?"Posted "+posted:"","Job ID: "+job.id]
-     metaE1?.textContent=parts.filter(Boolean).join(" . ")
+     metaE1.textContent=parts.filter(Boolean).join(" . ")
      badgesE1?.replaceChildren(createBadges(job))
      sectionsE1?.replaceChildren()
      SECTIONS.forEach(function(section){

@@ -47,7 +47,7 @@
 .status{
      min-height: 1.2em;
      margin-bottom: 12px;
-     color:#666;
+     color:#DC2626;
 }
 
 .job-list{
@@ -56,7 +56,6 @@
       flex-direction:column;
       gap:12px;
 }
-
 .job-card{
       background:#ffffff;
       border: 1px solid #e0dfdc;
@@ -80,12 +79,10 @@
       color:#333;
       margin-bottom:4px;
 }
-
 .job-card:hover{
       border-color:#667eea;
       box-shadow:0 2px 8px rgba(102,126,234,0.2);
 }
-
 .job-card:hover .job-link{
       color:#667eea;
 }
@@ -93,7 +90,6 @@
 .job-card:focus-within{
       outline:2px solid #667eea;
 }
-
 .job-company{
       color:#555;
       font-weight:600;
@@ -104,7 +100,6 @@
       font-size: 0.85rem;
       color:#888;
 }
-
 .pagination{
      display:flex;
      justify-content:center;

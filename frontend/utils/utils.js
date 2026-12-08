@@ -13,11 +13,13 @@ function formatSalary(salary){
        if(!salary){
          return ""
        }
+      
        const formattedSalary=new Intl.NumberFormat("en-KE",{
              style:"currency",
              currency:"KES",
-       }).format(job.salary)
-     return formatSalary
+       }).format(salary)
+     
+     return formattedSalary
 }
 function createBadge(text){
      const badge=document.createElement("span")
@@ -28,15 +30,15 @@ function createBadge(text){
 function createBadges(job){
      const wrapper=document.createElement("div")
      wrapper.className="badges";
-    
+
      [
          formatEnum(job.workPlaceType),
          formatEnum(job.employmentType),
          formatEnum(job.experienceLevel),
          formatSalary(job.salary)
-         
      ].filter(Boolean)
       .forEach(function(text){
+           
             wrapper?.appendChild(createBadge(text))
       })
       return wrapper
