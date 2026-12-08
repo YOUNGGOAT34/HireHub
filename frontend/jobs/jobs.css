@@ -14,6 +14,42 @@
      box-shadow:0 1px 4px rgba(0,0,0,0.1)
 }
 
+.nav-left{
+        display:flex;
+        align-items:center;
+        gap:12px;
+}
+.nav-avatar{
+     width:clamp(30px,8vw,50px);
+     height:clamp(30px,8vw,50px);
+     border-radius: 50%;
+     overflow: hidden;
+     display:inline-flex;
+     align-items:center;
+     justify-content: center;
+     background-color:#eef0ff;
+     color:#667eea;
+     flex-shrink: 0;
+     transition: border-color 0.2s, transform 0.15s;
+}
+
+.nav-avatar.hidden{
+        display:none;
+}
+
+.nav-avatar .avatar-placeholder{
+        /* width:20px;
+        height:24px; */
+        fill:currentColor;
+}
+
+.nav-avatar:hover{
+        border-color:#667eea;
+        transform: scale(1.05);
+}
+
+
+
 .brand{
      font-size:1.3rem;
      font-weight: 700;

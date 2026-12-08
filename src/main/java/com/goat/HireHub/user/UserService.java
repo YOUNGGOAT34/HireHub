@@ -42,6 +42,13 @@ public class UserService {
      public UserResponse getUserById(Long userId){
             return getById(userId);
      }
+
+     @Transactional(readOnly = true)
+     public UserProfileResponse getMyProfile(Long userId){
+           return userRepository.getMyProfile(userId)
+                   .orElseThrow(()->new ResourceNotFoundException("user",userId));
+     }
+
     @Transactional(readOnly = true)
      @Cacheable(value="user",key="{#firstName?.trim()?.toLowerCase()," +
              "#lastName?.trim()?.toLowerCase()," +
@@ -56,7 +63,6 @@ public class UserService {
 
           );
      }
-
      @Transactional
 //     @Caching(
 //             evict = {

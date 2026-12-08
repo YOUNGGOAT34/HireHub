@@ -1,4 +1,5 @@
 package com.goat.HireHub.user;
+import com.goat.HireHub.user.dto.UserProfileResponse;
 import com.goat.HireHub.user.dto.UserSummary;
 import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.user.dto.UserResponse;
@@ -14,7 +15,6 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificationExecutor<User> {
       Optional<UserSummary> findByEmailIgnoreCase(String email);
-      Boolean existsByEmailIgnoreCase(String email);
       @Query(
               """
                       SELECT new com.goat.HireHub.security.dto.AuthenticatedUser(
@@ -30,19 +30,27 @@ public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificati
 
     @Query(
             value = """
-                      SELECT new com.goat.HireHub.user.dto.UserResponse(u.id,firstName,lastName,username)
+                      SELECT new com.goat.HireHub.user.dto.UserResponse(u.id,u.firstName,u.lastName,u.username)
                       FROM User u
                     """
     )
     Slice<UserResponse> findAllUsers(Pageable pageable);
     @Query(
             value= """
-                     SELECT new com.goat.HireHub.user.dto.UserResponse(u.id,firstName,lastName,username)
+                     SELECT new com.goat.HireHub.user.dto.UserResponse(u.id,u.firstName,u.lastName,u.username)
                      FROM User u
                      WHERE u.id= :userId
                     """
     )
     Optional<UserResponse> getUserById(@Param("userId")Long userId);
+    @Query(
+            value= """
+                    SELECT new com.goat.HireHub.user.dto.UserProfileResponse(u.firstName,u.lastName,u.email,u.username)
+                    FROM User u
+                    WHERE u.id= :userId                \s
+                \s"""
+    )
+    Optional<UserProfileResponse> getMyProfile(@Param("userId")Long userId);
     @Modifying(clearAutomatically = true)
     @Query(
             value = """

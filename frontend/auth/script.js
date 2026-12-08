@@ -1,5 +1,5 @@
 
-import {api,saveToken,getSafeRedirect} from "./api.js"
+import { api, saveToken, getSafeRedirect } from "../utils/api.js"
 const loginSection = document.getElementById("login-section")
 const signupSection = document.getElementById("signup-section")
 const showSignup = document.getElementById("show-signup")
@@ -172,24 +172,24 @@ loginForm?.addEventListener("submit", async function (event) {
      setFormMessage(loginMessage, "", "")
      setLoading(submitButton, true, "Loggin in...")
      try {
-          
 
-          const result=await api.post("/auth/login",
+
+          const result = await api.post("/auth/login",
                {
-                    email:loginEmail.value.trim(),
-                    password:loginPassword.value.trim()
+                    email: loginEmail.value.trim(),
+                    password: loginPassword.value.trim()
                },
                {
-                     auth:false
+                    auth: false
                })
 
-               if(result.token){
-                    console.log("Here before")
-                    saveToken(result.token)
-                    console.log("Here after")
-               }
-          window.location.href=getSafeRedirect()
-     } catch (error){
+          if (result.token) {
+               console.log("Here before")
+               saveToken(result.token)
+               console.log("Here after")
+          }
+          window.location.href = getSafeRedirect()
+     } catch (error) {
           setFormMessage(loginMessage, error.message, "error")
      } finally {
           setLoading(submitButton, false, "Log in")
@@ -212,13 +212,13 @@ signupForm.addEventListener("submit", async function (event) {
      setLoading(submitButton, true, "Creating account")
      try {
 
-          await api.post("/auth/register",{
-                     firstName:signupFirstName!==null?signupFirstName.value.trim():null,
-                     lastName:signupLastName!==null?signupLastName.value.trim():null,
-                     email:signupEmail!==null?signupEmail.value.trim():null,
-                     password:signupPassword!==null?signupPassword.value.trim():null      
-          },{
-                auth:false
+          await api.post("/auth/register", {
+               firstName: signupFirstName !== null ? signupFirstName.value.trim() : null,
+               lastName: signupLastName !== null ? signupLastName.value.trim() : null,
+               email: signupEmail !== null ? signupEmail.value.trim() : null,
+               password: signupPassword !== null ? signupPassword.value.trim() : null
+          }, {
+               auth: false
           })
 
           signupForm.reset()
