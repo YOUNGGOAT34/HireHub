@@ -1,5 +1,5 @@
 
-function formatEnum(value){
+export function formatEnum(value){
      if(!value){
          return ""
      }

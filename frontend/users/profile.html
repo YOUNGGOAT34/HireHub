@@ -36,7 +36,7 @@
           </div>
           <div class="profile-summary">
               <h1 id="profile-name">Full name</h1>
-               <span id="profile-role" class="badge">Job Seeker</span>
+               <span id="profile-role" class="badge hidden">Job Seeker</span>
           </div>
        </section>
        <section id="view-section" class="panel" aria-labelledby="about-heading">
@@ -60,6 +60,10 @@
                  <div class="field">
                      <label for="email">Email</label>
                      <input id="email" name="email" type="email" autocomplete="email" readonly/>
+                 </div>
+                 <div class="field">
+                     <label for="username">username</label>
+                     <input id="username" name="username" type="text">
                  </div>
                 <div class="field field-full">
                      <label for="bio">About you</label>
@@ -101,6 +105,8 @@
           </div>
        </dialog>
     </main>
+    <script type="module" src="../utils/utils.js"></script>
     <script type="module" src="profile.js"></script>
+    
 </body>
 </html>
