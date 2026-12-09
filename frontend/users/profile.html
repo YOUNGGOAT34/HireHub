@@ -8,8 +8,10 @@
 </head>
 <body>
     <main class="profile-page">
+        <!-- CARD1: user details -->
        <section class="profile-card" aria-label="profile-name">
-        <button type="button" id="edit-profile-btn" class="icon-btn edit-btn" aria-label="Edit profile" title="Edit profile">
+        <button type="button" id="edit-user-btn" class="icon-btn edit-btn" aria-label="Edit profile" title="Edit profile">
+             <!-- pencil svg -->
              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" 
               stroke-linejoin="round" aria-hidden="true"
               >
@@ -17,68 +19,120 @@
             <path d="m15 5 4 4"/>
             </svg>
         </button>
-          <div class="avatar-block">
-             <div class="avatar" id="avatar">
-                <img id="avatar-img" class="avatar-img" alt="Your profile photo" hidden/>
-                <svg id="avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="8" r="4" />
-                      <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"/>
-                </svg>
-             </div>
-             <div class="avatar-actions" hidden id="avatar-actions">
-               <input type="file" id="avatar-input" class="visually-hidden"
-                accept="image/png, image/jpeg, image/webp"
-               />
-               <label for="avatar-input" class="btn btn-secondary">Change photo</label>
-               <button type="button" id="remove-photo" class="btn btn-ghost" hidden>Remove</button>
-               <p id="avatar-error" class="field-error" role="alert" hidden></p>
-             </div>
-          </div>
-          <div class="profile-summary">
-              <h1 id="profile-name">Full name</h1>
-               <span id="profile-role" class="badge hidden">Job Seeker</span>
-          </div>
-       </section>
-       <section id="view-section" class="panel" aria-labelledby="about-heading">
-          <h2 id="about-heading">About</h2>
-          <p id="profile-bio-display" class="bio-text">No bio added yet.Click the edit icon to tell employers about yourself.</p>
-       </section>
-       <section id="edit-section" class="panel hidden" aria-labelledby="details-heading">
-          <h2 id="details-heading">Edit personal details</h2>
-          <form id="profile-form" novalidate>
-              <div class="form-grid">
-                 <div class="field">
-                      <label for="firstName">First Name</label>
-                      <input id="firstName" type="text" required/>
-                      <p class="field-error" hidden></p>
-                 </div>
-                 <div class="field">
-                    <label for="lastName">Last Name</label>
-                    <input id="lastName" type="text" required>
-                    <p class="field-error" hidden></p>
-                 </div>
-                 <div class="field">
-                     <label for="email">Email</label>
-                     <input id="email" name="email" type="email" autocomplete="email" readonly/>
-                 </div>
-                 <div class="field">
-                     <label for="username">username</label>
-                     <input id="username" name="username" type="text">
-                 </div>
-                <div class="field field-full">
-                     <label for="bio">About you</label>
-                     <textarea id="bio" name="bio" rows="5" maxlength="500"></textarea>
-                     <p class="hint"><span id="bio-count">0</span>/500</p>
+        <!-- view mode -->
+         <div id="user-view">
+             <div class="avatar-block">
+                <div class="avatar" id="avatar">
+                   <img id="avatar-img" class="avatar-img" alt="Your profile photo" hidden/>
+                   <svg id="avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+                         <circle cx="12" cy="8" r="4" />
+                         <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"/>
+                   </svg>
                 </div>
-              </div>
-              <p id="form-status" role="status"></p>
-              <div class="form-actions">
-                 <button type="button" id="cancel-edit-btn" class="btn btn-ghost">Cancel</button>
-                 <button type="submit" id="save-btn" class="btn btn-primary" disabled>Save changes</button>
-              </div>
-          </form>
-       </section>
+                <div class="avatar-actions" hidden id="avatar-actions">
+                  <input type="file" id="avatar-input" class="visually-hidden"
+                   accept="image/png, image/jpeg, image/webp"
+                  />
+                  <label for="avatar-input" class="btn btn-secondary">Change photo</label>
+                  <button type="button" id="remove-photo" class="btn btn-ghost" hidden>Remove</button>
+                  <p id="avatar-error" class="field-error" role="alert" hidden></p>
+                </div>
+             </div>
 
+             <div class="profile-summary">
+                 <h1 id="profile-name">Full name</h1>
+                  <span id="profile-role" class="badge hidden">Job Seeker</span>
+             </div>
+
+        </div>
+            
+           <!-- Edit Mode (Hidden by default) -->
+        <form id="user-form" class="hidden" novalidate>
+            <h2 id="user-heading">Edit personal details</h2>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="firstName">First Name</label>
+                    <input id="firstName" type="text" required />
+                </div>
+                <div class="field">
+                    <label for="lastName">Last Name</label>
+                    <input id="lastName" type="text" required />
+                </div>
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" type="text" readonly />
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" readonly />
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" id="cancel-user-btn" class="btn btn-ghost">Cancel</button>
+                <button type="submit" id="save-user-btn" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+
+       </section>
+       
+       <!-- CARD 2: CANDIDATE PROFILE (Headline, Status, Summary) -->
+    <section class="panel" aria-labelledby="profile-heading">
+        <div class="section-header">
+            <h2 id="profile-heading">Candidate Profile</h2>
+            <button type="button" id="edit-profile-btn" class="icon-btn" aria-label="Edit candidate profile" title="Edit candidate profile">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+            </button>
+        </div>
+
+        <!-- View Mode -->
+        <div id="profile-view">
+            <!-- Empty state shown when headline, status, and summary are all null -->
+            <p id="profile-empty-msg" class="muted">No candidate profile details added yet. Click the pencil icon to set your headline, status, and summary.</p>
+
+            <span id="profile-status-display" class="badge hidden"></span>
+            <h3 id="profile-headline-display" class="headline hidden"></h3>
+            <p id="profile-summary-display" class="bio-text hidden"></p>
+        </div>
+
+        <!-- Edit Mode (Hidden by default) -->
+        <form id="profile-form" class="hidden" novalidate>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="headline">Headline</label>
+                    <input id="headline" type="text" placeholder="e.g. Backend Java & Spring Boot Developer" maxlength="120" />
+                </div>
+                <div class="field">
+                    <label for="searchStatus">Job Search Status</label>
+                    <select id="searchStatus">
+                        <option value="">Select status...</option>
+                        <option value="ACTIVELY_LOOKING">Actively looking</option>
+                        <option value="OPEN_TO_OFFERS">Open to offers</option>
+                        <option value="NOT_LOOKING">Not looking</option>
+                    </select>
+                </div>
+                <div class="field field-full">
+                    <label for="summary">About / Summary</label>
+                    <textarea id="summary" rows="5" maxlength="500"></textarea>
+                    <p class="hint"><span id="summary-count">0</span>/500</p>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" id="cancel-profile-btn" class="btn btn-ghost">Cancel</button>
+                <button type="submit" id="save-profile-btn" class="btn btn-primary">Save profile</button>
+            </div>
+        </form>
+    </section>
+    <!-- CARD 3: LAZY-LOADED SECTIONS (Skills, Experience, Education) -->
+    <section class="panel">
+        <div class="section-header">
+            <h2>Experience, Education & Skills</h2>
+        </div>
+        <div class="manage-buttons">
+            <button type="button" id="manage-experience-btn" class="btn btn-secondary">Edit Experience</button>
+            <button type="button" id="manage-education-btn" class="btn btn-secondary">Edit Education</button>
+            <button type="button" id="manage-skills-btn" class="btn btn-secondary">Edit Skills</button>
+        </div>
+    </section>
        <section class="panel panel-danger" aria-labelledby="account-heading">
          <h2 id="account-heading">Account</h2>
          <div class="account-row">

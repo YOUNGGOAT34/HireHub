@@ -8,7 +8,7 @@ let isSearchActive = false
 
 
 const jobList = document.getElementById("job-list")
-const statusE1 = document.getElementById("job-status")
+const statusEl = document.getElementById("job-status")
 const pageInfo = document.getElementById("page-info")
 //job card
 function createJobCard(job) {
@@ -54,7 +54,7 @@ function createJobCard(job) {
 }
 //loading a page of jobs
 function setStatus(text) {
-   statusE1.textContent = text
+   statusEl.textContent = text
 }
 let nextPage = 0
 const loadMoreBtn = document.getElementById("load-more-btn")

@@ -5,93 +5,91 @@ import { formatEnum } from "../utils/utils.js"
 if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.js"
 }
-//view mode
-const profileNameE1=document.getElementById("profile-name")
-const bioDisplayE1=document.getElementById("profile-bio-display")
-const viewSection=document.getElementById("view-section")
-//edit mode and controls
-const editSection=document.getElementById("edit-section")
-const editBtn=document.getElementById("edit-profile-btn")
-const cancelEditBtn=document.getElementById("cancel-edit-btn")
+
+
+const STATUS_LABELS={
+    ACTIVELY_LOOKING:"Actively looking",
+    OPEN_TO_OFFERS:"Open to offers",
+    NOT_LOOKING:"Not looking"
+}
+
+//card 1 elements
+const userView=document.getElementById("user-view")
+const userForm=document.getElementById("user-form")
+const editUserBtn=document.getElementById("edit-user-btn")
+const cancelUserBtn=document.getElementById("cancel-user-btn")
 const avatarActions=document.getElementById("avatar-actions")
-const logoutBtn=document.getElementById("logout-btn")
-const profileForm=document.getElementById("profile-form")
-const formStatus=document.getElementById("form-status")
-const saveBtn=document.getElementById("save-btn")
-//form inputs
+
+const profileNameEl=document.getElementById("profile-name")
 const firstNameInput=document.getElementById("firstName")
 const lastNameInput=document.getElementById("lastName")
-const emailInput=document.getElementById("email")
 const usernameInput=document.getElementById("username")
-const bioInput=document.getElementById("bio")
-const bioCountE1=document.getElementById("bio-count")
+const emailInput=document.getElementById("email")
+
+//card 2 elements
+const profileView=document.getElementById("profile-view")
+const profileForm=document.getElementById("profile-form") 
+const editProfileBtn=document.getElementById("edit-profile-btn")
+const cancelProfileBtn=document.getElementById("cancel-profile-btn")
+
+const emptyMessageEl=document.getElementById("profile-empty-msg")
+const statusDisplayEl=document.getElementById("profile-status-display")
+const headlineDisplayEl=document.getElementById("profile-headline-display")
+const summaryDisplayEl=document.getElementById("profile-summary-display")
+
+const headlineInput=document.getElementById("headline")
+const searchStatusInput=document.getElementById("searchStatus")
+const summaryInput=document.getElementById("summary")
+const summaryCountEl=document.getElementById("summary-count")
+
+//account elements
+const logoutBtn=document.getElementById("logout-btn")
+const deleteBtn=document.getElementById("delete-btn")
+const deleteDialog=document.getElementById("delete-dialog")
+const cancelDeleteBtn=document.getElementById("cancel-delete")
+const confirmDeleteBtn=document.getElementById("confirm-delete")
 
 let currentProfile=null
 
-function renderProfile(data){
-       currentProfile=data;
-       
+
+function renderUserCard(data){
        const fullName=[data.firstName,data.lastName].filter(Boolean).join(" ") || data.username
-       profileNameE1.textContent=fullName
-       //show view section only if summary is not null
-       if(data.summary && data.summary.trim()){
-              bioDisplayE1.textContent=data.summary
-              viewSection.classList.remove("hidden")
-       }
+       profileNameEl.textContent=fullName
 
-    
-       //pre-fill edit forms
-       firstNameInput.value=data.firstName?? "first name"
-       lastNameInput.value=data.lastName??"last name"
-       emailInput.value=data.email?? "example@gmail.com"
-       usernameInput.value=data.username?? "username"
-       const searchStatus=formatEnum(data.searchStatus)
-       saveBtn.disabled=true
+       firstNameInput.value= data.firstName ?? ""
+       lastNameInput.value=data.lastName ?? ""
+       usernameInput.value=data.username ?? ""
+       emailInput.value=data.email ?? ""
 }
 
-function enterEditMode(){
-      viewSection.classList.add("hidden")
-      editSection.classList.remove("hidden")
-      avatarActions.classList.remove("hidden")
-      editBtn.classList.add("hidden")
+function renderProfileCard(data){
+       const hasHeadline=Boolean(data.headline?.trim)
+       
 }
-function exitEditMode(){
-     editSection.classList.add("hidden")
-     avatarActions.classList.add("hidden")
-     viewSection.classList.remove("hidden")
-     avatarActions.hidden=true
-     editBtn.classList.remove("hidden")
 
-     if(currentProfile){
-         renderProfile(currentProfile)
-     }
-}
-editBtn.addEventListener("click",enterEditMode);
-cancelEditBtn.addEventListener("click",()=>{
-       exitEditMode()
-})
-logoutBtn.addEventListener("click",()=>{
-       clearToken()
-       window.location.href="../auth/index.html";
-})
+// function enterUserEditMode(){
+//       viewSection.classList.add("hidden")
+//       editSection.classList.remove("hidden")
+//       avatarActions.classList.remove("hidden")
+//       editBtn.classList.add("hidden")
+// }
+// function exitUserEditMode(){
+//      editSection.classList.add("hidden")
+//      avatarActions.classList.add("hidden")
+//      viewSection.classList.remove("hidden")
+//      avatarActions.hidden=true
+//      editBtn.classList.remove("hidden")
+//      if(currentProfile){
+//          renderProfile(currentProfile)
+//      }
+// }
 
-
-bioInput.addEventListener("input",()=>{
-      bioCountE1.textContent=bioInput.value.length
-      saveBtn.disabled=false
-});
-
-
-[firstNameInput,lastNameInput,usernameInput,emailInput].forEach((input)=>{
-         input.addEventListener("input",()=>{
-               saveBtn.disabled=false
-         })
-})
 
 async function init(){
      try{
           const data=await api.get("/users/me/profile",{auth:true})
-          renderProfile(data)
+          renderUserCard(data)
+          console.log(data)
      }catch(error){
          console.log(error)
      }

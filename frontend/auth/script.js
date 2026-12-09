@@ -1,5 +1,6 @@
 
 import { api, saveToken, getSafeRedirect } from "../utils/api.js"
+import {setFormMessage,setLoading} from "../utils/utils.js"
 const loginSection = document.getElementById("login-section")
 const signupSection = document.getElementById("signup-section")
 const showSignup = document.getElementById("show-signup")
@@ -25,16 +26,16 @@ showLogin.addEventListener("click", function (event) {
 // error helper functions
 function showError(input, message) {
      const formGroup = input?.closest(".form-group")
-     const errorE1 = formGroup?.querySelector(".error-message")
-     errorE1.textContent = message
+     const errorEl = formGroup?.querySelector(".error-message")
+     errorEl.textContent = message
      input?.classList.add("invalid");
 }
 function clearError(input) {
      input.addEventListener("focus", function (event) {
           const formGroup = input?.closest(".form-group")
-          const errorE1 = formGroup?.querySelector(".error-message");
-          if (errorE1) {
-               errorE1.textContent = "";
+          const errorEl = formGroup?.querySelector(".error-message");
+          if (errorEl) {
+               errorEl.textContent = "";
           }
           input.classList.remove("invalid")
      })

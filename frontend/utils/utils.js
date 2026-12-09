@@ -73,12 +73,11 @@ function createAvatar(name,extraClass){
 }
 
 //helpers
-function setFormMessage(element,text,type){
+export function setFormMessage(element,text,type){
       element.textContent=text
       element.className="form-message "+type
 }
-
-function setLoading(button,isLoading,text){
+export function setLoading(button,isLoading,text){
       button.disabled=isLoading;
       button.textContent=text;
 }

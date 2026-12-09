@@ -3,14 +3,14 @@ import { api } from "../utils/api.js"
 
 const params = new URLSearchParams(window.location.search)
 const jobId = params.get("id")
-const statusE1 = document.getElementById("job-status")
-const detailE1 = document.getElementById("job-detail")
-const titleE1 = document.getElementById("job-title")
-const companyE1 = document.getElementById("job-company")
-const metaE1 = document.getElementById("job-meta")
-const sectionsE1 = document.getElementById("job-sections")
-const badgesE1 = document.getElementById("job-badges")
-const avatarE1 = document.getElementById("job-avatar")
+const statusEl = document.getElementById("job-status")
+const detailEl = document.getElementById("job-detail")
+const titleEl = document.getElementById("job-title")
+const companyEl = document.getElementById("job-company")
+const metaEl = document.getElementById("job-meta")
+const sectionsEl = document.getElementById("job-sections")
+const badgesEl = document.getElementById("job-badges")
+const avatarEl = document.getElementById("job-avatar")
 const SECTIONS = [
      { key: "description", title: "About the role" },
      { key: "responsibilities", title: "Responsibilities" },
@@ -20,7 +20,7 @@ const SECTIONS = [
      { key: "aboutUs", title: "About us" }
 ]
 function setStatus(text) {
-     statusE1.textContent = text;
+     statusEl.textContent = text;
 }
 function createSection(title, value) {
      const section = document.createElement("section")
@@ -60,20 +60,20 @@ applyBtn?.addEventListener("click", function (event) {
 })
 function renderJob(job) {
      document.title = job.title + " | HireHub"
-     titleE1.textContent = job.title
-     companyE1.textContent = job.companyName
+     titleEl.textContent = job.title
+     companyEl.textContent = job.companyName
      const posted = formatDate(job.createdAt)
      const parts = [job.location, posted ? "Posted " + posted : "", "Job ID: " + job.id]
-     metaE1.textContent = parts.filter(Boolean).join(" . ")
-     badgesE1?.replaceChildren(createBadges(job))
-     sectionsE1?.replaceChildren()
+     metaEl.textContent = parts.filter(Boolean).join(" . ")
+     badgesEl?.replaceChildren(createBadges(job))
+     sectionsEl?.replaceChildren()
      SECTIONS.forEach(function (section) {
           const value = job[section.key]
           if (!isEmpty(value)) {
-               sectionsE1.appendChild(createSection(section.title, value))
+               sectionsEl.appendChild(createSection(section.title, value))
           }
      })
-     avatarE1?.replaceChildren(createAvatar(job.companyName, "avatar-lg"))
+     avatarEl?.replaceChildren(createAvatar(job.companyName, "avatar-lg"))
      currentJobUrl = job.url || ""
 }
 async function loadJob() {
@@ -93,7 +93,7 @@ async function loadJob() {
           const job = Object.assign({}, results[0], results[1])
           renderJob(job)
           setStatus("")
-          detailE1.classList.remove("hidden")
+          detailEl.classList.remove("hidden")
      } catch (error) {
           setStatus(error.message)
      }
