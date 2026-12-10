@@ -85,30 +85,44 @@ export function isValidEmail(email) {
      const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
      return pattern.test(email)
 }
-export function validateName(input, message) {
+export function validateName(input, message,silent=false) {
      if (input?.value.trim().length < 2) {
-          showError(input, message + " is required")
+          if(!silent) showError(input, message + " is required")
           return false
      }
+     hideError(input)
      return true
 }
-export function validateEmail(input) {
+export function validateEmail(input,silent=false) {
      if (!isValidEmail(input?.value.trim())) {
-          showError(input, "please enter a valid email address")
+          if(!silent) showError(input, "please enter a valid email address")
           return false
      }
+     hideError(input)
      return true
 }
 
-export function attachLiveValidation(input, validate) {
-     input?.addEventListener("blur", function () {
-          validate(input)
-     })
-     input?.addEventListener("input", function () {
-          if (input?.classList.contains("invalid")) {
-               validate(input)
-          }
-     })
+export function setupFormValidation(form,submitButton,fields) {
+      if(!form || !submitButton) return ()=>{}
+      const updateBtnState=()=>{
+           const allValid=fields.every(({input,validate})=>validate(input,true))  
+           submitButton.disabled=!allValid   
+      }
+     
+      fields.forEach(({input,validate})=>{
+            clearError(input)
+            input?.addEventListener("blur",function(){
+                 validate(input,false)
+            })
+            input?.addEventListener("input",function(){
+                  if(input.classList.contains("invalid")){
+                     validate(input,false)
+                  }
+                  updateBtnState()
+                 })
+      })
+    updateBtnState()
+    return updateBtnState;
 }
 
 export function showError(input, message){
@@ -118,14 +132,23 @@ export function showError(input, message){
      input?.classList.add("invalid");
 }
 
-
 export function clearError(input) {
-     input.addEventListener("focus", function (event) {
-          const formGroup = input?.closest(".form-group")
-          const errorEl = formGroup?.querySelector(".error-message");
-          if (errorEl) {
-               errorEl.textContent = "";
-          }
-          input.classList.remove("invalid")
+     input.addEventListener("focus", function () {
+           hideError(input)
      })
+}
+export function hideError(input){
+       const formGroup=input?.closest(".form-group")
+       const errorEl=formGroup?.querySelector(".error-message")
+       if(errorEl) errorEl.textContent=""
+       input?.classList.remove("invalid")
+}
+
+export function updateBtnState(btn){
+       if(!btn){
+           return
+       }
+       const emailOk=validateEmail(loginEmail)
+       const passwordOk=validateLoginPassword(loginPassword)
+       btn.disabled=!(emailOk && passwordOk)
 }

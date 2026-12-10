@@ -1,6 +1,6 @@
 
 import {api,clearToken,getToken} from "../utils/api.js"
-import { formatEnum ,setFormMessage,validateEmail,validateName,attachLiveValidation,clearError} from "../utils/utils.js"
+import { formatEnum ,setFormMessage,validateEmail,validateName,setupFormValidation,clearError} from "../utils/utils.js"
 
 if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.js"
@@ -51,21 +51,16 @@ const confirmDeleteBtn=document.getElementById("confirm-delete")
 
 let currentData=null
 
-attachLiveValidation(emailInput,validateEmail)
-attachLiveValidation(firstNameInput, function () {
-     return validateName(firstNameInput, "First name")
-})
-
-attachLiveValidation(lastNameInput,function(){
-      return validateName(lastNameInput,"Last name")
-})
-
-attachLiveValidation(usernameInput,function(){
-       return validateName(usernameInput,"username")
-})
-
-const allInputs = document.querySelectorAll("#user-form input,#signup-form input")
-allInputs?.forEach(clearError)
+const saveUserBtn=document.getElementById("save-user-btn")
+    
+const refreshSaveBtn=setupFormValidation(
+     userForm,saveUserBtn,[
+          {input:firstNameInput,validate:(el,silent)=>validateName(el,"First name",silent)},
+          {input:lastNameInput,validate:(el,silent)=>validateName(el,"Last name",silent)},
+          {input:emailInput,validate:validateEmail},
+          {input:usernameInput,validate:(el,silent)=>validateName(el,"username",silent)}
+     ]  
+);
 
 function renderUserCard(data){
        const fullName=[data.firstName,data.lastName].filter(Boolean).join(" ") || data.username
@@ -133,7 +128,6 @@ cancelUserBtn.addEventListener(("click"),()=>{
 
 userForm?.addEventListener("submit",async (e)=>{
        e.preventDefault()
-       const saveUserBtn=document.getElementById("save-user-btn")
        saveUserBtn.disabled=true
        
        const payload={
@@ -155,7 +149,7 @@ userForm?.addEventListener("submit",async (e)=>{
            const formMessage=document.getElementById("user-form-message")
            setFormMessage(formMessage,error.message,"error")
        }finally{
-            saveUserBtn.disabled=false
+            refreshSaveBtn()
        }
 })
 editProfileBtn?.addEventListener("click",()=>{

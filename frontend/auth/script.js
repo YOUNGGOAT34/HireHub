@@ -1,6 +1,14 @@
 
 import { api, saveToken, getSafeRedirect } from "../utils/api.js"
-import {setFormMessage,setLoading,validateName,validateEmail,attachLiveValidation,showError} from "../utils/utils.js"
+import { 
+     setFormMessage,
+     setLoading,
+     validateName,
+     validateEmail,
+     hideError,
+     showError,
+     setupFormValidation
+} from "../utils/utils.js"
 const loginSection = document.getElementById("login-section")
 const signupSection = document.getElementById("signup-section")
 const showSignup = document.getElementById("show-signup")
@@ -24,9 +32,7 @@ showLogin.addEventListener("click", function (event) {
      showLoginView();
 })
 
-const allInputs = document.querySelectorAll("#login-form input,#signup-form input")
-allInputs?.forEach(clearError)
-
+//password visibility toggles
 const toggleButtons = document.querySelectorAll(".toggle-password")
 toggleButtons?.forEach(function (button) {
      const eyeOpen = button?.querySelector(".eye-open")
@@ -40,6 +46,8 @@ toggleButtons?.forEach(function (button) {
           button?.setAttribute("aria-label", isHidden ? "Hide password" : "Show password")
      })
 })
+
+//password rules and validators
 const passwordRules = {
      length: (value) => value.length >= 8,
      uppercase: (value) => /[A-Z]/.test(value),
@@ -56,78 +64,82 @@ function updateRuleList(value) {
 }
 
 
-function validateLoginPassword(input) {
+function validateLoginPassword(input,silent=false) {
      if (input?.value === "") {
-          showError(input, "Please enter your password")
+          if(!silent)showError(input, "Please enter your password")
           return false
      }
+     hideError(input)
      return true;
 }
-function validateSignupPassword(input) {
+function validateSignupPassword(input,silent=false) {
      const allRulesMet = Object.values(passwordRules).every(function (rule) {
           return rule(input?.value)
      })
 
      if (!allRulesMet) {
-          showError(input, "Password does not meet all the rules")
+          if(!silent) showError(input, "Password does not meet all the rules")
           return false;
      }
+     hideError(input)
      return true
 }
 
-function validateConfirm(confirmInput, passwordInput) {
+function validateConfirm(confirmInput, passwordInput,silent=false) {
      if (confirmInput?.value === "" || confirmInput?.value !== passwordInput?.value) {
-          showError(confirmInput, "Passwords do not match")
+          if(!silent)showError(confirmInput, "Passwords do not match")
           return false
      }
+     hideError(confirmInput)
      return true
 }
 
+const loginForm = document.getElementById("login-form")
+const loginSubmitButton = loginForm?.querySelector(".btn")
 const loginEmail = document.getElementById("login-email")
 const loginPassword = document.getElementById("login-password")
+const loginMessage=document.getElementById("login-form-message")
+
+const signupForm = document.getElementById("signup-form")
+const signupSubmitButton = signupForm.querySelector(".btn")
 const signupFirstName = document.getElementById("signup-first-name")
 const signupLastName = document.getElementById("signup-last-name")
 const signupEmail = document.getElementById("signup-email")
 const signupPassword = document.getElementById("signup-password")
 const signupConfirm = document.getElementById("signup-confirm")
+//setup login form validation
+const refreshLoginBtn=setupFormValidation(loginForm,loginSubmitButton,[
+         {input:loginEmail,validate:validateEmail},
+         {input:loginPassword,validate:validateLoginPassword},
+])
+//setup signup form validation
+const refreshSignupBtn=setupFormValidation(signupForm,signupSubmitButton,
+     [
+          {input:signupFirstName,validate:(el,silent)=>validateName(el,"First name",silent)},
+          {input:signupLastName,validate:(el,silent)=>validateName(el,"Last name",silent)},
+          {input:signupEmail,validate:validateEmail},
+          {input:signupPassword,validate:validateSignupPassword},
+          {input:signupConfirm,validate:(el,silent)=>validateConfirm(el,signupPassword,silent)}
+     ]
+)
 
-attachLiveValidation(loginEmail, validateEmail)
-attachLiveValidation(loginPassword, validateLoginPassword)
-attachLiveValidation(signupFirstName, function () {
-     return validateName(signupFirstName, "First name")
-})
-
-attachLiveValidation(signupLastName, function () {
-     return validateName(signupLastName, "Last name")
-})
-attachLiveValidation(signupEmail, validateEmail)
-attachLiveValidation(signupPassword, validateSignupPassword)
-attachLiveValidation(signupConfirm, function (input) {
-     return validateConfirm(input, signupPassword)
-})
 signupPassword?.addEventListener("input", function () {
      updateRuleList(signupPassword?.value);
      if (signupConfirm?.value !== "") {
-          validateConfirm(signupConfirm, signupPassword)
+          validateConfirm(signupConfirm, signupPassword,false)
      }
-
+     refreshSignupBtn()
 })
 // login form logic
-const loginForm = document.getElementById("login-form")
-const loginMessage = document.getElementById("login-form-message")
 loginForm?.addEventListener("submit", async function (event) {
      event.preventDefault()
      const emailOk = validateEmail(loginEmail)
      const passwordOk = validateLoginPassword(loginPassword)
-     if (!emailOk || !passwordOk) {
-          return
-     }
-     const submitButton = loginForm?.querySelector(".btn")
+     if (!emailOk || !passwordOk) return
+     
      setFormMessage(loginMessage, "", "")
-     setLoading(submitButton, true, "Loggin in...")
+     setLoading(loginSubmitButton, true, "Loggin in...")
      try {
-
-
           const result = await api.post("/auth/login",
                {
                     email: loginEmail.value.trim(),
@@ -138,19 +150,17 @@ loginForm?.addEventListener("submit", async function (event) {
                })
 
           if (result.token) {
-               console.log("Here before")
                saveToken(result.token)
-               console.log("Here after")
           }
           window.location.href = getSafeRedirect()
      } catch (error) {
           setFormMessage(loginMessage, error.message, "error")
      } finally {
-          setLoading(submitButton, false, "Log in")
+          setLoading(loginSubmitButton, false, "Log in")
+          refreshLoginBtn()
      }
 })
 //sign up form logic
-const signupForm = document.getElementById("signup-form")
 const signupMessage = document.getElementById("signup-form-message")
 signupForm.addEventListener("submit", async function (event) {
      event.preventDefault();
@@ -162,7 +172,7 @@ signupForm.addEventListener("submit", async function (event) {
      if (!(firstNameOk && lastNameOk && passwordOk && confirmOk && emailOk)) {
           return
      }
-     const submitButton = signupForm.querySelector(".btn")
+     
      setFormMessage(signupMessage, "", "")
      setLoading(submitButton, true, "Creating account")
      try {
@@ -178,13 +188,15 @@ signupForm.addEventListener("submit", async function (event) {
 
           signupForm.reset()
           updateRuleList("")
+          refreshSignupBtn()
           showLoginView();
           setFormMessage(loginMessage, "Account created. Please log in.", "success")
 
-     } catch (error) {
+     } catch (error){
           setFormMessage(signupMessage, error.message, "error")
      } finally {
           setLoading(submitButton, false, "sign up")
+          refreshSignupBtn()
      }
 })
 
