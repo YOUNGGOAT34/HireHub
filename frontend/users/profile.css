@@ -369,6 +369,32 @@ body {
     font-size: 0.95rem;
 }
 
+.form-message{
+     min-height:1.2em;
+     margin-bottom:10px;
+     font-size:0.9rem;
+}
+
+.form-message.error{
+     color:#e74c3c;
+}
+
+.form-message.success{
+     color:#2ecc71;
+}
+
+.error-message{
+     display: block;
+     color: #e74c3c;
+     font-size:0.8rem;
+     margin-top: 5px;
+     min-height: 1em;
+}
+
+input.invalid{
+     border-color: #e74c3c;
+}
+
 #confirm-delete {
     padding: 9px 18px;
     border-radius: 8px;

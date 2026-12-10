@@ -50,23 +50,28 @@
         <form id="user-form" class="hidden" novalidate>
             <h2 id="user-heading">Edit personal details</h2>
             <div class="form-grid">
-                <div class="field">
+                <div class="field form-group">
                     <label for="firstName">First Name</label>
                     <input id="firstName" type="text" required />
+                     <small class="error-message"></small>
                 </div>
-                <div class="field">
+                <div class="field form-group">
                     <label for="lastName">Last Name</label>
                     <input id="lastName" type="text" required />
+                    <small class="error-message"></small>
                 </div>
-                <div class="field">
+                <div class="field form-group">
                     <label for="username">Username</label>
                     <input id="username" type="text"/>
+                    <small class="error-message"></small>
                 </div>
-                <div class="field">
+                <div class="field form-group">
                     <label for="email">Email</label>
                     <input id="email" type="email"/>
+                     <small class="error-message"></small>
                 </div>
             </div>
+            <p class="form-message" id="user-form-message" role="alert"></p>
             <div class="form-actions">
                 <button type="button" id="cancel-user-btn" class="btn btn-ghost">Cancel</button>
                 <button type="submit" id="save-user-btn" class="btn btn-primary">Save</button>

@@ -60,7 +60,8 @@ async function request(path,{
            }
        }
        if(!response.ok){
-           const message=(data&& data.message) || `Request failed (${response.status})`
+          
+           const message=(data&& data.detail) || `Request failed (${response.status})`
            throw new ApiError(message,response.status,data)
        }
        return data

@@ -1,6 +1,6 @@
 
 import {api,clearToken,getToken} from "../utils/api.js"
-import { formatEnum } from "../utils/utils.js"
+import { formatEnum ,setFormMessage,validateEmail,validateName,attachLiveValidation,clearError} from "../utils/utils.js"
 
 if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.js"
@@ -12,7 +12,6 @@ const STATUS_LABELS={
     OPEN_TO_OFFERS:"Open to offers",
     NOT_LOOKING:"Not looking"
 }
-
 //card 1 elements
 const userView=document.getElementById("user-view")
 const userForm=document.getElementById("user-form")
@@ -51,6 +50,22 @@ const cancelDeleteBtn=document.getElementById("cancel-delete")
 const confirmDeleteBtn=document.getElementById("confirm-delete")
 
 let currentData=null
+
+attachLiveValidation(emailInput,validateEmail)
+attachLiveValidation(firstNameInput, function () {
+     return validateName(firstNameInput, "First name")
+})
+
+attachLiveValidation(lastNameInput,function(){
+      return validateName(lastNameInput,"Last name")
+})
+
+attachLiveValidation(usernameInput,function(){
+       return validateName(usernameInput,"username")
+})
+
+const allInputs = document.querySelectorAll("#user-form input,#signup-form input")
+allInputs?.forEach(clearError)
 
 function renderUserCard(data){
        const fullName=[data.firstName,data.lastName].filter(Boolean).join(" ") || data.username
@@ -120,6 +135,7 @@ userForm?.addEventListener("submit",async (e)=>{
        e.preventDefault()
        const saveUserBtn=document.getElementById("save-user-btn")
        saveUserBtn.disabled=true
+       
        const payload={
                     firstName:firstNameInput.value.trim(),
                     lastName:lastNameInput.value.trim(),
@@ -128,7 +144,7 @@ userForm?.addEventListener("submit",async (e)=>{
                 }
        try{
             
-            const data=await api.put("/users/me",
+            await api.put("/users/me",
                  payload,
                 {auth:true}
             )
@@ -136,12 +152,12 @@ userForm?.addEventListener("submit",async (e)=>{
             renderUserCard(payload)
             cancelUserBtn.click()
        }catch(error){
-           console.log(error)
+           const formMessage=document.getElementById("user-form-message")
+           setFormMessage(formMessage,error.message,"error")
        }finally{
             saveUserBtn.disabled=false
        }
 })
-
 editProfileBtn?.addEventListener("click",()=>{
        profileView.classList.add("hidden")
        profileForm.classList.remove("hidden")

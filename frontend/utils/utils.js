@@ -81,3 +81,51 @@ export function setLoading(button,isLoading,text){
       button.disabled=isLoading;
       button.textContent=text;
 }
+export function isValidEmail(email) {
+     const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+     return pattern.test(email)
+}
+export function validateName(input, message) {
+     if (input?.value.trim().length < 2) {
+          showError(input, message + " is required")
+          return false
+     }
+     return true
+}
+export function validateEmail(input) {
+     if (!isValidEmail(input?.value.trim())) {
+          showError(input, "please enter a valid email address")
+          return false
+     }
+     return true
+}
+
+export function attachLiveValidation(input, validate) {
+     input?.addEventListener("blur", function () {
+          validate(input)
+     })
+     input?.addEventListener("input", function () {
+          if (input?.classList.contains("invalid")) {
+               validate(input)
+          }
+     })
+}
+
+export function showError(input, message){
+     const formGroup = input?.closest(".form-group")
+     const errorEl = formGroup?.querySelector(".error-message")
+     errorEl.textContent = message
+     input?.classList.add("invalid");
+}
+
+
+export function clearError(input) {
+     input.addEventListener("focus", function (event) {
+          const formGroup = input?.closest(".form-group")
+          const errorEl = formGroup?.querySelector(".error-message");
+          if (errorEl) {
+               errorEl.textContent = "";
+          }
+          input.classList.remove("invalid")
+     })
+}
