@@ -1,9 +1,9 @@
 
 import {api,clearToken,getToken} from "../utils/api.js"
-import { formatEnum ,setFormMessage,validateEmail,validateName,setupFormValidation,clearError} from "../utils/utils.js"
+import { setFormMessage,validateEmail,validateName,setupFormValidation,clearError} from "../utils/utils.js"
 
 if(!getToken()){
-     window.location.href="../auth/index.html?redirect=../profile/profile.js"
+     window.location.href="../auth/index.html?redirect=../profile/profile.html"
 }
 
 const STATUS_LABELS={
@@ -89,21 +89,18 @@ function renderProfileCard(data){
           headlineDisplayEl.classList.add("hidden")
       }
       if(hasSummary){
-        //  console.log(data.summary)
-         console.log(summaryDisplayEl)
          summaryDisplayEl.textContent=data.summary
          summarySectionEl.classList.remove("hidden")
       }else{
-          summaryDisplayEl.classList.add("hidden")
+          summarySectionEl.classList.add("hidden")
       }
       headlineInput.value=data.headline ?? ""
       summaryInput.value=data.summary ?? ""
       searchStatusInput.value=data.searchStatus ?? ""
       summaryCountEl.textContent=summaryInput.value.length
 }
-
 editUserBtn.addEventListener(("click"),()=>{
-        userView.classList.remove("hidden")
+        userView.classList.remove("hidden") 
         userForm.classList.remove("hidden")
         editUserBtn.classList.add("hidden")
         firstNameInput.focus()
