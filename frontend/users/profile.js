@@ -17,6 +17,7 @@ const STATUS_LABELS={
 const userView=document.getElementById("user-view")
 const userForm=document.getElementById("user-form")
 const editUserBtn=document.getElementById("edit-user-btn")
+
 const cancelUserBtn=document.getElementById("cancel-user-btn")
 const avatarActions=document.getElementById("avatar-actions")
 
@@ -49,8 +50,7 @@ const deleteDialog=document.getElementById("delete-dialog")
 const cancelDeleteBtn=document.getElementById("cancel-delete")
 const confirmDeleteBtn=document.getElementById("confirm-delete")
 
-let currentProfile=null
-
+let currentData=null
 
 function renderUserCard(data){
        const fullName=[data.firstName,data.lastName].filter(Boolean).join(" ") || data.username
@@ -63,10 +63,110 @@ function renderUserCard(data){
 }
 
 function renderProfileCard(data){
-       const hasHeadline=Boolean(data.headline?.trim)
-       
+       const hasHeadline=Boolean(data.headline?.trim())
+       const hasStatus=Boolean(data.searchStatus?.trim())
+       const hasSummary=Boolean(data.sumary?.trim())
+       const hasAnyProfile=hasHeadline || hasStatus || hasSummary
+       emptyMessageEl.classList.toggle("hidden",hasAnyProfile)
+
+       if(hasStatus){
+            statusDisplayEl.textContent=STATUS_LABELS[data.searchStatus]
+            statusDisplayEl.classList.remove("hidden")
+       }else{
+             statusDisplayEl.classList.add("hidden")
+       }
+
+      if(hasHeadline){
+         headlineDisplayEl.textContent=data.headline
+         headlineDisplayEl.classList.remove("hidden")
+      }else{
+          headlineDisplayEl.classList.add("hidden")
+      }
+
+      if(hasSummary){
+         summaryDisplayEl.textContent=data.summaryCountEl
+         summaryDisplayEl.classList.remove("hidden")
+      }else{
+          summaryDisplayEl.classList.add("hidden")
+      }
+
+      headlineInput.value=data.headline ?? ""
+      summaryInput.value=data.summary ?? ""
+      searchStatusInput.value=data.searchStatus ?? ""
+      summaryCountEl.textContent=summaryInput.value.length
+    
 }
 
+editUserBtn.addEventListener(("click"),()=>{
+        userView.classList.remove("hidden")
+        userForm.classList.remove("hidden")
+        editUserBtn.classList.add("hidden")
+        firstNameInput.focus()
+        if(avatarActions){
+             avatarActions.hidden=false
+        }
+})
+
+cancelUserBtn.addEventListener(("click"),()=>{
+        userForm.classList.add("hidden")
+        editUserBtn.classList.remove("hidden")
+        if(avatarActions){
+             avatarActions.hidden=true
+        }
+        if(currentData) renderUserCard(currentData)
+})
+
+userForm?.addEventListener("submit",async (e)=>{
+       e.preventDefault()
+       const saveUserBtn=document.getElementById("save-user-btn")
+       saveUserBtn.disabled=true
+       const payload={
+                    firstName:firstNameInput.value.trim(),
+                    lastName:lastNameInput.value.trim(),
+                    email:emailInput.value.trim(),
+                    username:usernameInput.value.trim()
+                }
+       try{
+            
+            const data=await api.put("/users/me",
+                 payload,
+                {auth:true}
+            )
+            currentData={...currentData,...payload}
+            renderUserCard(payload)
+            cancelUserBtn.click()
+       }catch(error){
+           console.log(error)
+       }finally{
+            saveUserBtn.disabled=false
+       }
+})
+
+editProfileBtn?.addEventListener("click",()=>{
+       profileView.classList.add("hidden")
+       profileForm.classList.remove("hidden")
+       editProfileBtn.classList.add("hidden")
+       headlineInput.focus()
+})
+
+cancelProfileBtn?.addEventListener("click",()=>{
+       profileView.classList.remove("hidden")
+       profileForm.classList.add("hidden")
+       editProfileBtn.classList.remove("hidden")
+       if(currentData) renderProfileCard(currentData)
+})
+
+summaryInput?.addEventListener("input",()=>{
+        summaryCountEl.textContent=summaryInput.value.length
+})
+
+deleteBtn?.addEventListener("click",()=>deleteDialog.showModal())
+cancelDeleteBtn?.addEventListener("click",()=>deleteDialog.close())
+
+logoutBtn?.addEventListener("click",()=>{
+        clearToken()
+       window.location.href="../auth/index.html"
+})
 // function enterUserEditMode(){
 //       viewSection.classList.add("hidden")
 //       editSection.classList.remove("hidden")
@@ -84,12 +184,11 @@ function renderProfileCard(data){
 //      }
 // }
 
-
 async function init(){
      try{
           const data=await api.get("/users/me/profile",{auth:true})
           renderUserCard(data)
-          console.log(data)
+          renderProfileCard(data)
      }catch(error){
          console.log(error)
      }
