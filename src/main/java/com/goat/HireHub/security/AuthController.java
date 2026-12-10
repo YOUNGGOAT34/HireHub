@@ -19,35 +19,6 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/auth")
 public class AuthController {
 
-
-//
-//    @PostMapping("/login")
-//    public ResponseEntity<LoginResponse> login(
-//            @Valid @RequestBody LoginRequest request) {
-//
-//        Authentication authentication =
-//                authenticationManager.authenticate(
-//                        new UsernamePasswordAuthenticationToken(
-//                                request.email(),
-//                                request.password()
-//                        )
-//                );
-//
-//        String token = jwtService.generateToken(
-//                request.email()
-//        );
-//
-//        LoginResponse response = new LoginResponse(
-//                token,
-//                "Bearer",
-//                jwtService.getExpirationSeconds()
-//        );
-//
-//        return ResponseEntity.ok(
-//                response
-//        );
-//    }
-
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserService userService;

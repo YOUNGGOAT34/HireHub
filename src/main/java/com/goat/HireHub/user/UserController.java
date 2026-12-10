@@ -47,12 +47,6 @@ public class UserController {
            return ResponseEntity.ok(userService.getUserById(id));
       }
 
-      @GetMapping("/me")
-      public ResponseEntity<UserProfileResponse> getMyProfile(){
-             Long currentUserId=securityUtils.getCurrentUser().id();
-             return ResponseEntity.ok(userService.getMyProfile(currentUserId));
-    }
-
       @GetMapping("/search")
       public ResponseEntity<Slice<UserResponse>> searchUsers(@RequestParam(required = false) String firstName,
                                                   @RequestParam(required = false) String lastName,

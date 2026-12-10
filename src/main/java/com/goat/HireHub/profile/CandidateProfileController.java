@@ -25,10 +25,15 @@ public class CandidateProfileController {
         return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId(id));
     }
 
+
+    @GetMapping("/me/profile")
+     public ResponseEntity<ProfileSummaryResponse> getMyProfile(){
+             return ResponseEntity.ok(candidateProfileService.getMyProfile());
+    }
     @PutMapping("/me/profile")
     public ResponseEntity<ProfileSummaryResponse> updateMyProfile(
             @RequestBody @Valid ProfileSummaryUpdateRequest request) {
-        ProfileSummaryResponse response = candidateProfileService.updateMainProfile(request);
-        return ResponseEntity.ok(response);
+        candidateProfileService.updateMainProfile(request);
+        return ResponseEntity.noContent().build();
     }
 }

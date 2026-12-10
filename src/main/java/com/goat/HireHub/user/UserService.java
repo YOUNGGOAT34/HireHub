@@ -43,12 +43,6 @@ public class UserService {
             return getById(userId);
      }
 
-     @Transactional(readOnly = true)
-     public UserProfileResponse getMyProfile(Long userId){
-           return userRepository.getMyProfile(userId)
-                   .orElseThrow(()->new ResourceNotFoundException("user",userId));
-     }
-
     @Transactional(readOnly = true)
      @Cacheable(value="user",key="{#firstName?.trim()?.toLowerCase()," +
              "#lastName?.trim()?.toLowerCase()," +
@@ -92,7 +86,6 @@ public class UserService {
           }catch(DataIntegrityViolationException e){
               throwDataIntegrityViolationException(e);
           }
-
      }
 
      @Transactional
@@ -125,7 +118,6 @@ public class UserService {
 
      @Transactional
      public void registerUser(UserRequest userRequest){
-
           try{
               userRepository.createAccount(userRequest.email().trim().toLowerCase(),
                                            userRequest.firstName().trim(),
@@ -133,7 +125,6 @@ public class UserService {
                                           userRequest.username()!=null?userRequest.username().trim().toLowerCase():null,
                                           passwordEncoder.encode(userRequest.password())
                       );
-
           }catch(DataIntegrityViolationException e){
                throwDataIntegrityViolationException(e);
          }

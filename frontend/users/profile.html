@@ -92,13 +92,15 @@
         <!-- View Mode -->
         <div id="profile-view">
             <!-- Empty state shown when headline, status, and summary are all null -->
+            <span id="profile-status-display" class="badge hidden"></span>
             <p id="profile-empty-msg" class="muted">No candidate profile details added yet. Click the pencil icon to set your headline, status, and summary.</p>
 
-            <span id="profile-status-display" class="badge hidden"></span>
             <h3 id="profile-headline-display" class="headline hidden"></h3>
-            <p id="profile-summary-display" class="bio-text hidden"></p>
+            <div id="profile-summary-section" class="hidden">
+                <h4>About</h4>
+                <p id="profile-summary-display" class="bio-text"></p>
+            </div>
         </div>
-
         <!-- Edit Mode (Hidden by default) -->
         <form id="profile-form" class="hidden" novalidate>
             <div class="form-grid">
@@ -121,6 +123,7 @@
                     <p class="hint"><span id="summary-count">0</span>/500</p>
                 </div>
             </div>
+            <p class="form-message" id="profile-form-message" role="alert"></p>
             <div class="form-actions">
                 <button type="button" id="cancel-profile-btn" class="btn btn-ghost">Cancel</button>
                 <button type="submit" id="save-profile-btn" class="btn btn-primary">Save profile</button>

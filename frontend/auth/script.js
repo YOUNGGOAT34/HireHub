@@ -174,7 +174,7 @@ signupForm.addEventListener("submit", async function (event) {
      }
      
      setFormMessage(signupMessage, "", "")
-     setLoading(submitButton, true, "Creating account")
+     setLoading(signupSubmitButton, true, "Creating account")
      try {
 
           await api.post("/auth/register", {
@@ -195,7 +195,7 @@ signupForm.addEventListener("submit", async function (event) {
      } catch (error){
           setFormMessage(signupMessage, error.message, "error")
      } finally {
-          setLoading(submitButton, false, "sign up")
+          setLoading(signupSubmitButton, false, "sign up")
           refreshSignupBtn()
      }
 })

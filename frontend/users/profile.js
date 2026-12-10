@@ -6,7 +6,6 @@ if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.js"
 }
 
-
 const STATUS_LABELS={
     ACTIVELY_LOOKING:"Actively looking",
     OPEN_TO_OFFERS:"Open to offers",
@@ -35,6 +34,7 @@ const cancelProfileBtn=document.getElementById("cancel-profile-btn")
 const emptyMessageEl=document.getElementById("profile-empty-msg")
 const statusDisplayEl=document.getElementById("profile-status-display")
 const headlineDisplayEl=document.getElementById("profile-headline-display")
+const summarySectionEl=document.getElementById("profile-summary-section")
 const summaryDisplayEl=document.getElementById("profile-summary-display")
 
 const headlineInput=document.getElementById("headline")
@@ -50,9 +50,7 @@ const cancelDeleteBtn=document.getElementById("cancel-delete")
 const confirmDeleteBtn=document.getElementById("confirm-delete")
 
 let currentData=null
-
 const saveUserBtn=document.getElementById("save-user-btn")
-    
 const refreshSaveBtn=setupFormValidation(
      userForm,saveUserBtn,[
           {input:firstNameInput,validate:(el,silent)=>validateName(el,"First name",silent)},
@@ -65,20 +63,18 @@ const refreshSaveBtn=setupFormValidation(
 function renderUserCard(data){
        const fullName=[data.firstName,data.lastName].filter(Boolean).join(" ") || data.username
        profileNameEl.textContent=fullName
-
        firstNameInput.value= data.firstName ?? ""
        lastNameInput.value=data.lastName ?? ""
        usernameInput.value=data.username ?? ""
        emailInput.value=data.email ?? ""
 }
-
 function renderProfileCard(data){
        const hasHeadline=Boolean(data.headline?.trim())
        const hasStatus=Boolean(data.searchStatus?.trim())
-       const hasSummary=Boolean(data.sumary?.trim())
-       const hasAnyProfile=hasHeadline || hasStatus || hasSummary
+       const hasSummary=Boolean(data.summary?.trim())
+       const hasAnyProfile=hasHeadline || hasSummary
        emptyMessageEl.classList.toggle("hidden",hasAnyProfile)
-
+        
        if(hasStatus){
             statusDisplayEl.textContent=STATUS_LABELS[data.searchStatus]
             statusDisplayEl.classList.remove("hidden")
@@ -92,19 +88,18 @@ function renderProfileCard(data){
       }else{
           headlineDisplayEl.classList.add("hidden")
       }
-
       if(hasSummary){
-         summaryDisplayEl.textContent=data.summaryCountEl
-         summaryDisplayEl.classList.remove("hidden")
+        //  console.log(data.summary)
+         console.log(summaryDisplayEl)
+         summaryDisplayEl.textContent=data.summary
+         summarySectionEl.classList.remove("hidden")
       }else{
           summaryDisplayEl.classList.add("hidden")
       }
-
       headlineInput.value=data.headline ?? ""
       summaryInput.value=data.summary ?? ""
       searchStatusInput.value=data.searchStatus ?? ""
       summaryCountEl.textContent=summaryInput.value.length
-    
 }
 
 editUserBtn.addEventListener(("click"),()=>{
@@ -116,7 +111,6 @@ editUserBtn.addEventListener(("click"),()=>{
              avatarActions.hidden=false
         }
 })
-
 cancelUserBtn.addEventListener(("click"),()=>{
         userForm.classList.add("hidden")
         editUserBtn.classList.remove("hidden")
@@ -128,8 +122,6 @@ cancelUserBtn.addEventListener(("click"),()=>{
 
 userForm?.addEventListener("submit",async (e)=>{
        e.preventDefault()
-       saveUserBtn.disabled=true
-       
        const payload={
                     firstName:firstNameInput.value.trim(),
                     lastName:lastNameInput.value.trim(),
@@ -137,13 +129,12 @@ userForm?.addEventListener("submit",async (e)=>{
                     username:usernameInput.value.trim()
                 }
        try{
-            
             await api.put("/users/me",
                  payload,
                 {auth:true}
             )
             currentData={...currentData,...payload}
-            renderUserCard(payload)
+            renderUserCard(currentData)
             cancelUserBtn.click()
        }catch(error){
            const formMessage=document.getElementById("user-form-message")
@@ -165,7 +156,6 @@ cancelProfileBtn?.addEventListener("click",()=>{
        editProfileBtn.classList.remove("hidden")
        if(currentData) renderProfileCard(currentData)
 })
-
 summaryInput?.addEventListener("input",()=>{
         summaryCountEl.textContent=summaryInput.value.length
 })
@@ -176,6 +166,25 @@ cancelDeleteBtn?.addEventListener("click",()=>deleteDialog.close())
 logoutBtn?.addEventListener("click",()=>{
         clearToken()
        window.location.href="../auth/index.html"
+})
+
+profileForm?.addEventListener("submit",async (event)=>{
+       event.preventDefault()
+       const payload={
+          headline:headlineInput.value?.trim() || null,
+               summary: summaryInput.value?.trim() || null,
+               searchStatus:searchStatusInput.value || null
+       }
+       
+       try{
+          await api.put("/users/me/profile",payload,{auth:true})
+          currentData={...currentData,...payload}
+          renderProfileCard(payload)
+          cancelProfileBtn.click()
+       }catch(error){
+           const formMessage=document.getElementById("profile-form-message")
+           setFormMessage(formMessage,error.message,"error")
+       }
 })
 // function enterUserEditMode(){
 //       viewSection.classList.add("hidden")
@@ -200,7 +209,9 @@ async function init(){
           renderUserCard(data)
           renderProfileCard(data)
      }catch(error){
-         console.log(error)
+         const formMessage=document.getElementById("user-form-message")
+          setFormMessage(formMessage,error.message,"error")
      }
 }
 init()
+

@@ -16,7 +16,6 @@ public class CandidateProfile {
 
     @Id
     private Long id;
-
     @OneToOne
     @MapsId
     @JoinColumn(name = "profile_id")
@@ -34,7 +33,6 @@ public class CandidateProfile {
 
     @OneToMany(mappedBy = "candidateProfile", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Education> educations = new java.util.ArrayList<>();
-
     @OneToMany(mappedBy = "candidateProfile", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Experience> experiences = new ArrayList<>();
 
@@ -55,7 +53,6 @@ public class CandidateProfile {
         this.summary = summary;
         this.searchStatus = searchStatus;
     }
-
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

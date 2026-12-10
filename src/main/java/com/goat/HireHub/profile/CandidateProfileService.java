@@ -7,6 +7,7 @@ import com.goat.HireHub.security.SecurityUtils;
 import com.goat.HireHub.user.SearchStatus;
 import com.goat.HireHub.user.User;
 import com.goat.HireHub.user.UserRepository;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import com.goat.HireHub.profile.dto.FullProfileResponse;
 import com.goat.HireHub.profile.dto.ProfileSummaryResponse;
@@ -47,29 +48,33 @@ public class CandidateProfileService {
                 expList, eduList
         );
     }
-
     @Transactional
-    public ProfileSummaryResponse updateMainProfile(ProfileSummaryUpdateRequest request) {
+    public void updateMainProfile(ProfileSummaryUpdateRequest request) {
         Long loggedInUserId = securityUtils.getCurrentUser().id();
-        CandidateProfile profile = getOrCreateCandidateProfile(loggedInUserId);
-        profile.setSummary(request.summary());
-        profile.setHeadline(request.headline());
-        profile.setSearchStatus(request.searchStatus());
-        return new ProfileSummaryResponse(profile.getId(), profile.getHeadline(), profile.getSummary(), profile.getSearchStatus());
+        int updatedRows=candidateProfileRepository.updateProfile(
+                                   loggedInUserId,
+                                   request.headline(),
+                                   request.searchStatus().name(),
+                                   request.summary());
+        if(updatedRows==0){
+             throw new ResourceNotFoundException("candidate profile not found",loggedInUserId);
+        }
     }
-
-
         @Transactional
         public CandidateProfile getOrCreateCandidateProfile(Long userId) {
             return candidateProfileRepository.findById(userId)
                     .orElseGet(() -> {
                         CandidateProfile p = new CandidateProfile();
                         p.setUser(userRepository.getReferenceById(userId));
-                        p.setSearchStatus(SearchStatus.OPEN_TO_WORK);
+                        p.setSearchStatus(SearchStatus.ACTIVELY_LOOKING);
                         p.setHeadline("Software Professional");
                         return candidateProfileRepository.save(p);
                     });
         }
-
-
+     @Transactional(readOnly = true)
+    public ProfileSummaryResponse getMyProfile() {
+         Long currentUserId=securityUtils.getCurrentUser().id();
+        return  candidateProfileRepository.getProfileSummary(currentUserId).
+                    orElseThrow(()->new ResourceNotFoundException("user",currentUserId));
+    }
 }

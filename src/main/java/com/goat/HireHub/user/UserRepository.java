@@ -43,14 +43,6 @@ public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificati
                     """
     )
     Optional<UserResponse> getUserById(@Param("userId")Long userId);
-    @Query(
-            value= """
-                    SELECT new com.goat.HireHub.user.dto.UserProfileResponse(u.firstName,u.lastName,u.email,u.username)
-                    FROM User u
-                    WHERE u.id= :userId                \s
-                \s"""
-    )
-    Optional<UserProfileResponse> getMyProfile(@Param("userId")Long userId);
     @Modifying(clearAutomatically = true)
     @Query(
             value = """
@@ -114,8 +106,14 @@ public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificati
     @Modifying
     @Query(
             value= """
-                      INSERT INTO users(user_id,email,first_name,last_name,username,password_hash)
-                      VALUES(nextval('users_seq'), :email, :firstName, :lastName, :username, :passwordHash)
+                      WITH inserted_user AS(
+                              INSERT INTO users(user_id,email,first_name,last_name,username,password_hash)
+                              VALUES(nextval('users_seq'), :email, :firstName, :lastName, :username, :passwordHash)
+                              RETURNING  user_id
+                                          )
+                      INSERT INTO candidate_profiles(profile_id,search_status)
+                      SELECT user_id,'ACTIVELY_LOOKING'
+                      FROM inserted_user
                     """,
             nativeQuery = true
     )
