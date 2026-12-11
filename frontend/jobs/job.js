@@ -1,5 +1,6 @@
 
 import { api } from "../utils/api.js"
+import { formatDate,createBadges,createAvatar } from "../utils/utils.js"
 
 const params = new URLSearchParams(window.location.search)
 const jobId = params.get("id")

@@ -99,6 +99,7 @@ function renderProfileCard(data){
       searchStatusInput.value=data.searchStatus ?? ""
       summaryCountEl.textContent=summaryInput.value.length
 }
+//personal details section
 editUserBtn.addEventListener(("click"),()=>{
         userView.classList.remove("hidden") 
         userForm.classList.remove("hidden")
@@ -116,7 +117,6 @@ cancelUserBtn.addEventListener(("click"),()=>{
         }
         if(currentData) renderUserCard(currentData)
 })
-
 userForm?.addEventListener("submit",async (e)=>{
        e.preventDefault()
        const payload={
@@ -140,6 +140,7 @@ userForm?.addEventListener("submit",async (e)=>{
             refreshSaveBtn()
        }
 })
+//profile section
 editProfileBtn?.addEventListener("click",()=>{
        profileView.classList.add("hidden")
        profileForm.classList.remove("hidden")
@@ -156,6 +157,7 @@ cancelProfileBtn?.addEventListener("click",()=>{
 summaryInput?.addEventListener("input",()=>{
         summaryCountEl.textContent=summaryInput.value.length
 })
+//account section
 
 deleteBtn?.addEventListener("click",()=>deleteDialog.showModal())
 cancelDeleteBtn?.addEventListener("click",()=>deleteDialog.close())
@@ -183,28 +185,66 @@ profileForm?.addEventListener("submit",async (event)=>{
            setFormMessage(formMessage,error.message,"error")
        }
 })
-// function enterUserEditMode(){
-//       viewSection.classList.add("hidden")
-//       editSection.classList.remove("hidden")
-//       avatarActions.classList.remove("hidden")
-//       editBtn.classList.add("hidden")
-// }
-// function exitUserEditMode(){
-//      editSection.classList.add("hidden")
-//      avatarActions.classList.add("hidden")
-//      viewSection.classList.remove("hidden")
-//      avatarActions.hidden=true
-//      editBtn.classList.remove("hidden")
-//      if(currentProfile){
-//          renderProfile(currentProfile)
-//      }
-// }
+
+//skills section
+function renderSkillsCard(skills){
+       
+        const emptySkillEl=document.getElementById("skills-empty")
+        if(skills.length==0){
+               emptySkillEl.classList.remove("hidden")
+               return 
+        }
+
+        const ul=document.getElementById("skills-list")
+
+        skills.forEach((skill)=>{
+              ul.append(createChip(skill.name))
+        })
+}
+
+function createChip(skillName){
+         const li=document.createElement("li")
+         li.className="chip"
+         const span=document.createElement("span")
+         span.textContent=skillName
+         const button=document.createElement("button")
+         button.type="button"
+         button.className="chip-remove"
+         button.setAttribute("aria-label",`Remove ${skillName}`)
+         button.textContent='×'
+         li.append(span,button)
+         return li
+}
+const skillForm=document.getElementById("skill-form")
+skillForm?.addEventListener("submit",async (event)=>{
+        event.preventDefault()
+        const nameInput=document.getElementById("skill-input")
+        const skillName=nameInput.value
+        try{
+            const response=await api.post("/users/me/skills",
+                {name:skillName}
+                ,{auth:true})
+
+            currentData={...currentData,
+                skills:[
+                 ...(currentData.skills ?? []),
+                 response
+            ]}
+            renderSkillsCard(currentData.skills)
+
+        }catch(error){
+            const formMessage=document.getElementById("skill-error")
+            setFormMessage(formMessage,error.message,"error")
+        }
+})
 
 async function init(){
      try{
           const data=await api.get("/users/me/profile",{auth:true})
-          renderUserCard(data)
-          renderProfileCard(data)
+          renderUserCard(data.summary)
+          renderProfileCard(data.summary)
+          renderSkillsCard(data.skills)
+          currentData={...data}
      }catch(error){
          const formMessage=document.getElementById("user-form-message")
           setFormMessage(formMessage,error.message,"error")

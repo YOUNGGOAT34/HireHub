@@ -128,17 +128,168 @@
             </div>
         </form>
     </section>
-    <!-- CARD 3: LAZY-LOADED SECTIONS (Skills, Experience, Education) -->
-    <section class="panel">
-        <div class="section-header">
-            <h2>Experience, Education & Skills</h2>
-        </div>
-        <div class="manage-buttons">
-            <button type="button" id="manage-experience-btn" class="btn btn-secondary">Edit Experience</button>
-            <button type="button" id="manage-education-btn" class="btn btn-secondary">Edit Education</button>
-            <button type="button" id="manage-skills-btn" class="btn btn-secondary">Edit Skills</button>
-        </div>
-    </section>
+    <!-- ===== Skills ===== -->
+<section class="panel" aria-labelledby="skills-heading">
+  <div class="panel-header">
+    <h2 id="skills-heading">Skills</h2>
+  </div>
+
+  <ul id="skills-list" class="chips" aria-label="Your skills">
+   
+  </ul>
+  <p id="skills-empty" class="empty-hint" hidden>No skills yet. Add the ones employers look for.</p>
+
+  <form id="skill-form" class="skill-add" novalidate>
+    <label for="skill-input" class="visually-hidden">Add a skill</label>
+    <input id="skill-input" type="text" list="skill-suggestions"
+           placeholder="e.g. Spring Boot" maxlength="40" autocomplete="off" />
+    <datalist id="skill-suggestions"></datalist>
+    <button type="submit" class="btn btn-secondary">Add</button>
+  </form>
+  <p id="skill-error" class="field-error" role="alert"></p>
+</section>
+
+<!-- ===== Experience ===== -->
+<section class="panel" aria-labelledby="experience-heading">
+  <div class="panel-header">
+    <h2 id="experience-heading">Experience</h2>
+    <button type="button" id="add-experience" class="btn btn-secondary">+ Add</button>
+  </div>
+
+  <ul id="experience-list" class="entry-list">
+    <!-- example entry, JS will generate these -->
+    <li class="entry">
+      <div class="entry-icon" aria-hidden="true">💼</div>
+      <div class="entry-body">
+        <h3 class="entry-title">Software Developer Intern</h3>
+        <p class="entry-meta">Company Ltd · Nairobi</p>
+        <p class="entry-dates">Jun 2025 – Present</p>
+        <p class="entry-desc">Built REST APIs with Spring Boot.</p>
+      </div>
+      <div class="entry-actions">
+        <button type="button" class="btn btn-ghost" data-action="edit" data-id="1">Edit</button>
+        <button type="button" class="btn btn-ghost" data-action="delete" data-id="1">Delete</button>
+      </div>
+    </li>
+  </ul>
+  <p id="experience-empty" class="empty-hint" hidden>No experience added yet.</p>
+</section>
+
+<!-- ===== Education ===== -->
+<section class="panel" aria-labelledby="education-heading">
+  <div class="panel-header">
+    <h2 id="education-heading">Education</h2>
+    <button type="button" id="add-education" class="btn btn-secondary">+ Add</button>
+  </div>
+
+  <ul id="education-list" class="entry-list"></ul>
+  <p id="education-empty" class="empty-hint" hidden>No education added yet.</p>
+</section>
+
+<!-- ===== Reusable card template (JS clones this) ===== -->
+<template id="entry-template">
+  <li class="entry">
+    <div class="entry-icon" aria-hidden="true"></div>
+    <div class="entry-body">
+      <h3 class="entry-title"></h3>
+      <p class="entry-meta"></p>
+      <p class="entry-dates"></p>
+      <p class="entry-desc"></p>
+    </div>
+    <div class="entry-actions">
+      <button type="button" class="btn btn-ghost" data-action="edit">Edit</button>
+      <button type="button" class="btn btn-ghost" data-action="delete">Delete</button>
+    </div>
+  </li>
+</template>
+
+<!-- ===== Experience dialog ===== -->
+<dialog id="experience-dialog" class="dialog dialog-wide" aria-labelledby="experience-dialog-title">
+  <h2 id="experience-dialog-title">Add experience</h2>
+  <form id="experience-form" novalidate>
+    <input type="hidden" name="id" />
+    <div class="form-grid">
+      <div class="field">
+        <label for="exp-title">Job title</label>
+        <input id="exp-title" name="title" type="text" required />
+        <p class="field-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="exp-company">Company</label>
+        <input id="exp-company" name="company" type="text" required />
+        <p class="field-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="exp-location">Location</label>
+        <input id="exp-location" name="location" type="text" />
+      </div>
+      <div class="field checkbox-field">
+        <label class="checkbox-row">
+          <input id="exp-current" name="current" type="checkbox" />
+          I currently work here
+        </label>
+      </div>
+      <div class="field">
+        <label for="exp-start">Start</label>
+        <input id="exp-start" name="startDate" type="month" required />
+        <p class="field-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="exp-end">End</label>
+        <input id="exp-end" name="endDate" type="month" />
+        <p class="field-error" hidden></p>
+      </div>
+      <div class="field field-full">
+        <label for="exp-desc">Description</label>
+        <textarea id="exp-desc" name="description" rows="4" maxlength="500"></textarea>
+      </div>
+    </div>
+    <p class="form-status" role="status"></p>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===== Education dialog ===== -->
+<dialog id="education-dialog" class="dialog dialog-wide" aria-labelledby="education-dialog-title">
+  <h2 id="education-dialog-title">Add education</h2>
+  <form id="education-form" novalidate>
+    <input type="hidden" name="id" />
+    <div class="form-grid">
+      <div class="field field-full">
+        <label for="edu-school">School</label>
+        <input id="edu-school" name="school" type="text" required />
+        <p class="field-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="edu-degree">Degree</label>
+        <input id="edu-degree" name="degree" type="text" placeholder="e.g. BSc" required />
+        <p class="field-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="edu-field">Field of study</label>
+        <input id="edu-field" name="fieldOfStudy" type="text" />
+      </div>
+      <div class="field">
+        <label for="edu-start">Start</label>
+        <input id="edu-start" name="startDate" type="month" required />
+        <p class="field-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="edu-end">End (or expected)</label>
+        <input id="edu-end" name="endDate" type="month" />
+        <p class="field-error" hidden></p>
+      </div>
+    </div>
+    <p class="form-status" role="status"></p>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+</dialog>
        <section class="panel panel-danger" aria-labelledby="account-heading">
          <h2 id="account-heading">Account</h2>
          <div class="account-row">

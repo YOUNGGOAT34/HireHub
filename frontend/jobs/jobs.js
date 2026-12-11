@@ -1,15 +1,15 @@
 
 import { api } from "../utils/api.js"
+import { createBadges,createAvatar } from "../utils/utils.js"
 
 const PAGE_SIZE = 10
 let currentPage = 0
 let activeSearchQuery = ""
 let isSearchActive = false
 
-
 const jobList = document.getElementById("job-list")
 const statusEl = document.getElementById("job-status")
-const pageInfo = document.getElementById("page-info")
+
 //job card
 function createJobCard(job) {
    const card = document.createElement("li")
@@ -26,7 +26,6 @@ function createJobCard(job) {
 
    link.href = "job.html?id=" + encodeURIComponent(job.id)
    link.textContent = job.title
-
    title.appendChild(link)
    //the company that posted the job
    const company = document.createElement("p")
@@ -45,11 +44,10 @@ function createJobCard(job) {
       "Posted " + posted + ""
    ].filter(Boolean).join(" . ")
    info.append(title, company, locationTag, meta, createBadges(job))
-
    body.append(createAvatar(job.companyName), info)
 
    card.appendChild(body)
-
+   
    return card
 }
 //loading a page of jobs
@@ -71,6 +69,7 @@ async function loadJobs() {
       setStatus("")
       response.content.forEach(function (job) {
          jobList.appendChild(createJobCard(job))
+        
       })
       if (jobList.children.length === 0) {
          setStatus("No jobs found")
@@ -85,6 +84,7 @@ async function loadJobs() {
          loadMoreBtn.disabled = false
       }
    } catch (error) {
+      
       setStatus(error.message)
       loadMoreBtn.textContent = "Try again"
       loadMoreBtn.disabled = false
@@ -107,7 +107,7 @@ filtersForm?.addEventListener("submit", async function (event) {
    setStatus("Loading jobs...")
    try {
       const url = `/jobs/search?${activeSearchQuery ? activeSearchQuery + "&" : ""}page=${nextPage}&size=${PAGE_SIZE}`
-      const response = api.get(url, { auth: false })
+      const response = await api.get(url, { auth: false })
       const jobs = response.content || []
       setStatus("")
       jobs.forEach(function (job) {
@@ -121,9 +121,9 @@ filtersForm?.addEventListener("submit", async function (event) {
          return
       }
       setStatus("")
-      nextPage = data.number + 1
+      nextPage = response.number + 1
       loadMoreBtn.textContent = "Load more"
-      if (data.last) {
+      if (response.last) {
          loadMoreBtn.classList.add("hidden")
       } else {
          loadMoreBtn.classList.remove("hidden")
