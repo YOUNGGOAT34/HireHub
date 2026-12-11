@@ -53,34 +53,14 @@ public class SkillService {
     public SkillResponse addSkillToProfile(SkillRequest skillRequest){
 
         Long loggedInUser = getCurrentUser().id();
-        CandidateProfile profile =candidateProfileService.getOrCreateCandidateProfile(loggedInUser);
-
         String cleanSkillName=skillRequest.name().trim();
-
-        Skill skill = skillRepository.findByNameIgnoreCase(cleanSkillName)
-                .orElseGet(() -> skillRepository.save(new Skill(cleanSkillName)));
-
-        if (profile.getSkills().contains(skill)) {
-            throw new ConflictException("You have already added the skill '" + cleanSkillName + "' to your profile.");
-        }
-
-        profile.getSkills().add(skill);
-
-        return SkillResponse.from(skill);
+        return skillRepository.insertSkill(loggedInUser,cleanSkillName)
+                .orElseThrow(()->new ConflictException("you already have the skill "+cleanSkillName));
     }
-
     @Transactional
     public void removeSkillFromProfile(Long skillId){
         Long loggedInUserId = getCurrentUser().id();
-        CandidateProfile profile = candidateProfileRepository.findById(loggedInUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Profile", loggedInUserId));
-
-        Skill skill = skillRepository.findById(skillId)
-                .orElseThrow(() -> new ResourceNotFoundException("Skill record not found in system taxonomy registry", skillId));
-
-        if (!profile.getSkills().remove(skill)){
-            throw new ResourceNotFoundException("Skill", skillId);
-        }
+        skillRepository.removeSkillFromProfile(loggedInUserId,skillId);
     }
 
     private AuthenticatedUser getCurrentUser(){

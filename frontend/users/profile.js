@@ -187,41 +187,70 @@ profileForm?.addEventListener("submit",async (event)=>{
 })
 
 //skills section
-function renderSkillsCard(skills){
-       
-        const emptySkillEl=document.getElementById("skills-empty")
-        if(skills.length==0){
-               emptySkillEl.classList.remove("hidden")
-               return 
-        }
-
-        const ul=document.getElementById("skills-list")
-
-        skills.forEach((skill)=>{
-              ul.append(createChip(skill.name))
-        })
-}
-
-function createChip(skillName){
-         const li=document.createElement("li")
-         li.className="chip"
-         const span=document.createElement("span")
-         span.textContent=skillName
-         const button=document.createElement("button")
-         button.type="button"
-         button.className="chip-remove"
-         button.setAttribute("aria-label",`Remove ${skillName}`)
-         button.textContent='×'
-         li.append(span,button)
-         return li
-}
 const skillForm=document.getElementById("skill-form")
 const addSkillBtn=document.getElementById("add-skill")
 const skillInput=document.getElementById("skill-input")
 const skillError=document.getElementById("skill-error")
-skillInput?.addEventListener("input",()=>{
-       addSkillBtn.disabled=skillInput.value.trim().length===0
+
+
+const skillList=document.getElementById("skills-list")
+
+skillList?.addEventListener("click",async (event)=>{
+          const removeBtn=event.target.closest(".chip-remove")
+          if(!removeBtn) return
+          removeBtn.disabled=true
+          const chip=removeBtn.closest(".chip")
+          const skillId=Number(chip.dataset.skillId)
+          
+          try{
+              await api.delete(`/users/me/skills/${skillId}`,{auth:true})
+              currentData={
+                  ...currentData,
+                  skills:[
+                         ...(currentData.skills ?? []).filter(skill=>skill.id !==skillId)
+                  ]
+              }
+
+              chip.remove()
+              
+          }catch(error){
+                setFormMessage(skillError,error.message,error)
+          }
 })
+
+function renderSkillsCard(skills){
+        const emptySkillEl=document.getElementById("skills-empty")
+        if(skills.length===0){
+               emptySkillEl.classList.remove("hidden")
+               return 
+        }
+        const ul=document.getElementById("skills-list")
+        skills.forEach((skill)=>{
+              ul.append(createChip(skill))
+        })
+}
+
+function createChip(skill){
+         const li=document.createElement("li")
+         li.className="chip"
+         li.dataset.skillId=skill.id
+         const span=document.createElement("span")
+         span.textContent=skill.name
+         const button=document.createElement("button")
+         button.type="button"
+         button.className="chip-remove"
+         button.setAttribute("aria-label",`Remove ${skill.name}`)
+         button.textContent='×'
+         li.append(span,button)
+         return li
+}
+
+const updateAddSkillButtonState=()=>{
+      if(addSkillBtn && skillInput){
+         addSkillBtn.disabled=skillInput.value.trim().length===0
+      }
+}
+skillInput?.addEventListener("input",updateAddSkillButtonState)
 
 skillInput?.addEventListener("focus",()=>{
        skillError.textContent=''
@@ -229,6 +258,8 @@ skillInput?.addEventListener("focus",()=>{
 skillForm?.addEventListener("submit",async (event)=>{
         event.preventDefault()
         const skillName=skillInput.value
+        if(!skillName) return
+        addSkillBtn.disabled=true
         try{
             const response=await api.post("/users/me/skills",
                 {name:skillName}
@@ -241,11 +272,11 @@ skillForm?.addEventListener("submit",async (event)=>{
             ]}
             renderSkillsCard(currentData.skills)
             skillInput.value=''
+            skillInput.focus()
         }catch(error){
-            
             setFormMessage(skillError,error.message,"error")
         }finally{
-              addSkillBtn.disabled=skillInput.value.trim()===0
+              updateAddSkillButtonState()
         }
 })
 

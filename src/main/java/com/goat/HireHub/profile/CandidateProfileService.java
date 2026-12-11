@@ -4,6 +4,7 @@ import com.goat.HireHub.education.dto.EducationResponse;
 import com.goat.HireHub.exception.ResourceNotFoundException;
 import com.goat.HireHub.experience.dto.ExperienceResponse;
 import com.goat.HireHub.security.SecurityUtils;
+import com.goat.HireHub.skill.dto.SkillResponse;
 import com.goat.HireHub.user.SearchStatus;
 import com.goat.HireHub.user.User;
 import com.goat.HireHub.user.UserRepository;
@@ -30,22 +31,12 @@ public class CandidateProfileService {
     }
     //profile
     @Transactional
-    public FullProfileResponse getFullProfileByUserId(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-
-        CandidateProfile profile = user.getCandidateProfile();
-        List<ExperienceResponse> expList = (profile != null)
-                ? profile.getExperiences().stream().map(ExperienceResponse::from).toList() : List.of();
-        List<EducationResponse> eduList = (profile != null)
-                ? profile.getEducations().stream().map(EducationResponse::from).toList() : List.of();
-
+    public FullProfileResponse getFullProfileByUserId() {
+        Long currentUserId=securityUtils.getCurrentUser().id();
+        ProfileSummaryResponse summary=getMyProfile(currentUserId);
+        List<SkillResponse> skills=candidateProfileRepository.getUserSkills(currentUserId);
         return new FullProfileResponse(
-                user.getId(), user.getFirstName(), user.getLastName(),user.getUsername(),
-                (profile != null) ? profile.getHeadline() : null,
-                (profile != null) ? profile.getSummary() : null,
-                (profile != null) ? profile.getSearchStatus() : null,
-                expList, eduList
+                summary,skills
         );
     }
     @Transactional
@@ -72,8 +63,7 @@ public class CandidateProfileService {
                     });
         }
      @Transactional(readOnly = true)
-    public ProfileSummaryResponse getMyProfile() {
-         Long currentUserId=securityUtils.getCurrentUser().id();
+    public ProfileSummaryResponse getMyProfile(Long currentUserId) {
         return  candidateProfileRepository.getProfileSummary(currentUserId).
                     orElseThrow(()->new ResourceNotFoundException("user",currentUserId));
     }

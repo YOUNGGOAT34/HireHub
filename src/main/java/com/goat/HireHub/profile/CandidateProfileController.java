@@ -19,19 +19,17 @@ public class CandidateProfileController {
     public CandidateProfileController(CandidateProfileService candidateProfileService){
          this.candidateProfileService=candidateProfileService;
     }
-    @GetMapping("/{id}/profile")
-    public ResponseEntity<FullProfileResponse> getPublicProfile(
-            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
-        return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId(id));
-    }
-
-
+//    @GetMapping("/{id}/profile")
+//    public ResponseEntity<FullProfileResponse> getPublicProfile(
+//            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
+//        return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId(id));
+//    }
     @GetMapping("/me/profile")
-     public ResponseEntity<ProfileSummaryResponse> getMyProfile(){
-             return ResponseEntity.ok(candidateProfileService.getMyProfile());
+     public ResponseEntity<FullProfileResponse> getMyProfile(){
+             return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId());
     }
     @PutMapping("/me/profile")
-    public ResponseEntity<ProfileSummaryResponse> updateMyProfile(
+    public ResponseEntity<Void> updateMyProfile(
             @RequestBody @Valid ProfileSummaryUpdateRequest request) {
         candidateProfileService.updateMainProfile(request);
         return ResponseEntity.noContent().build();

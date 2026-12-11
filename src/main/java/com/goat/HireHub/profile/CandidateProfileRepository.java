@@ -1,11 +1,13 @@
 package com.goat.HireHub.profile;
 
 import com.goat.HireHub.profile.dto.ProfileSummaryResponse;
+import com.goat.HireHub.skill.dto.SkillResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface CandidateProfileRepository extends JpaRepository<CandidateProfile,Long> {
@@ -14,7 +16,7 @@ public interface CandidateProfileRepository extends JpaRepository<CandidateProfi
                          SELECT new com.goat.HireHub.profile.dto.ProfileSummaryResponse(
                                                 u.id,u.firstName,u.lastName,u.username,u.email,c.headline,c.summary,c.searchStatus
                                                 )
-                         FROM User u LEFT JOIN CandidateProfile c ON c.id=u.id WHERE u.id= :userId
+                         FROM User u INNER JOIN CandidateProfile c ON c.id=u.id WHERE u.id= :userId
                        """
         )
         Optional<ProfileSummaryResponse> getProfileSummary(@Param("userId")Long userId);
@@ -36,4 +38,15 @@ public interface CandidateProfileRepository extends JpaRepository<CandidateProfi
                 nativeQuery = true
         )
         int updateProfile(@Param("profile_id")Long profile_id,@Param("headline")String headline,@Param("status")String searchStatus,@Param("summary")String summary);
+        @Query(
+                value= """
+                          
+                            SELECT s.skill_id,s.skill_name
+                            FROM profile_skills ps 
+                            INNER JOIN skills s ON ps.skill_id=s.skill_id
+                            WHERE ps.profile_id= :profileId
+                        """,
+                nativeQuery = true
+        )
+        List<SkillResponse> getUserSkills(@Param("profileId")Long profileId);
 }
