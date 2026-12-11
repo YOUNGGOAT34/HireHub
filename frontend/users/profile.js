@@ -212,22 +212,30 @@ skillList?.addEventListener("click",async (event)=>{
               }
 
               chip.remove()
-              
+              if(currentData.skills.length===0){
+                //    emptySkillEl?.classList.remove("hidden")
+              }
           }catch(error){
-                setFormMessage(skillError,error.message,error)
+                removeBtn.disabled=false
+                setFormMessage(skillError,error.message,"error")
           }
 })
 
 function renderSkillsCard(skills){
         const emptySkillEl=document.getElementById("skills-empty")
+        const ul=document.getElementById("skills-list")
         if(skills.length===0){
-               emptySkillEl.classList.remove("hidden")
+               emptySkillEl?.classList.remove("hidden")
+               ul?.replaceChildren()
                return 
         }
-        const ul=document.getElementById("skills-list")
+        emptySkillEl.classList.add("hidden")
+        const fragment=document.createDocumentFragment()
         skills.forEach((skill)=>{
-              ul.append(createChip(skill))
+              fragment.append(createChip(skill))
         })
+
+        ul?.replaceChildren(fragment)
 }
 
 function createChip(skill){
@@ -272,7 +280,7 @@ skillForm?.addEventListener("submit",async (event)=>{
             ]}
             
             
-            // renderSkillsCard(currentData.skills)
+            renderSkillsCard(currentData.skills)
             skillInput.value=''
             skillInput.focus()
         }catch(error){
