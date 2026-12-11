@@ -270,7 +270,9 @@ skillForm?.addEventListener("submit",async (event)=>{
                  ...(currentData.skills ?? []),
                  response
             ]}
-            renderSkillsCard(currentData.skills)
+            
+            
+            // renderSkillsCard(currentData.skills)
             skillInput.value=''
             skillInput.focus()
         }catch(error){

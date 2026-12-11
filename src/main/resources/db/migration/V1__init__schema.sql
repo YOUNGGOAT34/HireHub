@@ -153,4 +153,4 @@ CREATE INDEX idx_users_last_name_trgm  ON users USING gin (lower(last_name)  gin
 -- job requirements
 CREATE INDEX   idx_job_requirements ON job_requirements(job_id);
 -- skills
-CREATE UNIQUE INDEX IF NOT EXISTS idx_skills_lower_name ON skills (LOWER(name));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_skills_lower_name ON skills (LOWER(skill_name));

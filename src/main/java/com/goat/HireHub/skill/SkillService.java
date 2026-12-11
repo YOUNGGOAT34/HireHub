@@ -60,9 +60,11 @@ public class SkillService {
     @Transactional
     public void removeSkillFromProfile(Long skillId){
         Long loggedInUserId = getCurrentUser().id();
-        skillRepository.removeSkillFromProfile(loggedInUserId,skillId);
+        int rowsAffected=skillRepository.removeSkillFromProfile(loggedInUserId,skillId);
+        if(rowsAffected==0){
+             throw new ResourceNotFoundException("skill not found on your profile");
+        }
     }
-
     private AuthenticatedUser getCurrentUser(){
         return securityUtils.getCurrentUser();
     }
