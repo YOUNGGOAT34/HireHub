@@ -216,25 +216,36 @@ function createChip(skillName){
          return li
 }
 const skillForm=document.getElementById("skill-form")
+const addSkillBtn=document.getElementById("add-skill")
+const skillInput=document.getElementById("skill-input")
+const skillError=document.getElementById("skill-error")
+skillInput?.addEventListener("input",()=>{
+       addSkillBtn.disabled=skillInput.value.trim().length===0
+})
+
+skillInput?.addEventListener("focus",()=>{
+       skillError.textContent=''
+})
 skillForm?.addEventListener("submit",async (event)=>{
         event.preventDefault()
-        const nameInput=document.getElementById("skill-input")
-        const skillName=nameInput.value
+        const skillName=skillInput.value
         try{
             const response=await api.post("/users/me/skills",
                 {name:skillName}
                 ,{auth:true})
-
+         
             currentData={...currentData,
                 skills:[
                  ...(currentData.skills ?? []),
                  response
             ]}
             renderSkillsCard(currentData.skills)
-
+            skillInput.value=''
         }catch(error){
-            const formMessage=document.getElementById("skill-error")
-            setFormMessage(formMessage,error.message,"error")
+            
+            setFormMessage(skillError,error.message,"error")
+        }finally{
+              addSkillBtn.disabled=skillInput.value.trim()===0
         }
 })
 

@@ -144,18 +144,16 @@
     <input id="skill-input" type="text" list="skill-suggestions"
            placeholder="e.g. Spring Boot" maxlength="40" autocomplete="off" />
     <datalist id="skill-suggestions"></datalist>
-    <button type="submit" class="btn btn-secondary">Add</button>
+    <button type="submit" id="add-skill" class="btn btn-secondary" disabled>Add</button>
   </form>
   <p id="skill-error" class="field-error" role="alert"></p>
 </section>
-
 <!-- ===== Experience ===== -->
 <section class="panel" aria-labelledby="experience-heading">
   <div class="panel-header">
     <h2 id="experience-heading">Experience</h2>
     <button type="button" id="add-experience" class="btn btn-secondary">+ Add</button>
   </div>
-
   <ul id="experience-list" class="entry-list">
     <!-- example entry, JS will generate these -->
     <li class="entry">
