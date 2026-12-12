@@ -3,6 +3,7 @@ package com.goat.HireHub.experience;
 import com.goat.HireHub.exception.BadRequestException;
 import com.goat.HireHub.exception.ConflictException;
 import com.goat.HireHub.exception.ResourceNotFoundException;
+import com.goat.HireHub.profile.CandidateProfileRepository;
 import com.goat.HireHub.security.SecurityUtils;
 import com.goat.HireHub.experience.dto.ExperienceRequest;
 import com.goat.HireHub.experience.dto.ExperienceSummaryResponse;
@@ -19,13 +20,15 @@ public class ExperienceService {
 
     private final ExperienceRepository experienceRepository;
     private final SecurityUtils securityUtils;
+    private final CandidateProfileRepository candidateProfileRepository;
 //    private final CandidateProfileService candidateProfileService;
 
 
-    public ExperienceService(ExperienceRepository experienceRepository,SecurityUtils securityUtils){
+    public ExperienceService(ExperienceRepository experienceRepository, SecurityUtils securityUtils, CandidateProfileRepository candidateProfileRepository){
          this.experienceRepository=experienceRepository;
          this.securityUtils=securityUtils;
 //         this.candidateProfileService=candidateProfileService;
+        this.candidateProfileRepository = candidateProfileRepository;
     }
 
 
@@ -70,38 +73,35 @@ public class ExperienceService {
         }
     }
 
-
-    @Transactional
-    public void deleteExperienceById(Long id){
-        Experience experience= authorizeExperienceAction(id,"delete");
-        experienceRepository.delete(experience);
+    public String getExperienceDescriptionById(Long experienceId){
+            return experienceRepository.getDescription(experienceId).
+                     orElseThrow(()->new ResourceNotFoundException("experience",experienceId));
     }
 
 //    @Transactional
-//    public ExperienceSummaryResponse updateExperience(Long id, ExperienceRequest request){
-//        Experience savedExperience= authorizeExperienceAction(id,"update");
-//        savedExperience.setJobTitle(request.jobTitle());
-//        savedExperience.setCurrent(request.isCurrent());
-//        savedExperience.setStartDate(request.startDate());
-//        savedExperience.setEndDate(request.endDate());
-//        savedExperience.setCompanyNameRaw(request.companyName());
-//        savedExperience.setDescription(request.description());
-//
-//        return ExperienceSummaryResponse.from(savedExperience);
-//
+//    public void deleteExperienceById(Long id){
+//        Experience experience= authorizeExperienceAction(id,"delete");
+//        experienceRepository.delete(experience);
 //    }
 
-    private Experience authorizeExperienceAction(Long id, String action){
-        Experience experience=findOrThrow(id);
-        Long loggedInUserId=securityUtils.getCurrentUser().id();
-//        CandidateProfile profile=candidateProfileService.getOrCreateCandidateProfile(loggedInUserId);
-//
-//        if (profile== null || !profile.getId().equals(experience.getCandidateProfile().getId())) {
-//            throw new AccessDeniedException(
-//                    "You do not have permission to " + action + " this experience record.");
-//        }
-
-        return experience;
+    @Transactional
+    public void updateExperience(Long experienceId, ExperienceRequest request){
+            Long currentUserId=securityUtils.getCurrentUser().id();
+            try{
+                int updatedRows=experienceRepository.updateExperience(experienceId,
+                        currentUserId,
+                        request.jobTitle(),
+                        request.description(),
+                        request.companyName(),
+                        request.location(),
+                        request.startDate(),
+                        request.endDate(),
+                        request.isCurrent()
+                         )
+                        .orElseThrow(()->new ResourceNotFoundException("experience",experienceId));
+            }catch(DataIntegrityViolationException e){
+                 throwDataIntegrityViolationException(e);
+            }
     }
 
 

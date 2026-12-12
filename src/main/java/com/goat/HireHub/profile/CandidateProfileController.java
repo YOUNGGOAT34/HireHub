@@ -1,5 +1,6 @@
 package com.goat.HireHub.profile;
 
+import com.goat.HireHub.experience.ExperienceService;
 import com.goat.HireHub.profile.dto.FullProfileResponse;
 import com.goat.HireHub.profile.dto.ProfileSummaryResponse;
 import com.goat.HireHub.profile.dto.ProfileSummaryUpdateRequest;
@@ -15,9 +16,11 @@ import org.springframework.web.bind.annotation.*;
 public class CandidateProfileController {
 
     private final CandidateProfileService candidateProfileService;
+    private final ExperienceService experienceService;
 
-    public CandidateProfileController(CandidateProfileService candidateProfileService){
+    public CandidateProfileController(CandidateProfileService candidateProfileService, ExperienceService experienceService){
          this.candidateProfileService=candidateProfileService;
+        this.experienceService = experienceService;
     }
 //    @GetMapping("/{id}/profile")
 //    public ResponseEntity<FullProfileResponse> getPublicProfile(
@@ -27,6 +30,11 @@ public class CandidateProfileController {
     @GetMapping("/me/profile")
      public ResponseEntity<FullProfileResponse> getMyProfile(){
              return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId());
+    }
+
+    @GetMapping("/profile/experience/{experienceId}/description")
+    public ResponseEntity<String> getExperienceDescription(@PathVariable @Positive(message = "experience id must be greater than zero") Long experienceId){
+         return ResponseEntity.ok(experienceService.getExperienceDescriptionById(experienceId));
     }
     @PutMapping("/me/profile")
     public ResponseEntity<Void> updateMyProfile(

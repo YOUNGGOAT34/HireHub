@@ -298,28 +298,27 @@ skillForm?.addEventListener("submit",async (event)=>{
 const experienceDialog=document.getElementById("experience-dialog")
 const addExperienceBtn=document.getElementById("add-experience")
 const experienceForm=document.getElementById("experience-form")
-const isCurrentExperience=document.getElementById("exp-current")
+const isCurrentExperienceInput=document.getElementById("exp-current")
 const saveExperienceBtn=document.getElementById("save-experience-btn")
-const endDateInput=document.getElementById("exp-end")
 const jobTitleInput=document.getElementById("exp-title")
 const companyInput=document.getElementById("exp-company")
 const locationInput=document.getElementById("exp-location")
-const experienceStartDate=document.getElementById("exp-start")
-const experienceEndDate=document.getElementById("exp-end")
+const experienceStartDateInput=document.getElementById("exp-start")
+const experienceEndDateInput=document.getElementById("exp-end")
 const experienceDescriptionInput=document.getElementById("exp-desc")
 const refreshSaveExperienceBtn=setupFormValidation(
      userForm,saveExperienceBtn,[
           {input:jobTitleInput,validate:(el,silent)=>validateName(el,"Job title",silent)},
           {input:companyInput,validate:(el,silent)=>validateName(el,"Company name",silent)},
           {input:locationInput,validate:(el,silent)=>validateName(el,"location",silent)},
-          {input:experienceStartDate,validate:(el,silent)=>validateName(el,"start date",silent)},
+          {input:experienceStartDateInput,validate:(el,silent)=>validateName(el,"start date",silent)},
         //   {input:experienceEndDate,validate:(el,silent)=>validateName(el,"end date",silent)},
           {input:experienceDescriptionInput,validate:(el,silent)=>validateName(el,"description",silent)}
      ]  
 );
- isCurrentExperience.addEventListener("click",()=>{
-          if(isCurrentExperience.checked){
-               endDateInput.disabled=true
+ isCurrentExperienceInput.addEventListener("click",()=>{
+          if(isCurrentExperienceInput.checked){
+               experienceEndDateInput.disabled=true
           }
  })
 
@@ -352,48 +351,73 @@ const refreshSaveExperienceBtn=setupFormValidation(
        }else{
            experiencePeriod.textContent=`${formatMonthYear(experience.startDate)} - ${formatMonthYear(experience.endDate)}`
        }
-       
        //actions(edit and delete buttons)
        const actionsDiv=document.createElement("div")
        actionsDiv.className="entry-actions"
-
        //edit button
        const editBtn=document.createElement("button")
        editBtn.className="btn"
        editBtn.classList.add("btn-ghost")
        editBtn.setAttribute("data-action","edit")
-       editBtn.setAttribute("data-id","1")
+       editBtn.dataset.experienceId=experience.experienceId
+       editBtn.setAttribute("aria-label",`Edit ${experience.jobTitle} at ${experience.companyName}`)
        editBtn.textContent="Edit"
        //delete button
        const deleteBtn=document.createElement("button")
        deleteBtn.className="btn"
        deleteBtn.classList.add("btn-ghost")
        deleteBtn.setAttribute("data-action","delete")
-       deleteBtn.setAttribute("data-id","1")
        deleteBtn.textContent="Delete"
-        bodyDiv.append(title,meta,experiencePeriod)
-        actionsDiv.append(editBtn,deleteBtn)
-        li.append(iconDiv,bodyDiv,actionsDiv)
-        return li
+       deleteBtn.dataset.experienceId=experience.experienceId
+       deleteBtn.setAttribute("aria-label",`Delete ${experience.jobTitle} at ${experience.companyName}`)
+
+       bodyDiv.append(title,meta,experiencePeriod)
+       actionsDiv.append(editBtn,deleteBtn)
+       li.append(iconDiv,bodyDiv,actionsDiv)
+
+       return li
  }
 
+ let editingExperience=null
+
+ const experienceList=document.getElementById("experience-list")
+ experienceList?.addEventListener("click",async (event)=>{
+           const button=event.target.closest("button[data-action]")
+           if(!button) return
+            const experienceId=button.dataset.experienceId
+           if(button.dataset.action=="edit"){
+               editingExperience=experienceId
+                button.disabled=true
+                const experience=currentData.experience.find(exp=>exp.experienceId===Number(experienceId))
+                jobTitleInput.value=experience.jobTitle
+                companyInput.value=experience.companyName
+                locationInput.value=experience.location
+                experienceEndDateInput.disabled=Boolean(experience.isCurrent)
+                experienceStartDateInput.value=experience.startDate
+                experienceEndDateInput.value=experience.isCurrent? "":experience.endDate
+                isCurrentExperienceInput.checked=Boolean(experience.isCurrent)
+                try{
+                    const data=await api.get(`/users/profile/experience/${experienceId}/description`,{auth:true})
+                    experienceDescriptionInput.value=data
+                }catch(error){
+                     const formMessage=document.getElementById("experience-error")
+                     setFormMessage(formMessage,error.message,"error") 
+                }
+                experienceDialog.showModal()
+           }
+
+ })
  function renderUserExperiences(experiences){
-     const ul=document.getElementById("experience-list")
      const emptyExperience=document.getElementById("experience-empty")
-     
-     console.log(experiences)
      if(experiences.length===0){
          emptyExperience.hidden=false
          return
         }
-
         emptyExperience.hidden=true
-
         experiences.forEach((experience)=>{
-               ul.append(createExperienceCard(experience))
+               experienceList.append(createExperienceCard(experience))
         })
  }
-
 experienceForm.addEventListener("submit",async (event)=>{
        event.preventDefault()
        const formData=new FormData(experienceForm)
@@ -404,16 +428,40 @@ experienceForm.addEventListener("submit",async (event)=>{
        const  endDate=formData.get("endDate")
        const description=formData.get("description")
        try{
-           const data=await api.post("/users/me/experiences",{
-                  jobTitle:title.trim(),
-                  description:description,
-                  location:location,
-                  companyName:company,
-                  startDate:startDate,
-                  endDate:endDate,
-                  isCurrent:isCurrentExperience.checked
-           },{auth:true}) 
+          
+         if(editingExperience){
+               await api.put(`/users/me/experiences/${editingExperience}`,
+                {
+                    jobTitle:title.trim(),
+                    description:description,
+                    location:location,
+                    companyName:company,
+                    startDate:startDate,
+                    endDate:endDate,
+                    isCurrent:isCurrentExperienceInput.checked
+                },
+                {auth:true})
+         }else{
+             const data=await api.post("/users/me/experiences",{
+                    jobTitle:title.trim(),
+                    description:description,
+                    location:location,
+                    companyName:company,
+                    startDate:startDate,
+                    endDate:endDate,
+                    isCurrent:isCurrentExperienceInput.checked
+             },{auth:true}) 
+             
+             currentData={
+                  ...currentData,
+                  experience:[
+                             ...(currentData.experience??[]),
+                             data
+                  ]
+             }
+         }
 
+    
        }catch(error){
            const formMessage=document.getElementById("experience-error")
            setFormMessage(formMessage,error.message,"error")
@@ -429,7 +477,6 @@ async function init(){
    
      try{
           const data=await api.get("/users/me/profile",{auth:true})
-          console.log(data)
           renderUserCard(data.summary)
           renderProfileCard(data.summary)
           renderSkillsCard(data.skills)

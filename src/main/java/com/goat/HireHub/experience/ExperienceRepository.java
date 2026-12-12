@@ -1,7 +1,12 @@
 package com.goat.HireHub.experience;
 
 import com.goat.HireHub.experience.dto.ExperienceSummaryResponse;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -59,4 +64,63 @@ public interface ExperienceRepository extends JpaRepository<Experience,Long> {
              """,
        nativeQuery = true)
         List<ExperienceSummaryResponse> getExperienceSummariesForProfile(@Param("profileId")Long profileId);
+       @Query(
+                value= """
+                        SELECT description
+                        FROM experiences
+                        WHERE experience_id= :experienceId
+                        """,
+               nativeQuery = true
+       )
+       Optional<String> getDescription(@Param("experienceId")Long experienceId);
+
+       @Query(
+                value= """
+                        WITH target AS(
+                                      SELECT experience_id
+                                      FROM experiences
+                                      WHERE experience_id= :experienceId
+                                            AND profile_id= :profileId
+                                            ),
+                        updated AS(
+                                UPDATE experiences e
+                                SET job_title= :jobTitle,
+                                    description= :description,
+                                    company_name_raw= :companyName,
+                                    location= :location,
+                                    start_date= :startDate,
+                                    end_date= :endDate,
+                                    is_current= :isCurrent
+                                FROM target t
+                                WHERE e.experience_id= t.experience_id
+                                      AND(
+                                               e.job_title IS DISTINCT FROM :jobTitle
+                                               OR e.description IS DISTINCT FROM :description
+                                               OR e.company_name_raw IS DISTINCT FROM :companyName
+                                               OR e.location IS DISTINCT FROM :location
+                                               OR e.start_date IS DISTINCT FROM :startDate
+                                                OR e.end_date IS DISTINCT FROM :endDate
+                                                OR e.is_current IS DISTINCT FROM :isCurrent
+                                                          )
+                                        RETURNING 1
+                                                    )
+                                SELECT COALESCE((SELECT 1 FROM UPDATED),0)
+                                FROM target
+                    """,
+                nativeQuery = true
+       )
+       Optional<Integer> updateExperience(
+                            @Param("experienceId")Long experienceId,
+                            @Param("profileId")Long profileId,
+                            @Param("jobTitle")String jobTitle,
+                            @Param("description")String description,
+                            @Param("companyName")String companyName,
+                            @Param("location")String location,
+                            @Param("startDate")LocalDate startDate,
+                            @Param("endDate")LocalDate endDate,
+                            @Param("isCurrent")Boolean isCurrent
+                );
 }
+
+
+
