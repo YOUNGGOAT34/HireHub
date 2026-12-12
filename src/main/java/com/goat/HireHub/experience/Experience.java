@@ -26,6 +26,8 @@ public class Experience {
 
     @Column(name = "job_title", nullable = false)
     private String jobTitle;
+    @Column(name="location")
+    private String location;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id")
@@ -87,4 +89,12 @@ public class Experience {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public  void setLocation(String location){
+        this.location=location;
+    }
+
+    public String getLocation(){
+         return this.location;
+    }
 }

@@ -47,13 +47,14 @@ public interface SkillRepository extends JpaRepository<Skill,Long> {
                              ON CONFLICT (profile_id,skill_id) DO NOTHING 
                              RETURNING skill_id
                          )
-                SELECT ts.skill_id AS id,ts.skill_name As name
+                SELECT ts.skill_id AS skillId,ts.skill_name As skillName
                 FROM target_skill ts
                 INNER JOIN linked l ON ts.skill_id=l.skill_id
         \s""",
             nativeQuery = true
     )
     Optional<SkillResponse> insertSkill(@Param("profileId")Long profileId,@Param("name")String skillName);
+    @Modifying
     @Query(
              value= """
                      DELETE FROM profile_skills

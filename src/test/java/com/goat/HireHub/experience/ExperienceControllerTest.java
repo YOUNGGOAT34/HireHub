@@ -3,7 +3,7 @@ package com.goat.HireHub.experience;
 import com.goat.HireHub.ControllerBase;
 import com.goat.HireHub.exception.ResourceNotFoundException;
 import com.goat.HireHub.experience.dto.ExperienceRequest;
-import com.goat.HireHub.experience.dto.ExperienceResponse;
+import com.goat.HireHub.experience.dto.ExperienceSummaryResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -328,14 +328,14 @@ class ExperienceControllerTest extends ControllerBase {
 
 
 
-    private ExperienceResponse sampleExperience(Long id, String jobTitle) {
+    private ExperienceSummaryResponse sampleExperience(Long id, String jobTitle) {
         Experience e = new Experience();
         e.setId(id);
         e.setJobTitle(jobTitle);
         e.setCompanyNameRaw("Safaricom");
         e.setStartDate(LocalDate.of(2021, 1, 1));
         e.setEndDate(LocalDate.of(2023, 6, 1));
-        return ExperienceResponse.from(e);
+        return ExperienceSummaryResponse.from(e);
     }
 
 

@@ -22,6 +22,7 @@ public record ExperienceRequest(
          @Size(min=5,max=200) String description,
          @Positive(message = "a valid company id must be greater than 0") Long companyId,
          String companyName,
+         String location,
          @NotNull(message = "start date is required")
          LocalDate startDate,
          LocalDate endDate,

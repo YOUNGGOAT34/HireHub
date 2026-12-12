@@ -1,6 +1,6 @@
 
 import {api,clearToken,getToken} from "../utils/api.js"
-import { setFormMessage,validateEmail,validateName,setupFormValidation,clearError} from "../utils/utils.js"
+import { setFormMessage,validateEmail,validateName,setupFormValidation,clearError, formatDate} from "../utils/utils.js"
 
 if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.html"
@@ -322,6 +322,78 @@ const refreshSaveExperienceBtn=setupFormValidation(
                endDateInput.disabled=true
           }
  })
+
+ function createExperienceCard(experience){
+       //the main list 
+       const li=document.createElement("li")
+       li.className="entry"
+      //entry icon div
+       const iconDiv=document.createElement("div")
+       iconDiv.className="entry-icon"
+       iconDiv.textContent="💼"
+       iconDiv.setAttribute("aria-hidden","true")
+       //entry body div
+       const bodyDiv=document.createElement("div")
+       bodyDiv.className="entry-body"
+       //job title
+       const title=document.createElement("h3")
+       title.className="entry-title"
+       title.textContent=experience.jobTitle
+       //job meta(company and location)
+       const meta=document.createElement("p")
+       
+       meta.className="entry-meta"
+       meta.textContent=`${experience.companyName}. ${experience.location}`
+       //experience period
+       const experiencePeriod=document.createElement("p")
+       experiencePeriod.className="entry-dates"
+       if(experience.isCurrent){
+           experiencePeriod.textContent=`${formatDate(experience.startDate)} - Present`
+       }else{
+           experiencePeriod.textContent=`${formatDate(experience.startDate)} - ${formatDate(experience.endDate)}`
+       }
+       
+       //actions(edit and delete buttons)
+       const actionsDiv=document.createElement("div")
+       actionsDiv.className="entry-actions"
+
+       //edit button
+       const editBtn=document.createElement("button")
+       editBtn.className="btn"
+       editBtn.classList.add("btn-ghost")
+       editBtn.setAttribute("data-action","edit")
+       editBtn.setAttribute("data-id","1")
+       editBtn.textContent="Edit"
+       //delete button
+       const deleteBtn=document.createElement("button")
+       deleteBtn.className="btn"
+       deleteBtn.classList.add("btn-ghost")
+       deleteBtn.setAttribute("data-action","delete")
+       deleteBtn.setAttribute("data-id","1")
+       deleteBtn.textContent="Delete"
+        bodyDiv.append(title,meta,experiencePeriod)
+        actionsDiv.append(editBtn,deleteBtn)
+        li.append(iconDiv,bodyDiv,actionsDiv)
+        return li
+ }
+
+ function renderUserExperiences(experiences){
+     const ul=document.getElementById("experience-list")
+     const emptyExperience=document.getElementById("experience-empty")
+     
+     console.log(experiences)
+     if(experiences.length===0){
+         emptyExperience.hidden=false
+         return
+        }
+
+        emptyExperience.hidden=true
+
+        experiences.forEach((experience)=>{
+               ul.append(createExperienceCard(experience))
+        })
+ }
+
 experienceForm.addEventListener("submit",async (event)=>{
        event.preventDefault()
        const formData=new FormData(experienceForm)
@@ -332,7 +404,7 @@ experienceForm.addEventListener("submit",async (event)=>{
        const  endDate=formData.get("endDate")
        const description=formData.get("description")
        try{
-           await api.post("/users/me/experiences",{
+           const data=await api.post("/users/me/experiences",{
                   jobTitle:title.trim(),
                   description:description,
                   location:location,
@@ -341,25 +413,26 @@ experienceForm.addEventListener("submit",async (event)=>{
                   endDate:endDate,
                   isCurrent:isCurrentExperience.checked
            },{auth:true}) 
+
        }catch(error){
            console.log(error.message)
        }finally{
          refreshSaveExperienceBtn()
        }
 })
-
 addExperienceBtn.addEventListener("click",(event)=>{
-          console.log("Here")
           experienceDialog.showModal()
 })
-
 //initail loading
 async function init(){
+   
      try{
           const data=await api.get("/users/me/profile",{auth:true})
+          console.log(data)
           renderUserCard(data.summary)
           renderProfileCard(data.summary)
           renderSkillsCard(data.skills)
+          renderUserExperiences(data.experience)
           currentData={...data}
      }catch(error){
          const formMessage=document.getElementById("user-form-message")

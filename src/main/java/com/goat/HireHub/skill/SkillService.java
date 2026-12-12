@@ -37,18 +37,18 @@ public class SkillService {
          this.candidateProfileRepository=candidateProfileRepository;
     }
 
-    @Transactional
-    public List<SkillResponse> getSkillsByProfileId(Long userId){
-        if (!userRepository.existsById(userId)) {
-            throw new ResourceNotFoundException("User", userId);
-        }
-
-        return skillRepository.findAllByProfileId(userId)
-                .stream()
-                .map(SkillResponse::from)
-                .sorted((a, b) -> a.name().compareToIgnoreCase(b.name()))
-                .toList();
-    }
+//    @Transactional
+//    public List<SkillResponse> getSkillsByProfileId(Long userId){
+//        if (!userRepository.existsById(userId)) {
+//            throw new ResourceNotFoundException("User", userId);
+//        }
+//
+//        return skillRepository.findAllByProfileId(userId)
+//                .stream()
+//                .map(SkillResponse::from)
+//                .sorted((a, b) -> a.name().compareToIgnoreCase(b.name()))
+//                .toList();
+//    }
     @Transactional
     public SkillResponse addSkillToProfile(SkillRequest skillRequest){
 

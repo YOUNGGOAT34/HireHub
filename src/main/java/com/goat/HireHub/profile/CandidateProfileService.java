@@ -1,14 +1,13 @@
 package com.goat.HireHub.profile;
 
-import com.goat.HireHub.education.dto.EducationResponse;
 import com.goat.HireHub.exception.ResourceNotFoundException;
-import com.goat.HireHub.experience.dto.ExperienceResponse;
+import com.goat.HireHub.experience.ExperienceRepository;
+import com.goat.HireHub.experience.ExperienceService;
+import com.goat.HireHub.experience.dto.ExperienceSummaryResponse;
 import com.goat.HireHub.security.SecurityUtils;
 import com.goat.HireHub.skill.dto.SkillResponse;
 import com.goat.HireHub.user.SearchStatus;
-import com.goat.HireHub.user.User;
 import com.goat.HireHub.user.UserRepository;
-import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import com.goat.HireHub.profile.dto.FullProfileResponse;
 import com.goat.HireHub.profile.dto.ProfileSummaryResponse;
@@ -23,11 +22,13 @@ public class CandidateProfileService {
     private final UserRepository userRepository;
     private final SecurityUtils securityUtils;
     private final CandidateProfileRepository candidateProfileRepository;
+    private final ExperienceRepository experienceRepository;
 
-    public CandidateProfileService(UserRepository userRepository,SecurityUtils securityUtils,CandidateProfileRepository candidateProfileRepository){
+    public CandidateProfileService(UserRepository userRepository, SecurityUtils securityUtils, CandidateProfileRepository candidateProfileRepository, ExperienceRepository experienceRepository){
         this.userRepository=userRepository;
         this.securityUtils=securityUtils;
         this.candidateProfileRepository=candidateProfileRepository;
+        this.experienceRepository = experienceRepository;
     }
     //profile
     @Transactional
@@ -35,8 +36,9 @@ public class CandidateProfileService {
         Long currentUserId=securityUtils.getCurrentUser().id();
         ProfileSummaryResponse summary=getMyProfile(currentUserId);
         List<SkillResponse> skills=candidateProfileRepository.getUserSkills(currentUserId);
+        List<ExperienceSummaryResponse> experience=experienceRepository.getExperienceSummariesForProfile(currentUserId);
         return new FullProfileResponse(
-                summary,skills
+                summary,skills,experience
         );
     }
     @Transactional

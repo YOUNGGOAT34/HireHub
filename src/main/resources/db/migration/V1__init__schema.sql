@@ -99,6 +99,7 @@ CREATE TABLE experiences(
    job_title VARCHAR(50) NOT NULL,
    company_id BIGINT REFERENCES companies(company_id),
    company_name_raw VARCHAR(100),
+    location VARCHAR(50),
    start_date DATE NOT NULL,
    end_date DATE,
    is_current BOOLEAN NOT NULL DEFAULT FALSE,

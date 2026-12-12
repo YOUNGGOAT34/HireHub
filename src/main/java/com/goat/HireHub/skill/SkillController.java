@@ -22,11 +22,11 @@ public class SkillController {
          this.skillService=skillService;
     }
 
-    @GetMapping("/{id}/skills")
-    public ResponseEntity<List<SkillResponse>> getUserSkills(
-            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
-        return ResponseEntity.ok(skillService.getSkillsByProfileId(id));
-    }
+//    @GetMapping("/{id}/skills")
+//    public ResponseEntity<List<SkillResponse>> getUserSkills(
+//            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
+//        return ResponseEntity.ok(skillService.getSkillsByProfileId(id));
+//    }
 
     @PostMapping("/me/skills")
     public  ResponseEntity<SkillResponse> addSkillToProfile(@RequestBody @Valid SkillRequest request){
