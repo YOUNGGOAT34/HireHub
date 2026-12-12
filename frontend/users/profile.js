@@ -306,6 +306,7 @@ const locationInput=document.getElementById("exp-location")
 const experienceStartDateInput=document.getElementById("exp-start")
 const experienceEndDateInput=document.getElementById("exp-end")
 const experienceDescriptionInput=document.getElementById("exp-desc")
+const experienceError=document.getElementById("experience-error")
 const refreshSaveExperienceBtn=setupFormValidation(
      userForm,saveExperienceBtn,[
           {input:jobTitleInput,validate:(el,silent)=>validateName(el,"Job title",silent)},
@@ -400,8 +401,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
                     const data=await api.get(`/users/profile/experience/${experienceId}/description`,{auth:true})
                     experienceDescriptionInput.value=data
                 }catch(error){
-                     const formMessage=document.getElementById("experience-error")
-                     setFormMessage(formMessage,error.message,"error") 
+                     setFormMessage(experienceError,error.message,"error") 
                 }
                 experienceDialog.showModal()
            }
@@ -463,11 +463,17 @@ experienceForm.addEventListener("submit",async (event)=>{
 
     
        }catch(error){
-           const formMessage=document.getElementById("experience-error")
-           setFormMessage(formMessage,error.message,"error")
+          
+           setFormMessage(experienceError,error.message,"error")
        }finally{
          refreshSaveExperienceBtn()
        }
+})
+experienceDialog?.addEventListener("close",()=>{
+         editingExperience=null;
+         experienceForm.reset()
+         experienceEndDateInput.disabled=false;
+        experienceError.textContent=""
 })
 addExperienceBtn.addEventListener("click",(event)=>{
           experienceDialog.showModal()
