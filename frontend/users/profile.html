@@ -134,9 +134,7 @@
     <h2 id="skills-heading">Skills</h2>
   </div>
 
-  <ul id="skills-list" class="chips" aria-label="Your skills">
-
-  </ul>
+  <ul id="skills-list" class="chips" aria-label="Your skills"></ul>
   <p id="skills-empty" class="empty-hint" hidden>No skills yet. Add the ones employers look for.</p>
   <form id="skill-form" class="skill-add" novalidate>
     <label for="skill-input" class="visually-hidden">Add a skill</label>
@@ -205,20 +203,21 @@
   <h2 id="experience-dialog-title">Add experience</h2>
   <form id="experience-form" novalidate>
     <input type="hidden" name="id" />
-    <div class="form-grid">
+    <div class="form-grid form-group">
       <div class="field">
         <label for="exp-title">Job title</label>
         <input id="exp-title" name="title" type="text" required />
-        <p class="field-error" hidden></p>
+        <small class="error-message"></small>
       </div>
-      <div class="field">
+      <div class="field form-group">
         <label for="exp-company">Company</label>
         <input id="exp-company" name="company" type="text" required />
-        <p class="field-error" hidden></p>
+        <small class="error-message"></small>
       </div>
-      <div class="field">
+      <div class="field form-group">
         <label for="exp-location">Location</label>
         <input id="exp-location" name="location" type="text" />
+        <small class="error-message"></small>
       </div>
       <div class="field checkbox-field">
         <label class="checkbox-row">
@@ -226,25 +225,26 @@
           I currently work here
         </label>
       </div>
-      <div class="field">
+      <div class="field form-group">
         <label for="exp-start">Start</label>
-        <input id="exp-start" name="startDate" type="month" required />
-        <p class="field-error" hidden></p>
+        <input id="exp-start" name="startDate" type="date" required />
+       <small class="error-message"></small>
       </div>
-      <div class="field">
+      <div class="field form-group">
         <label for="exp-end">End</label>
-        <input id="exp-end" name="endDate" type="month" />
-        <p class="field-error" hidden></p>
+        <input id="exp-end" name="endDate" type="date" />
+        <small class="error-message"></small>
       </div>
-      <div class="field field-full">
+      <div class="field field-full form-group">
         <label for="exp-desc">Description</label>
         <textarea id="exp-desc" name="description" rows="4" maxlength="500"></textarea>
+        <small class="error-message"></small>
       </div>
     </div>
     <p class="form-status" role="status"></p>
     <div class="form-actions">
-      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
-      <button type="submit" class="btn btn-primary">Save</button>
+      <button type="button"  class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" id="save-experience-btn" class="btn btn-primary">Save</button>
     </div>
   </form>
 </dialog>

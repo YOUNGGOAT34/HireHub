@@ -194,7 +194,7 @@ const skillError=document.getElementById("skill-error")
 
 
 const skillList=document.getElementById("skills-list")
-
+ const emptySkillEl=document.getElementById("skills-empty")
 skillList?.addEventListener("click",async (event)=>{
           const removeBtn=event.target.closest(".chip-remove")
           if(!removeBtn) return
@@ -213,7 +213,9 @@ skillList?.addEventListener("click",async (event)=>{
 
               chip.remove()
               if(currentData.skills.length===0){
-                //    emptySkillEl?.classList.remove("hidden")
+                   if(emptySkillEl){
+                       emptySkillEl.hidden=false
+                   }
               }
           }catch(error){
                 removeBtn.disabled=false
@@ -222,14 +224,17 @@ skillList?.addEventListener("click",async (event)=>{
 })
 
 function renderSkillsCard(skills){
-        const emptySkillEl=document.getElementById("skills-empty")
         const ul=document.getElementById("skills-list")
         if(skills.length===0){
-               emptySkillEl?.classList.remove("hidden")
+            if(emptySkillEl){
+                emptySkillEl.hidden=false
+            }
                ul?.replaceChildren()
                return 
         }
-        emptySkillEl.classList.add("hidden")
+        if(emptySkillEl){
+            emptySkillEl.hidden=true
+        }
         const fragment=document.createDocumentFragment()
         skills.forEach((skill)=>{
               fragment.append(createChip(skill))
@@ -279,7 +284,6 @@ skillForm?.addEventListener("submit",async (event)=>{
                  response
             ]}
             
-            
             renderSkillsCard(currentData.skills)
             skillInput.value=''
             skillInput.focus()
@@ -290,6 +294,66 @@ skillForm?.addEventListener("submit",async (event)=>{
         }
 })
 
+//experience
+const experienceDialog=document.getElementById("experience-dialog")
+const addExperienceBtn=document.getElementById("add-experience")
+const experienceForm=document.getElementById("experience-form")
+const isCurrentExperience=document.getElementById("exp-current")
+const saveExperienceBtn=document.getElementById("save-experience-btn")
+const endDateInput=document.getElementById("exp-end")
+const jobTitleInput=document.getElementById("exp-title")
+const companyInput=document.getElementById("exp-company")
+const locationInput=document.getElementById("exp-location")
+const experienceStartDate=document.getElementById("exp-start")
+const experienceEndDate=document.getElementById("exp-end")
+const experienceDescriptionInput=document.getElementById("exp-desc")
+const refreshSaveExperienceBtn=setupFormValidation(
+     userForm,saveExperienceBtn,[
+          {input:jobTitleInput,validate:(el,silent)=>validateName(el,"Job title",silent)},
+          {input:companyInput,validate:(el,silent)=>validateName(el,"Company name",silent)},
+          {input:locationInput,validate:(el,silent)=>validateName(el,"location",silent)},
+          {input:experienceStartDate,validate:(el,silent)=>validateName(el,"start date",silent)},
+        //   {input:experienceEndDate,validate:(el,silent)=>validateName(el,"end date",silent)},
+          {input:experienceDescriptionInput,validate:(el,silent)=>validateName(el,"description",silent)}
+     ]  
+);
+ isCurrentExperience.addEventListener("click",()=>{
+          if(isCurrentExperience.checked){
+               endDateInput.disabled=true
+          }
+ })
+experienceForm.addEventListener("submit",async (event)=>{
+       event.preventDefault()
+       const formData=new FormData(experienceForm)
+       const title=formData.get("title")
+       const company=formData.get("company")
+       const location=formData.get("location")
+       const  startDate=formData.get("startDate")
+       const  endDate=formData.get("endDate")
+       const description=formData.get("description")
+       try{
+           await api.post("/users/me/experiences",{
+                  jobTitle:title.trim(),
+                  description:description,
+                  location:location,
+                  companyName:company,
+                  startDate:startDate,
+                  endDate:endDate,
+                  isCurrent:isCurrentExperience.checked
+           },{auth:true}) 
+       }catch(error){
+           console.log(error.message)
+       }finally{
+         refreshSaveExperienceBtn()
+       }
+})
+
+addExperienceBtn.addEventListener("click",(event)=>{
+          console.log("Here")
+          experienceDialog.showModal()
+})
+
+//initail loading
 async function init(){
      try{
           const data=await api.get("/users/me/profile",{auth:true})

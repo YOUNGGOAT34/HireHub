@@ -551,6 +551,12 @@ input.invalid{
   outline-offset: 1px;
 }
 
+.empty-hint{
+      border:none;
+      margin:10px;
+}
+
+
 /* ---------- Wider dialog and checkbox ---------- */
 .dialog-wide { width: min(600px, 92vw); max-width: none; }
 
