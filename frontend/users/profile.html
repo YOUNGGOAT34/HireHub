@@ -152,20 +152,6 @@
     <button type="button" id="add-experience" class="btn btn-secondary">+ Add</button>
   </div>
   <ul id="experience-list" class="entry-list">
-    <!-- example entry, JS will generate these -->
-    <!-- <li class="entry">
-      <div class="entry-icon" aria-hidden="true">💼</div>
-      <div class="entry-body">
-        <h3 class="entry-title">Software Developer Intern</h3>
-        <p class="entry-meta">Company Ltd · Nairobi</p>
-        <p class="entry-dates">Jun 2025 – Present</p>
-        <p class="entry-desc">Built REST APIs with Spring Boot.</p>
-      </div>
-      <div class="entry-actions">
-        <button type="button" class="btn btn-ghost" data-action="edit" data-id="1">Edit</button>
-        <button type="button" class="btn btn-ghost" data-action="delete" data-id="1">Delete</button>
-      </div>
-    </li> -->
   </ul>
   <p id="experience-empty" class="empty-hint" hidden>No experience added yet.</p>
 </section>
@@ -247,6 +233,7 @@
       <button type="submit" id="save-experience-btn" class="btn btn-primary">Save</button>
     </div>
   </form>
+  <p id="experience-error" class="field-error" role="alert"></p>
 </dialog>
 
 <!-- ===== Education dialog ===== -->

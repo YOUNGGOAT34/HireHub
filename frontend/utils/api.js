@@ -33,7 +33,9 @@ async function request(path,{
        let response
 
        try{
-           
+        
+        console.log(`${API_BASE_URL}${path}`)
+
            response=await fetch(`${API_BASE_URL}${path}`,{
                  method,
                  headers,

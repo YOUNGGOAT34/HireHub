@@ -5,7 +5,7 @@ import com.goat.HireHub.company.dto.CompanyRequest;
 import com.goat.HireHub.company.dto.CompanyResponse;
 import com.goat.HireHub.company.membership.CompanyMembership;
 import com.goat.HireHub.company.membership.CompanyMembershipRepository;
-import com.goat.HireHub.company.membership.MemberAddedOrDeletedEvent;
+import com.goat.HireHub.company.membership.dto.MemberAddedOrDeletedEvent;
 import com.goat.HireHub.company.membership.dto.CompanyMemberResponse;
 import com.goat.HireHub.exception.BadRequestException;
 import com.goat.HireHub.exception.ConflictException;

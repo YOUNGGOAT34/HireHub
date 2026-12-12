@@ -106,6 +106,14 @@ CREATE TABLE experiences(
    description TEXT NOT NULL
 );
 
+CREATE UNIQUE INDEX uq_experiences_no_duplicates
+    ON experiences (
+                    profile_id,
+                    LOWER(TRIM(job_title)),
+                    COALESCE(company_id::text, LOWER(TRIM(company_name_raw))),
+                    start_date
+        );
+
 -- job skills
 CREATE TABLE job_skills(
    job_id BIGINT NOT NULL REFERENCES jobs(job_id) ON DELETE CASCADE,

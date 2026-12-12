@@ -50,6 +50,16 @@ export function formatDate(isoString){
      return isoString? new Date(isoString).toLocaleDateString():""
 }
 
+export function formatMonthYear(isoString) {
+  if (!isoString) return "";
+  const date = new Date(isoString.includes("T") ? isoString : `${isoString}T00:00:00`);
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export function formatEnum(value){
      if(!value){
          return ""

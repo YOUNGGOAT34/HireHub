@@ -30,21 +30,4 @@ public record ExperienceRequest(
 
 ) {
 
-    public ExperienceRequest{
-          if(isCurrent!=null && isCurrent && endDate!=null){
-              throw new BadRequestException("an experience marked as current cannot have an end date");
-          }
-
-          if(isCurrent!=null && !isCurrent && endDate==null){
-              throw new BadRequestException("a past experience must include an end date");
-          }
-
-          if (startDate !=null && endDate !=null && endDate.isBefore(startDate)){
-              throw new BadRequestException("the end date cannot be earlier than the start date");
-          }
-
-          if (companyId==null && companyName==null){
-              throw new BadRequestException("both company name and company id cannot be null");
-          }
-    }
 }

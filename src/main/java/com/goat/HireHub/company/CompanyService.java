@@ -4,7 +4,7 @@ import com.goat.HireHub.company.dto.*;
 import com.goat.HireHub.company.membership.dto.CompanyMemberResponse;
 import com.goat.HireHub.company.membership.CompanyMembership;
 import com.goat.HireHub.company.membership.CompanyMembershipRepository;
-import com.goat.HireHub.company.membership.MemberAddedOrDeletedEvent;
+import com.goat.HireHub.company.membership.dto.MemberAddedOrDeletedEvent;
 import com.goat.HireHub.exception.BadRequestException;
 import com.goat.HireHub.exception.ConflictException;
 import com.goat.HireHub.exception.ResourceNotFoundException;

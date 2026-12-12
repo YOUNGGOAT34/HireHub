@@ -1,6 +1,6 @@
 package com.goat.HireHub.config;
 
-import com.goat.HireHub.company.membership.MemberAddedOrDeletedEvent;
+import com.goat.HireHub.company.membership.dto.MemberAddedOrDeletedEvent;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.caffeine.CaffeineCache;
 import org.springframework.stereotype.Service;

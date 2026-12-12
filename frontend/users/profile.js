@@ -1,6 +1,6 @@
 
 import {api,clearToken,getToken} from "../utils/api.js"
-import { setFormMessage,validateEmail,validateName,setupFormValidation,clearError, formatDate} from "../utils/utils.js"
+import { setFormMessage,validateEmail,validateName,setupFormValidation,formatMonthYear} from "../utils/utils.js"
 
 if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.html"
@@ -348,9 +348,9 @@ const refreshSaveExperienceBtn=setupFormValidation(
        const experiencePeriod=document.createElement("p")
        experiencePeriod.className="entry-dates"
        if(experience.isCurrent){
-           experiencePeriod.textContent=`${formatDate(experience.startDate)} - Present`
+           experiencePeriod.textContent=`${formatMonthYear(experience.startDate)} - Present`
        }else{
-           experiencePeriod.textContent=`${formatDate(experience.startDate)} - ${formatDate(experience.endDate)}`
+           experiencePeriod.textContent=`${formatMonthYear(experience.startDate)} - ${formatMonthYear(experience.endDate)}`
        }
        
        //actions(edit and delete buttons)
@@ -415,7 +415,8 @@ experienceForm.addEventListener("submit",async (event)=>{
            },{auth:true}) 
 
        }catch(error){
-           console.log(error.message)
+           const formMessage=document.getElementById("experience-error")
+           setFormMessage(formMessage,error.message,"error")
        }finally{
          refreshSaveExperienceBtn()
        }
