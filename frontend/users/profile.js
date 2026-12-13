@@ -324,34 +324,34 @@ const refreshSaveExperienceBtn=setupFormValidation(
           }
  })
 
- function createExperienceCard(experience){
+ function createEntryCard({icon,title,meta,startDate,endDate,isCurrent,ariaSubject}){
        //the main list 
        const li=document.createElement("li")
        li.className="entry"
       //entry icon div
        const iconDiv=document.createElement("div")
        iconDiv.className="entry-icon"
-       iconDiv.textContent="💼"
+    // iconDiv.textContent="💼"
+       iconDiv.textContent=icon
        iconDiv.setAttribute("aria-hidden","true")
        //entry body div
        const bodyDiv=document.createElement("div")
        bodyDiv.className="entry-body"
        //job title
-       const title=document.createElement("h3")
-       title.className="entry-title"
-       title.textContent=experience.jobTitle
+       const titleEl=document.createElement("h3")
+       titleEl.className="entry-title"
+       titleEl.textContent=title
        //job meta(company and location)
-       const meta=document.createElement("p")
-       meta.className="entry-meta"
-       meta.textContent=`${experience.companyName}. ${experience.location}`
+       const metaEl=document.createElement("p")
+       metaEl.className="entry-meta"
+       metaEl.textContent=meta
        //experience period
-       const experiencePeriod=document.createElement("p")
-       experiencePeriod.className="entry-dates"
-       if(experience.isCurrent){
-           experiencePeriod.textContent=`${formatMonthYear(experience.startDate)} - Present`
-       }else{
-           experiencePeriod.textContent=`${formatMonthYear(experience.startDate)} - ${formatMonthYear(experience.endDate)}`
-       }
+       const periodEl=document.createElement("p")
+       periodEl.className="entry-dates"
+      
+       const start=formatMonthYear(startDate)
+       const end=isCurrent? "Present" :formatMonthYear(endDate)
+       periodEl.textContent=`${start}-${end}`
        //actions(edit and delete buttons)
        const actionsDiv=document.createElement("div")
        actionsDiv.className="entry-actions"
@@ -360,8 +360,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
        editBtn.className="btn"
        editBtn.classList.add("btn-ghost")
        editBtn.setAttribute("data-action","edit")
-       editBtn.dataset.experienceId=experience.experienceId
-       editBtn.setAttribute("aria-label",`Edit ${experience.jobTitle} at ${experience.companyName}`)
+       editBtn.setAttribute("aria-label",`Edit ${ariaSubject}`)
        editBtn.textContent="Edit"
        //delete button
        const deleteBtn=document.createElement("button")
@@ -369,14 +368,30 @@ const refreshSaveExperienceBtn=setupFormValidation(
        deleteBtn.classList.add("btn-ghost")
        deleteBtn.setAttribute("data-action","delete")
        deleteBtn.textContent="Delete"
-       deleteBtn.dataset.experienceId=experience.experienceId
-       deleteBtn.setAttribute("aria-label",`Delete ${experience.jobTitle} at ${experience.companyName}`)
+       deleteBtn.setAttribute("aria-label",`Delete ${ariaSubject}`)
         
-       bodyDiv.append(title,meta,experiencePeriod)
+       bodyDiv.append(titleEl,metaEl,periodEl)
        actionsDiv.append(editBtn,deleteBtn)
        li.append(iconDiv,bodyDiv,actionsDiv)
-       li.dataset.experienceId=experience.experienceId
+      
        return li
+ }
+
+ function createExperienceCard(experience){
+       const li= createEntryCard({
+             icon:"💼",
+             title:experience.jobTitle,
+             meta:[experience.companyName,experience.location].filter(Boolean)
+             .join(" . "),
+             startDate:experience.startDate,
+             endDate:experience.endDate,
+             isCurrent:experience.endDate,
+             ariaSubject: `${experience.jobTitle} at ${experience.companyName}`
+    });
+    li.dataset.experienceId = experience.experienceId;
+    li.querySelectorAll("button").forEach(btn => btn.dataset.experienceId = experience.experienceId);
+    return li
+       
  }
 
  let editingExperience=null
@@ -521,6 +536,34 @@ addExperienceBtn.addEventListener("click",()=>{
 })
 
 //education
+function renderUserEducation(){
+       
+}
+
+function createEducationCard(education){
+        const li=document.createElement("li")
+        li.className="entry"
+        //icon
+        const iconDiv=document.createElement("div")
+        iconDiv.className="entry-icon"
+        iconDiv.textContent="🎓"
+        //body
+        const bodyDiv=document.createElement("div")
+        bodyDiv.className="entry-body"
+   
+        //title
+        const title=document.createElement("h3")
+        title.className="entry-title"
+        
+        bodyDiv.append(title,meta,period,)
+        const meta=document.createElement("p")
+        meta.className="entry-meta"
+        const period=document.createElement("p")
+        period.className="entry-dates"
+       
+        li.append(iconDiv,bodyDiv,)
+        
+}
 
 //account,experience and education deletion
 let onConfirmDelete=null
