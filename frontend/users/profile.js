@@ -47,6 +47,7 @@ const logoutBtn=document.getElementById("logout-btn")
 const deleteBtn=document.getElementById("delete-btn")
 const deleteDialog=document.getElementById("delete-dialog")
 const cancelDeleteBtn=document.getElementById("cancel-delete")
+const deleteDialgoError=document.getElementById("delete-dialog-error")
 const confirmDeleteBtn=document.getElementById("confirm-delete")
 
 let currentData=null
@@ -159,7 +160,11 @@ summaryInput?.addEventListener("input",()=>{
 })
 //account section
 
-deleteBtn?.addEventListener("click",()=>deleteDialog.showModal())
+deleteBtn?.addEventListener("click",()=>{
+     const deleteTitle=document.getElementById("delete-body")
+     deleteTitle.textContent="Hello world"
+    deleteDialog.showModal()
+})
 cancelDeleteBtn?.addEventListener("click",()=>deleteDialog.close())
 
 logoutBtn?.addEventListener("click",()=>{
@@ -341,7 +346,6 @@ const refreshSaveExperienceBtn=setupFormValidation(
        title.textContent=experience.jobTitle
        //job meta(company and location)
        const meta=document.createElement("p")
-       
        meta.className="entry-meta"
        meta.textContent=`${experience.companyName}. ${experience.location}`
        //experience period
@@ -380,16 +384,15 @@ const refreshSaveExperienceBtn=setupFormValidation(
  }
 
  let editingExperience=null
-
  const experienceList=document.getElementById("experience-list")
  experienceList?.addEventListener("click",async (event)=>{
            const button=event.target.closest("button[data-action]")
            if(!button) return
             const experienceId=button.dataset.experienceId
+            const experience=currentData.experience.find(exp=>exp.experienceId===Number(experienceId))
            if(button.dataset.action=="edit"){
                editingExperience=experienceId
                 button.disabled=true
-                const experience=currentData.experience.find(exp=>exp.experienceId===Number(experienceId))
                 jobTitleInput.value=experience.jobTitle
                 companyInput.value=experience.companyName
                 locationInput.value=experience.location
@@ -405,6 +408,22 @@ const refreshSaveExperienceBtn=setupFormValidation(
                 }
                 experienceDialog.showModal()
                 button.disabled=false
+           }
+
+           if(button.dataset.action=="delete"){
+                openDeleteDialog(
+                     {
+                        title:"Delete experience?",
+                        message:`Remove "${experience.jobTitle}" at ${experience.companyName}`,
+                        onConfirm:async ()=>{
+                                await api.delete(`/users/me/experiences/${experienceId}`)
+                                currentData.experiences=currentData.experience.filter((experience)=>experience.experienceId!==experienceId)
+                                //the list that contained this experience
+                                const li=button.closest("li.entry")
+                                li.remove()
+                        }
+                     }
+                )
            }
 
  })
@@ -483,6 +502,36 @@ experienceDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
 
 addExperienceBtn.addEventListener("click",()=>{
           experienceDialog.showModal()
+})
+
+//account,experience and education deletion
+let onConfirmDelete=null
+function openDeleteDialog({title,message,onConfirm}){
+     onConfirmDelete=onConfirm
+     const deleteTitle=document.getElementById("delete-title")
+     deleteTitle.textContent=title
+     const deleteMessage=document.getElementById("delete-body")
+     deleteMessage.textContent=message
+     deleteDialgoError.textContent=""
+     deleteDialog.showModal()
+}
+
+deleteDialog?.addEventListener("close",()=>{
+       onConfirmDelete=null
+})
+
+confirmDeleteBtn?.addEventListener("click",async ()=>{
+       if(!onConfirmDelete) return
+       confirmDeleteBtn.disabled=true
+
+       try{
+            await onConfirmDelete();
+            deleteDialog.close();
+       }catch(error){
+          setFormMessage(deleteDialgoError,error.message,"error")
+       }finally{
+          confirmDeleteBtn.disabled=false
+       }
 })
 //initail loading
 async function init(){

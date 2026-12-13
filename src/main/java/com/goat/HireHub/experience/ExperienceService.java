@@ -7,6 +7,7 @@ import com.goat.HireHub.profile.CandidateProfileRepository;
 import com.goat.HireHub.security.SecurityUtils;
 import com.goat.HireHub.experience.dto.ExperienceRequest;
 import com.goat.HireHub.experience.dto.ExperienceSummaryResponse;
+import jakarta.validation.constraints.Positive;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
@@ -104,6 +105,13 @@ public class ExperienceService {
             }
     }
 
+    @Transactional
+    public void deleteExperienceById(Long experienceId) {
+            Long currentUserId=securityUtils.getCurrentUser().id();
+            if(experienceRepository.deleteExperience(experienceId,currentUserId)==0){
+                   throw new ResourceNotFoundException("experience",experienceId);
+            }
+    }
 
     private Experience findOrThrow(Long experienceId){
         return experienceRepository.findById(experienceId)
@@ -123,4 +131,6 @@ public class ExperienceService {
 
         throw e;
     }
+
+
 }

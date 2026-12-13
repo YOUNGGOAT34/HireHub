@@ -120,6 +120,17 @@ public interface ExperienceRepository extends JpaRepository<Experience,Long> {
                             @Param("endDate")LocalDate endDate,
                             @Param("isCurrent")Boolean isCurrent
                 );
+
+       @Modifying
+       @Query(
+                value= """
+                       DELETE FROM experiences
+                       WHERE experience_id= :experienceId
+                             AND profile_id= :profileId
+           """,
+               nativeQuery = true
+       )
+       int deleteExperience(@Param("experienceId")Long experienceId,@Param("profileId")Long profileId);
 }
 
 

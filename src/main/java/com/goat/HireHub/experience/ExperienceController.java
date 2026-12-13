@@ -33,11 +33,11 @@ public class ExperienceController {
 //        return ResponseEntity.ok(responses);
 //    }
 
-//    @DeleteMapping("/me/experiences/{id}")
-//    public ResponseEntity<Void> deleteExperience(@PathVariable @Positive(message = "Id must be greater than zero") Long id){
-//        experienceService.deleteExperienceById(id);
-//        return ResponseEntity.noContent().build();
-//    }
+    @DeleteMapping("/me/experiences/{id}")
+    public ResponseEntity<Void> deleteExperience(@PathVariable @Positive(message = "Id must be greater than zero") Long id){
+        experienceService.deleteExperienceById(id);
+        return ResponseEntity.noContent().build();
+    }
 
     @PutMapping("/me/experiences/{id}")
     public ResponseEntity<ExperienceSummaryResponse> updateExperience(

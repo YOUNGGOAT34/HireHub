@@ -293,11 +293,12 @@
        </section>
        <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title">
           <h2 id="delete-title">Delete your account?</h2>
-          <p>All your data will be removed. This action cannot be undone.</p>
+          <p id="delete-body">All your data will be removed. This action cannot be undone.</p>
           <div class="form-actions">
               <button type="button" id="cancel-delete" class="btn btn-ghost">Cancel</button>
               <button type="button" id="confirm-delete">Yes,delete</button>
           </div>
+          <p id="delete-dialog-error" class="field-error" role="alert">pppp</p>
        </dialog>
     </main>
     <script type="module" src="../utils/utils.js"></script>
