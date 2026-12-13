@@ -331,7 +331,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
       //entry icon div
        const iconDiv=document.createElement("div")
        iconDiv.className="entry-icon"
-    // iconDiv.textContent="💼"
+    
        iconDiv.textContent=icon
        iconDiv.setAttribute("aria-hidden","true")
        //entry body div
@@ -385,13 +385,12 @@ const refreshSaveExperienceBtn=setupFormValidation(
              .join(" . "),
              startDate:experience.startDate,
              endDate:experience.endDate,
-             isCurrent:experience.endDate,
+             isCurrent:experience.isCurrent,
              ariaSubject: `${experience.jobTitle} at ${experience.companyName}`
     });
     li.dataset.experienceId = experience.experienceId;
     li.querySelectorAll("button").forEach(btn => btn.dataset.experienceId = experience.experienceId);
     return li
-       
  }
 
  let editingExperience=null
@@ -536,34 +535,66 @@ addExperienceBtn.addEventListener("click",()=>{
 })
 
 //education
-function renderUserEducation(){
-       
+const emptyEducation=document.getElementById("education-empty")
+const educationList=document.getElementById("education-list")
+const educationDialog=document.getElementById("education-dialog")
+const addEducationBtn=document.getElementById("add-education")
+const educationForm=document.getElementById("education-form")
+const educationError=document.getElementById("education-error")
+function renderUserEducation(educations){
+        if(educations.length===0){
+             emptyEducation.hidden=false
+             return
+        }
+        emptyEducation.hidden=true
+        educations.forEach((education)=>{
+               educationList.append(createEducationCard(education))
+        })
+        
 }
 
-function createEducationCard(education){
-        const li=document.createElement("li")
-        li.className="entry"
-        //icon
-        const iconDiv=document.createElement("div")
-        iconDiv.className="entry-icon"
-        iconDiv.textContent="🎓"
-        //body
-        const bodyDiv=document.createElement("div")
-        bodyDiv.className="entry-body"
-   
-        //title
-        const title=document.createElement("h3")
-        title.className="entry-title"
-        
-        bodyDiv.append(title,meta,period,)
-        const meta=document.createElement("p")
-        meta.className="entry-meta"
-        const period=document.createElement("p")
-        period.className="entry-dates"
-       
-        li.append(iconDiv,bodyDiv,)
-        
-}
+addEducationBtn?.addEventListener("click",()=>{
+        addEducationBtn.disabled=true
+        educationDialog.showModal()
+})
+
+educationForm?.addEventListener("submit",async (event)=>{
+         event.preventDefault()
+         const formData=new FormData(educationForm)
+         const payload={
+                 institutionName:(formData.get("school").trim() || ""),
+                 degreeType:(formData.get("degree").trim() || ""),
+                 fieldOfStudy:(formData.get("fieldOfStudy").trim() || ""),
+                 startDate:(formData.get("startDate")),
+                 endDate:(formData.get("endDate"))
+         }
+
+         try{
+               const data=await api.post("/users/me/educations",payload,{auth:true})
+               emptyEducation.hidden=true
+         }catch(error){
+               setFormMessage(educationError,error.message,"error")
+         }
+})
+
+ function createEducationCard(education){
+       const li=createEntryCard({
+              icon:"🎓",
+              title:education.insitutionName,
+              meta:[education.degreeType,education.fieldOfStudy]
+                   .filter(Boolean).join(", "),
+              startDate:education.startDate,
+              endDate:education.endDate,
+              isCurrent:education.isCurrent,
+              ariaSubject: `${education.degree || education.fieldOfStudy} at ${education.institutionName}`
+       })
+
+    li.dataset.educationId = education.educationId;
+    li.querySelectorAll("button").forEach(btn => btn.dataset.educationId = education.educationId);
+    return li
+ }
+
+
 
 //account,experience and education deletion
 let onConfirmDelete=null
@@ -603,6 +634,7 @@ async function init(){
           renderProfileCard(data.summary)
           renderSkillsCard(data.skills)
           renderUserExperiences(data.experience)
+          renderUserEducation(data.education)
           currentData={...data}
      }catch(error){
          const formMessage=document.getElementById("user-form-message")

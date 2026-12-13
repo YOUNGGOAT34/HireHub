@@ -167,22 +167,6 @@
   <p id="education-empty" class="empty-hint" hidden>No education added yet.</p>
 </section>
 
-<!-- ===== Reusable card template (JS clones this) ===== -->
-<template id="entry-template">
-  <li class="entry">
-    <div class="entry-icon" aria-hidden="true"></div>
-    <div class="entry-body">
-      <h3 class="entry-title"></h3>
-      <p class="entry-meta"></p>
-      <p class="entry-dates"></p>
-      <p class="entry-desc"></p>
-    </div>
-    <div class="entry-actions">
-      <button type="button" class="btn btn-ghost" data-action="edit">Edit</button>
-      <button type="button" class="btn btn-ghost" data-action="delete">Delete</button>
-    </div>
-  </li>
-</template>
 <!-- ===== Experience dialog ===== -->
 <dialog id="experience-dialog" class="dialog dialog-wide" aria-labelledby="experience-dialog-title">
   <h2 id="experience-dialog-title">Add experience</h2>
@@ -257,12 +241,12 @@
       </div>
       <div class="field">
         <label for="edu-start">Start</label>
-        <input id="edu-start" name="startDate" type="month" required />
+        <input id="edu-start" name="startDate" type="date" required />
         <p class="field-error" hidden></p>
       </div>
       <div class="field">
         <label for="edu-end">End (or expected)</label>
-        <input id="edu-end" name="endDate" type="month" />
+        <input id="edu-end" name="endDate" type="date" />
         <p class="field-error" hidden></p>
       </div>
     </div>
@@ -271,8 +255,11 @@
       <button type="button" class="btn btn-ghost" data-close>Cancel</button>
       <button type="submit" class="btn btn-primary">Save</button>
     </div>
+    <p id="education-error" class="field-error" role="alert"></p>
   </form>
 </dialog>
+
+<!-- account? -->
        <section class="panel panel-danger" aria-labelledby="account-heading">
          <h2 id="account-heading">Account</h2>
          <div class="account-row">
