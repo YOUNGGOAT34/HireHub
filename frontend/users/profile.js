@@ -212,16 +212,11 @@ skillList?.addEventListener("click",async (event)=>{
               currentData={
                   ...currentData,
                   skills:[
-                         ...(currentData.skills ?? []).filter(skill=>skill.id !==skillId)
+                         ...(currentData.skills ?? []).filter(skill=>skill.skillId !==skillId)
                   ]
               }
-
               chip.remove()
-              if(currentData.skills.length===0){
-                   if(emptySkillEl){
-                       emptySkillEl.hidden=false
-                   }
-              }
+              emptySkillEl.hidden=currentData.skills.length!==0
           }catch(error){
                 removeBtn.disabled=false
                 setFormMessage(skillError,error.message,"error")
@@ -229,31 +224,31 @@ skillList?.addEventListener("click",async (event)=>{
 })
 
 function renderSkillsCard(skills){
-        const ul=document.getElementById("skills-list")
+        
         if(skills.length===0){
             if(emptySkillEl){
                 emptySkillEl.hidden=false
             }
-               ul?.replaceChildren()
+               skillList?.replaceChildren()
                return 
         }
         if(emptySkillEl){
             emptySkillEl.hidden=true
         }
-        const fragment=document.createDocumentFragment()
+       
         skills.forEach((skill)=>{
-              fragment.append(createChip(skill))
+              skillList.append(createChip(skill))
         })
-
-        ul?.replaceChildren(fragment)
+  
 }
 
 function createChip(skill){
+         
          const li=document.createElement("li")
          li.className="chip"
-         li.dataset.skillId=skill.id
+         li.dataset.skillId=skill.skillId
          const span=document.createElement("span")
-         span.textContent=skill.name
+         span.textContent=skill.skillName
          const button=document.createElement("button")
          button.type="button"
          button.className="chip-remove"
@@ -288,8 +283,8 @@ skillForm?.addEventListener("submit",async (event)=>{
                  ...(currentData.skills ?? []),
                  response
             ]}
-            
-            renderSkillsCard(currentData.skills)
+            emptySkillEl.hidden=true
+            skillList.prepend(createChip(response))
             skillInput.value=''
             skillInput.focus()
         }catch(error){
@@ -423,8 +418,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
                                 //the list that contained this experience
                                 const li=button.closest("li.entry")
                                 li.remove()
-                                 emptyExperience.hidden=!currentData.experience.length===0
-                                
+                                 emptyExperience.hidden=!currentData.experience.length===0  
                         }
                      }
                 )
