@@ -481,6 +481,8 @@ experienceForm.addEventListener("submit",async (event)=>{
                   ]
              }
          }
+
+         experienceDialog.close()
     
        }catch(error){
            setFormMessage(experienceError,error.message,"error")
