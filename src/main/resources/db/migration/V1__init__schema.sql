@@ -87,10 +87,17 @@ CREATE TABLE educations(
     degree_type VARCHAR(50) NOT NULL,
     field_of_study VARCHAR(100) NOT NULL,
     start_date DATE NOT NULL,
-    end_date DATE,
-    is_current BOOLEAN NOT NULL DEFAULT FALSE,
-    activities_and_societies TEXT
+    end_date DATE NOT NULL
 );
+
+CREATE UNIQUE INDEX uq_educations_no_duplicates
+    ON educations (
+                   profile_id,
+                   LOWER(TRIM(institution_name)),
+                   COALESCE(LOWER(TRIM(degree_type)), ''),
+                   COALESCE(LOWER(TRIM(field_of_study)), ''),
+                   start_date
+        );
 
 -- experiences
 CREATE TABLE experiences(

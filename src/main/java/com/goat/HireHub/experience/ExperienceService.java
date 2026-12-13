@@ -27,7 +27,6 @@ public class ExperienceService {
          this.securityUtils=securityUtils;
     }
 
-
     @Transactional
     public ExperienceSummaryResponse addExperience(ExperienceRequest request){
         Long userId=securityUtils.getCurrentUser().id();
@@ -112,7 +111,6 @@ public class ExperienceService {
                 (rootMessage != null && rootMessage.contains("uq_experiences_no_duplicates"))) {
             throw new ConflictException("This experience already exists on your profile");
         }
-
         throw e;
     }
 

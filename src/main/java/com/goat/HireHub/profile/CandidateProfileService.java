@@ -1,5 +1,7 @@
 package com.goat.HireHub.profile;
 
+import com.goat.HireHub.education.EducationRepository;
+import com.goat.HireHub.education.dto.EducationSummaryResponse;
 import com.goat.HireHub.exception.ResourceNotFoundException;
 import com.goat.HireHub.experience.ExperienceRepository;
 import com.goat.HireHub.experience.ExperienceService;
@@ -23,12 +25,14 @@ public class CandidateProfileService {
     private final SecurityUtils securityUtils;
     private final CandidateProfileRepository candidateProfileRepository;
     private final ExperienceRepository experienceRepository;
+    private final EducationRepository educationRepository;
 
-    public CandidateProfileService(UserRepository userRepository, SecurityUtils securityUtils, CandidateProfileRepository candidateProfileRepository, ExperienceRepository experienceRepository){
+    public CandidateProfileService(UserRepository userRepository, SecurityUtils securityUtils, CandidateProfileRepository candidateProfileRepository, ExperienceRepository experienceRepository, EducationRepository educationRepository){
         this.userRepository=userRepository;
         this.securityUtils=securityUtils;
         this.candidateProfileRepository=candidateProfileRepository;
         this.experienceRepository = experienceRepository;
+        this.educationRepository = educationRepository;
     }
     //profile
     @Transactional
@@ -37,8 +41,9 @@ public class CandidateProfileService {
         ProfileSummaryResponse summary=getMyProfile(currentUserId);
         List<SkillResponse> skills=candidateProfileRepository.getUserSkills(currentUserId);
         List<ExperienceSummaryResponse> experience=experienceRepository.getExperienceSummariesForProfile(currentUserId);
+        List<EducationSummaryResponse> education=educationRepository.getProfileEducation(currentUserId);
         return new FullProfileResponse(
-                summary,skills,experience
+                summary,skills,experience,education
         );
     }
     @Transactional

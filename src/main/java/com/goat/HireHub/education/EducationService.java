@@ -2,14 +2,20 @@ package com.goat.HireHub.education;
 
 import com.goat.HireHub.education.dto.EducationRequest;
 import com.goat.HireHub.education.dto.EducationResponse;
+import com.goat.HireHub.education.dto.EducationSummaryResponse;
+import com.goat.HireHub.exception.BadRequestException;
+import com.goat.HireHub.exception.ConflictException;
 import com.goat.HireHub.exception.ResourceNotFoundException;
 import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.security.SecurityUtils;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 import com.goat.HireHub.profile.CandidateProfile;
 import com.goat.HireHub.profile.CandidateProfileService;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -17,21 +23,35 @@ import java.util.List;
 public class EducationService {
     private final SecurityUtils securityUtils;
     private final EducationRepository educationRepository;
-    private final CandidateProfileService candidateProfileService;
-
-    public EducationService(EducationRepository educationRepository,SecurityUtils securityUtils,CandidateProfileService candidateProfileService){
+    public EducationService(EducationRepository educationRepository,SecurityUtils securityUtils){
          this.educationRepository=educationRepository;
          this.securityUtils=securityUtils;
-         this.candidateProfileService=candidateProfileService;
+
     }
 
     //education
     @Transactional
-    public EducationResponse addEducation(EducationRequest request) {
+    public EducationSummaryResponse addEducation(EducationRequest request) {
         Long loggedInUserId =getCurrentUser().id();
-        CandidateProfile profile =candidateProfileService.getOrCreateCandidateProfile(loggedInUserId);
-        Education education = getEducation(request, profile);
-        return EducationResponse.from(educationRepository.save(education));
+        LocalDate startDate=request.startDate();
+        LocalDate endDate=request.endDate();
+        if (startDate !=null && endDate !=null && endDate.isBefore(startDate)){
+            throw new BadRequestException("the end date cannot be earlier than the start date");
+        }
+        try{
+            return educationRepository.addEducation(
+                    loggedInUserId,
+                    request.institutionName(),
+                    request.degreeType(),
+                    request.fieldOfStudy(),
+                    startDate,
+                    startDate
+            );
+        }catch(DataIntegrityViolationException ex){
+             throwDataIntegrityViolationException(ex);
+             throw ex;
+        }
+
     }
 
     @Transactional
@@ -42,53 +62,51 @@ public class EducationService {
                 .map(EducationResponse::from)
                 .toList();
     }
+//
+//    @Transactional
+//    public EducationResponse updateEducation(Long educationId, EducationRequest request) {
+//        Education savedEducation = authorizeEducationAction(educationId, "update");
+//        savedEducation.setInstitutionName(request.institutionName());
+//        savedEducation.setDegreeType(request.degreeType());
+//        savedEducation.setFieldOfStudy(request.fieldOfStudy());
+//        savedEducation.setStartDate(request.startDate());
+//        savedEducation.setEndDate(request.endDate());
+//        savedEducation.setCurrent(request.isCurrent());
+//        savedEducation.setActivitiesAndSocieties(request.activitiesAndSocieties());
+//        return EducationResponse.from(savedEducation);
+//    }
 
-    @Transactional
-    public EducationResponse updateEducation(Long educationId, EducationRequest request) {
-        Education savedEducation = authorizeEducationAction(educationId, "update");
-        savedEducation.setInstitutionName(request.institutionName());
-        savedEducation.setDegreeType(request.degreeType());
-        savedEducation.setFieldOfStudy(request.fieldOfStudy());
-        savedEducation.setStartDate(request.startDate());
-        savedEducation.setEndDate(request.endDate());
-        savedEducation.setCurrent(request.isCurrent());
-        savedEducation.setActivitiesAndSocieties(request.activitiesAndSocieties());
-        return EducationResponse.from(savedEducation);
-    }
+//
+//    @Transactional
+//    public void deleteEducation(Long educationId) {
+//        Education education = authorizeEducationAction(educationId, "delete");
+//        educationRepository.delete(education);
+//    }
 
+//    private static Education getEducation(EducationRequest request, CandidateProfile profile) {
+//        Education education = new Education();
+//        education.setInstitutionName(request.institutionName());
+//        education.setDegreeType(request.degreeType());
+//        education.setFieldOfStudy(request.fieldOfStudy());
+//        education.setStartDate(request.startDate());
+//        education.setEndDate(request.endDate());
+//        education.setCurrent(request.isCurrent());
+//        education.setActivitiesAndSocieties(request.activitiesAndSocieties());
+//        education.setCandidateProfile(profile);
+//        return education;
+//    }
 
-    @Transactional
-    public void deleteEducation(Long educationId) {
-        Education education = authorizeEducationAction(educationId, "delete");
-        educationRepository.delete(education);
-    }
+    private void throwDataIntegrityViolationException(DataIntegrityViolationException e) {
+        String constraint = (e.getCause() instanceof ConstraintViolationException cve)
+                ? cve.getConstraintName()
+                : null;
+        String rootMessage = e.getMostSpecificCause().getMessage();
 
-    private static Education getEducation(EducationRequest request, CandidateProfile profile) {
-        Education education = new Education();
-        education.setInstitutionName(request.institutionName());
-        education.setDegreeType(request.degreeType());
-        education.setFieldOfStudy(request.fieldOfStudy());
-        education.setStartDate(request.startDate());
-        education.setEndDate(request.endDate());
-        education.setCurrent(request.isCurrent());
-        education.setActivitiesAndSocieties(request.activitiesAndSocieties());
-        education.setCandidateProfile(profile);
-        return education;
-    }
-
-    private Education authorizeEducationAction(Long id, String action) {
-        Education education = educationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Education timeline record not found with id: " + id));
-
-        Long loggedInUserId = getCurrentUser().id();
-        CandidateProfile loggedInProfile = candidateProfileService.getOrCreateCandidateProfile(loggedInUserId);
-
-        if (loggedInProfile==null || !loggedInProfile.getId().equals(education.getCandidateProfile().getId())) {
-            throw new org.springframework.security.access.AccessDeniedException(
-                    "You do not have permission to " + action + " this education record."
-            );
+        if ((constraint != null && constraint.contains("uq_educations_no_duplicates")) ||
+                (rootMessage != null && rootMessage.contains("uq_educations_no_duplicates"))) {
+            throw new ConflictException("This education already exists on your profile");
         }
-        return education;
+        throw e;
     }
 
     private AuthenticatedUser getCurrentUser(){

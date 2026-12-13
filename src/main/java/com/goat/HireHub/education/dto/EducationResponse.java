@@ -9,9 +9,8 @@ public record EducationResponse(
         String degreeType,
         String fieldOfStudy,
         LocalDate startDate,
-        LocalDate endDate,
-        Boolean isCurrent,
-        String activitiesAndSocieties
+        LocalDate endDate
+
 ) {
     public static EducationResponse from(Education education) {
         return new EducationResponse(
@@ -20,9 +19,7 @@ public record EducationResponse(
                 education.getDegreeType(),
                 education.getFieldOfStudy(),
                 education.getStartDate(),
-                education.getEndDate(),
-                education.isCurrent(),
-                education.getActivitiesAndSocieties()
+                education.getEndDate()
         );
     }
 }

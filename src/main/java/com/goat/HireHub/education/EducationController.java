@@ -2,6 +2,7 @@ package com.goat.HireHub.education;
 
 import com.goat.HireHub.education.dto.EducationRequest;
 import com.goat.HireHub.education.dto.EducationResponse;
+import com.goat.HireHub.education.dto.EducationSummaryResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
@@ -23,28 +24,27 @@ public class EducationController {
     }
 
     @PostMapping("/me/educations")
-    public ResponseEntity<EducationResponse> addEducation(@RequestBody @Valid EducationRequest request) {
+    public ResponseEntity<EducationSummaryResponse> addEducation(@RequestBody @Valid EducationRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(educationService.addEducation(request));
     }
 
-    @PutMapping("/me/educations/{id}")
-    public ResponseEntity<EducationResponse> updateEducation(
-            @PathVariable @Positive(message = "Id must be greater than zero") Long id,
-            @RequestBody @Valid EducationRequest request) {
-        return ResponseEntity.ok(educationService.updateEducation(id, request));
-    }
+//    @PutMapping("/me/educations/{id}")
+//    public ResponseEntity<EducationResponse> updateEducation(
+//            @PathVariable @Positive(message = "Id must be greater than zero") Long id,
+//            @RequestBody @Valid EducationRequest request) {
+//        return ResponseEntity.ok(educationService.updateEducation(id, request));
+//    }
 
-    @DeleteMapping("/me/educations/{id}")
-    public ResponseEntity<Void> deleteEducation(
-            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
-        educationService.deleteEducation(id);
-        return ResponseEntity.noContent().build();
-    }
+//    @DeleteMapping("/me/educations/{id}")
+//    public ResponseEntity<Void> deleteEducation(
+//            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
+//        educationService.deleteEducation(id);
+//        return ResponseEntity.noContent().build();
+//    }
 
     @GetMapping("/{id}/educations")
     public ResponseEntity<List<EducationResponse>> getUserEducations(
             @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
-
         return ResponseEntity.ok(educationService.getAllEducationsById(id));
     }
 }

@@ -22,7 +22,6 @@ public class Education {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "profile_id", nullable = false)
     private CandidateProfile candidateProfile;
-
     @Column(name = "institution_name", nullable = false)
     private String institutionName;
 
@@ -38,11 +37,6 @@ public class Education {
     @Column(name = "end_date")
     private LocalDate endDate;
 
-    @Column(name = "is_current",nullable = false)
-    private boolean isCurrent;
-
-    @Column(name="activities_and_societies",columnDefinition = "TEXT")
-    private String activitiesAndSocieties;
 
     public Education() {}
 
@@ -61,8 +55,6 @@ public class Education {
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
     public LocalDate getEndDate() { return endDate; }
     public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
-    public boolean isCurrent() { return isCurrent; }
-    public void setCurrent(boolean current) { isCurrent = current; }
-    public String getActivitiesAndSocieties() { return activitiesAndSocieties; }
-    public void setActivitiesAndSocieties(String activitiesAndSocieties) { this.activitiesAndSocieties = activitiesAndSocieties; }
+
 }
+
