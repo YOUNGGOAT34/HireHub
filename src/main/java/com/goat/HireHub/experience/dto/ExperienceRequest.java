@@ -19,7 +19,7 @@ import java.time.LocalDate;
 public record ExperienceRequest(
          @NotBlank(message = "Job title is required") String jobTitle,
          @NotBlank (message = "experience description is required")
-         @Size(min=5,max=200) String description,
+         @Size(min=5,max=200,message = "description must be between 5 and 200 characters") String description,
          @Positive(message = "a valid company id must be greater than 0") Long companyId,
          String companyName,
          String location,

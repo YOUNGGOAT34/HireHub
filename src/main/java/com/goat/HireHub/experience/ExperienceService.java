@@ -21,15 +21,10 @@ public class ExperienceService {
 
     private final ExperienceRepository experienceRepository;
     private final SecurityUtils securityUtils;
-    private final CandidateProfileRepository candidateProfileRepository;
-//    private final CandidateProfileService candidateProfileService;
 
-
-    public ExperienceService(ExperienceRepository experienceRepository, SecurityUtils securityUtils, CandidateProfileRepository candidateProfileRepository){
+    public ExperienceService(ExperienceRepository experienceRepository, SecurityUtils securityUtils){
          this.experienceRepository=experienceRepository;
          this.securityUtils=securityUtils;
-//         this.candidateProfileService=candidateProfileService;
-        this.candidateProfileRepository = candidateProfileRepository;
     }
 
 
@@ -39,7 +34,7 @@ public class ExperienceService {
         Boolean isCurrent=request.isCurrent();
         LocalDate endDate=request.endDate();
         LocalDate startDate=request.startDate();
-        Long companyId= request.companyId();;
+        Long companyId= request.companyId();
         String companyName=request.companyName();
         if(isCurrent!=null && isCurrent && endDate!=null){
             throw new BadRequestException("an experience marked as current cannot have an end date");
@@ -79,12 +74,6 @@ public class ExperienceService {
                      orElseThrow(()->new ResourceNotFoundException("experience",experienceId));
     }
 
-//    @Transactional
-//    public void deleteExperienceById(Long id){
-//        Experience experience= authorizeExperienceAction(id,"delete");
-//        experienceRepository.delete(experience);
-//    }
-
     @Transactional
     public void updateExperience(Long experienceId, ExperienceRequest request){
             Long currentUserId=securityUtils.getCurrentUser().id();
@@ -113,11 +102,6 @@ public class ExperienceService {
             }
     }
 
-    private Experience findOrThrow(Long experienceId){
-        return experienceRepository.findById(experienceId)
-                .orElseThrow(()->new ResourceNotFoundException("experience",experienceId));
-    }
-
     private void throwDataIntegrityViolationException(DataIntegrityViolationException e) {
         String constraint = (e.getCause() instanceof ConstraintViolationException cve)
                 ? cve.getConstraintName()
@@ -131,6 +115,5 @@ public class ExperienceService {
 
         throw e;
     }
-
 
 }

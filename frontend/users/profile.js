@@ -520,6 +520,8 @@ addExperienceBtn.addEventListener("click",()=>{
           experienceDialog.showModal()
 })
 
+//education
+
 //account,experience and education deletion
 let onConfirmDelete=null
 function openDeleteDialog({title,message,onConfirm}){
