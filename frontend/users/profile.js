@@ -404,6 +404,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
                      setFormMessage(experienceError,error.message,"error") 
                 }
                 experienceDialog.showModal()
+                button.disabled=false
            }
 
  })
@@ -427,6 +428,7 @@ experienceForm.addEventListener("submit",async (event)=>{
        const  startDate=formData.get("startDate")
        const  endDate=formData.get("endDate")
        const description=formData.get("description")
+       experienceError.textContent=""
        try{
           
          if(editingExperience){
@@ -460,10 +462,8 @@ experienceForm.addEventListener("submit",async (event)=>{
                   ]
              }
          }
-
     
        }catch(error){
-          
            setFormMessage(experienceError,error.message,"error")
        }finally{
          refreshSaveExperienceBtn()
@@ -475,7 +475,13 @@ experienceDialog?.addEventListener("close",()=>{
          experienceEndDateInput.disabled=false;
         experienceError.textContent=""
 })
-addExperienceBtn.addEventListener("click",(event)=>{
+
+
+experienceDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
+        experienceDialog.close()
+})
+
+addExperienceBtn.addEventListener("click",()=>{
           experienceDialog.showModal()
 })
 //initail loading
