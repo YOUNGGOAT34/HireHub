@@ -375,11 +375,11 @@ const refreshSaveExperienceBtn=setupFormValidation(
        deleteBtn.textContent="Delete"
        deleteBtn.dataset.experienceId=experience.experienceId
        deleteBtn.setAttribute("aria-label",`Delete ${experience.jobTitle} at ${experience.companyName}`)
-
+        
        bodyDiv.append(title,meta,experiencePeriod)
        actionsDiv.append(editBtn,deleteBtn)
        li.append(iconDiv,bodyDiv,actionsDiv)
-
+       li.dataset.experienceId=experience.experienceId
        return li
  }
 
@@ -406,6 +406,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
                 }catch(error){
                      setFormMessage(experienceError,error.message,"error") 
                 }
+                
                 experienceDialog.showModal()
                 button.disabled=false
            }
@@ -451,17 +452,29 @@ experienceForm.addEventListener("submit",async (event)=>{
        try{
           
          if(editingExperience){
-               await api.put(`/users/me/experiences/${editingExperience}`,
-                {
-                    jobTitle:title.trim(),
+               const payload={jobTitle:title.trim(),
                     description:description,
                     location:location,
                     companyName:company,
                     startDate:startDate,
                     endDate:endDate,
                     isCurrent:isCurrentExperienceInput.checked
-                },
+               }
+               await api.put(`/users/me/experiences/${editingExperience}`,
+                 payload,
                 {auth:true})
+
+                currentData={
+                      ...currentData,
+                      experience:[
+                             ...(currentData.experience ?? []),
+                             payload
+                      ]
+                }
+
+                const oldCard=experienceList.querySelector(`li[data-experience-id="${editingExperience}"]`)
+                oldCard.replaceWith(createExperienceCard({experienceId:editingExperience,...payload}))
+                
          }else{
              const data=await api.post("/users/me/experiences",{
                     jobTitle:title.trim(),
@@ -481,7 +494,6 @@ experienceForm.addEventListener("submit",async (event)=>{
                   ]
              }
          }
-
          experienceDialog.close()
     
        }catch(error){
