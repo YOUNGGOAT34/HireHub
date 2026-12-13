@@ -301,6 +301,7 @@ skillForm?.addEventListener("submit",async (event)=>{
 
 //experience
 const experienceDialog=document.getElementById("experience-dialog")
+ const emptyExperience=document.getElementById("experience-empty")
 const addExperienceBtn=document.getElementById("add-experience")
 const experienceForm=document.getElementById("experience-form")
 const isCurrentExperienceInput=document.getElementById("exp-current")
@@ -388,7 +389,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
  experienceList?.addEventListener("click",async (event)=>{
            const button=event.target.closest("button[data-action]")
            if(!button) return
-            const experienceId=button.dataset.experienceId
+            const experienceId=Number(button.dataset.experienceId)
             const experience=currentData.experience.find(exp=>exp.experienceId===Number(experienceId))
            if(button.dataset.action=="edit"){
                editingExperience=experienceId
@@ -418,10 +419,12 @@ const refreshSaveExperienceBtn=setupFormValidation(
                         message:`Remove "${experience.jobTitle}" at ${experience.companyName}`,
                         onConfirm:async ()=>{
                                 await api.delete(`/users/me/experiences/${experienceId}`)
-                                currentData.experiences=currentData.experience.filter((experience)=>experience.experienceId!==experienceId)
+                                currentData.experience=currentData.experience.filter((experience)=>experience.experienceId!==experienceId)
                                 //the list that contained this experience
                                 const li=button.closest("li.entry")
                                 li.remove()
+                                 emptyExperience.hidden=!currentData.experience.length===0
+                                
                         }
                      }
                 )
@@ -429,7 +432,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
 
  })
  function renderUserExperiences(experiences){
-     const emptyExperience=document.getElementById("experience-empty")
+    
      if(experiences.length===0){
          emptyExperience.hidden=false
          return
@@ -439,6 +442,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
                experienceList.append(createExperienceCard(experience))
         })
  }
+
 experienceForm.addEventListener("submit",async (event)=>{
        event.preventDefault()
        const formData=new FormData(experienceForm)
@@ -493,9 +497,13 @@ experienceForm.addEventListener("submit",async (event)=>{
                              data
                   ]
              }
+             
+             emptyExperience.hidden=true
+             experienceList.prepend(createExperienceCard(data))
+
          }
          experienceDialog.close()
-    
+
        }catch(error){
            setFormMessage(experienceError,error.message,"error")
        }finally{
