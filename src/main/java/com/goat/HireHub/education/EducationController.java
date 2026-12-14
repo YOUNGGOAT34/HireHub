@@ -28,19 +28,20 @@ public class EducationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(educationService.addEducation(request));
     }
 
-//    @PutMapping("/me/educations/{id}")
-//    public ResponseEntity<EducationResponse> updateEducation(
-//            @PathVariable @Positive(message = "Id must be greater than zero") Long id,
-//            @RequestBody @Valid EducationRequest request) {
-//        return ResponseEntity.ok(educationService.updateEducation(id, request));
-//    }
+    @PutMapping("/me/educations/{id}")
+    public ResponseEntity<Void> updateEducation(
+            @PathVariable @Positive(message = "Id must be greater than zero") Long id,
+            @RequestBody @Valid EducationRequest request) {
+            educationService.updateEducation(id,request);
+        return ResponseEntity.noContent().build();
+    }
 
-//    @DeleteMapping("/me/educations/{id}")
-//    public ResponseEntity<Void> deleteEducation(
-//            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
-//        educationService.deleteEducation(id);
-//        return ResponseEntity.noContent().build();
-//    }
+    @DeleteMapping("/me/educations/{id}")
+    public ResponseEntity<Void> deleteEducation(
+            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
+        educationService.deleteEducation(id);
+        return ResponseEntity.noContent().build();
+    }
 
     @GetMapping("/{id}/educations")
     public ResponseEntity<List<EducationResponse>> getUserEducations(

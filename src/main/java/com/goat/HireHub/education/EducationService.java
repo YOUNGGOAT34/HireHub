@@ -62,26 +62,35 @@ public class EducationService {
                 .map(EducationResponse::from)
                 .toList();
     }
-//
-//    @Transactional
-//    public EducationResponse updateEducation(Long educationId, EducationRequest request) {
-//        Education savedEducation = authorizeEducationAction(educationId, "update");
-//        savedEducation.setInstitutionName(request.institutionName());
-//        savedEducation.setDegreeType(request.degreeType());
-//        savedEducation.setFieldOfStudy(request.fieldOfStudy());
-//        savedEducation.setStartDate(request.startDate());
-//        savedEducation.setEndDate(request.endDate());
-//        savedEducation.setCurrent(request.isCurrent());
-//        savedEducation.setActivitiesAndSocieties(request.activitiesAndSocieties());
-//        return EducationResponse.from(savedEducation);
-//    }
 
-//
-//    @Transactional
-//    public void deleteEducation(Long educationId) {
-//        Education education = authorizeEducationAction(educationId, "delete");
-//        educationRepository.delete(education);
-//    }
+    @Transactional
+    public void updateEducation(Long educationId, EducationRequest request) {
+         Long loggedInUser=getCurrentUser().id();
+         try{
+              int updatedRows=educationRepository.updateEducation(
+                          loggedInUser,educationId,
+                          request.institutionName(),
+                          request.degreeType(),
+                      request.fieldOfStudy(),
+                      request.startDate(),
+                      request.endDate()
+              ).orElseThrow(
+                      ()->new ResourceNotFoundException("education",educationId)
+              );
+         }catch(DataIntegrityViolationException e){
+              throwDataIntegrityViolationException(e);
+         }
+    }
+
+
+    @Transactional
+    public void deleteEducation(Long educationId) {
+        Long currentUserId=securityUtils.getCurrentUser().id();
+        int affectedRows=educationRepository.deleteEducation(currentUserId,educationId);
+        if(affectedRows==0){
+             throw new ResourceNotFoundException("education",educationId);
+        }
+    }
 
 //    private static Education getEducation(EducationRequest request, CandidateProfile profile) {
 //        Education education = new Education();

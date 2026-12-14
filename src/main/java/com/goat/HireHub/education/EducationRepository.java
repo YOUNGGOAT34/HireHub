@@ -2,6 +2,7 @@ package com.goat.HireHub.education;
 
 import com.goat.HireHub.education.dto.EducationSummaryResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -65,5 +66,52 @@ public interface EducationRepository extends JpaRepository<Education, Long> {
             @Param("startDate")LocalDate startDate,
             @Param("endDate")LocalDate endDate
             );
-
+    @Query(
+             value= """
+                    WITH target AS (
+                                     SELECT education_id
+                                     FROM educations
+                                     WHERE profile_id= :profileId
+                                            AND education_id= :educationId
+                               ),
+                    updated AS(
+                                   UPDATE educations e
+                                          SET institution_name= :institutionName,
+                                              degree_type= :degreeType,
+                                              field_of_study= :fieldOfStudy,
+                                              start_date= :startDate,
+                                              end_date= :endDate
+                                          FROM target t
+                                          WHERE e.education_id=t.education_id
+                                                     AND(
+                                                        institution_name IS DISTINCT FROM :institutionName
+                                                        OR degree_type IS DISTINCT FROM :degreeType
+                                                        OR field_of_study IS DISTINCT FROM :fieldOfStudy
+                                                        OR start_date IS DISTINCT FROM :startDate
+                                                        OR end_date IS DISTINCT FROM :endDate
+                                                     )
+                                   RETURNING 1
+                               )
+                    SELECT COALESCE((SELECT 1 FROM updated),0)
+                    FROM target
+           """,
+            nativeQuery = true
+    )
+    Optional<Integer> updateEducation(@Param("profileId")Long profileId,
+                            @Param("educationId")Long educationId,
+                            @Param("institutionName")String institutionName,
+                            @Param("degreeType")String degreeType,
+                            @Param("fieldOfStudy")String fieldOfStudy,
+                            @Param("startDate")LocalDate startDate,
+                            @Param("endDate")LocalDate endDate
+                            );
+    @Modifying
+     @Query(value= """
+               DELETE FROM educations
+               WHERE education_id= :educationId
+               AND profile_id= :profileId
+           """,
+             nativeQuery = true
+           )
+    int deleteEducation(@Param("profileId")Long profileId,@Param("educationId")Long educationId);
 }

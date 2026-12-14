@@ -423,7 +423,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
                         message:`Remove "${experience.jobTitle}" at ${experience.companyName}`,
                         onConfirm:async ()=>{
                                 await api.delete(`/users/me/experiences/${experienceId}`)
-                                currentData.experience=currentData.experience.filter((experience)=>experience.experienceId!==experienceId)
+                                currentData.experience=currentData.experience.filter((experience)=>Number(experience.experienceId)!==experienceId)
                                 //the list that contained this experience
                                 const li=button.closest("li.entry")
                                 li.remove()
@@ -576,8 +576,21 @@ educationList?.addEventListener("click",(event)=>{
                fieldOfStudyInput.value=education.fieldOfStudy ?? ""
                educationStartDateInput.value=education.startDate ?? null
                educationEndDateInput.value=education.endDate ?? ""
+               educationDialog.showModal()
+        }else{
+               openDeleteDialog(
+                      {
+                           title:"Delete Education?",
+                           message:`Remove "${education.degreeType} in ${education.fieldOfStudy}" at ${education.institutionName}`,
+                           onConfirm: async ()=>{
+                                    await api.delete(`/users/me/educations/${educationId}`,{auth:true})
+                                    console.log(currentData)
+                                    currentData.education=currentData.education.filter((edu)=>Number(edu.educationId)!==educationId)
+                                    console.log(currentData)
+                           }
+                      }
+               )
         }
-        educationDialog.showModal()
       
 })
 
@@ -592,8 +605,6 @@ educationForm?.addEventListener("submit",async (event)=>{
                  endDate:(formData.get("endDate"))
          }
 
-         
-
              try{
 
                  if(editingEducation){
@@ -602,6 +613,13 @@ educationForm?.addEventListener("submit",async (event)=>{
                         payload,
                         {auth:true}
                       )
+                      currentData={
+                            ...currentData,
+                            education:[
+                                   ...(currentData.education || []),
+                                   data
+                            ]
+                      }
                   const oldCard=educationList?.querySelector(`[data-education-id="${editingEducation}"]`)
                   oldCard.replaceWith(createEducationCard({educationId:editingEducation,...payload}))
                  }else{
