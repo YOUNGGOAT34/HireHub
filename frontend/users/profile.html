@@ -172,18 +172,18 @@
   <h2 id="experience-dialog-title">Add experience</h2>
   <form id="experience-form" novalidate>
     <input type="hidden" name="id" />
-    <div class="form-grid form-group">
+    <div class="form-grid">
       <div class="field">
         <label for="exp-title">Job title</label>
         <input id="exp-title" name="title" type="text" required />
         <small class="error-message"></small>
       </div>
-      <div class="field form-group">
+      <div class="field">
         <label for="exp-company">Company</label>
         <input id="exp-company" name="company" type="text" required />
         <small class="error-message"></small>
       </div>
-      <div class="field form-group">
+      <div class="field">
         <label for="exp-location">Location</label>
         <input id="exp-location" name="location" type="text" />
         <small class="error-message"></small>
@@ -194,17 +194,17 @@
           I currently work here
         </label>
       </div>
-      <div class="field form-group">
+      <div class="field">
         <label for="exp-start">Start</label>
         <input id="exp-start" name="startDate" type="date" required />
        <small class="error-message"></small>
       </div>
-      <div class="field form-group">
+      <div class="field">
         <label for="exp-end">End</label>
         <input id="exp-end" name="endDate" type="date" />
         <small class="error-message"></small>
       </div>
-      <div class="field field-full form-group">
+      <div class="field field-full">
         <label for="exp-desc">Description</label>
         <textarea id="exp-desc" name="description" rows="4" maxlength="500"></textarea>
         <small class="error-message"></small>
@@ -228,32 +228,33 @@
       <div class="field field-full">
         <label for="edu-school">School</label>
         <input id="edu-school" name="school" type="text" required />
-        <p class="field-error" hidden></p>
+        <small class="field-error"></small>
       </div>
       <div class="field">
         <label for="edu-degree">Degree</label>
         <input id="edu-degree" name="degree" type="text" placeholder="e.g. BSc" required />
-        <p class="field-error" hidden></p>
+        <small class="field-error"></small>
       </div>
       <div class="field">
         <label for="edu-field">Field of study</label>
         <input id="edu-field" name="fieldOfStudy" type="text" />
+        <small class="field-error"></small>
       </div>
       <div class="field">
         <label for="edu-start">Start</label>
         <input id="edu-start" name="startDate" type="date" required />
-        <p class="field-error" hidden></p>
+        <small class="field-error"></small>
       </div>
       <div class="field">
         <label for="edu-end">End (or expected)</label>
         <input id="edu-end" name="endDate" type="date" />
-        <p class="field-error" hidden></p>
+        <small class="field-error"></small>
       </div>
     </div>
     <p class="form-status" role="status"></p>
     <div class="form-actions">
       <button type="button" class="btn btn-ghost" data-close>Cancel</button>
-      <button type="submit" class="btn btn-primary">Save</button>
+      <button type="submit" id="save-education-btn" class="btn btn-primary">Save</button>
     </div>
     <p id="education-error" class="field-error" role="alert"></p>
   </form>
@@ -289,6 +290,5 @@
     </main>
     <script type="module" src="../utils/utils.js"></script>
     <script type="module" src="profile.js"></script>
-    
 </body>
 </html>

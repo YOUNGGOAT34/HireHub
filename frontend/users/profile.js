@@ -319,9 +319,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
      ]  
 );
  isCurrentExperienceInput.addEventListener("click",()=>{
-          if(isCurrentExperienceInput.checked){
-               experienceEndDateInput.disabled=true
-          }
+        experienceEndDateInput.disabled=isCurrentExperienceInput.checked     
  })
 
  function createEntryCard({icon,title,meta,startDate,endDate,isCurrent,ariaSubject}){
@@ -331,7 +329,6 @@ const refreshSaveExperienceBtn=setupFormValidation(
       //entry icon div
        const iconDiv=document.createElement("div")
        iconDiv.className="entry-icon"
-    
        iconDiv.textContent=icon
        iconDiv.setAttribute("aria-hidden","true")
        //entry body div
@@ -348,7 +345,6 @@ const refreshSaveExperienceBtn=setupFormValidation(
        //experience period
        const periodEl=document.createElement("p")
        periodEl.className="entry-dates"
-      
        const start=formatMonthYear(startDate)
        const end=isCurrent? "Present" :formatMonthYear(endDate)
        periodEl.textContent=`${start}-${end}`
@@ -373,7 +369,6 @@ const refreshSaveExperienceBtn=setupFormValidation(
        bodyDiv.append(titleEl,metaEl,periodEl)
        actionsDiv.append(editBtn,deleteBtn)
        li.append(iconDiv,bodyDiv,actionsDiv)
-      
        return li
  }
 
@@ -440,7 +435,6 @@ const refreshSaveExperienceBtn=setupFormValidation(
 
  })
  function renderUserExperiences(experiences){
-    
      if(experiences.length===0){
          emptyExperience.hidden=false
          return
@@ -457,14 +451,13 @@ experienceForm.addEventListener("submit",async (event)=>{
        const title=formData.get("title")
        const company=formData.get("company")
        const location=formData.get("location")
-       const  startDate=formData.get("startDate")
-       const  endDate=formData.get("endDate")
+       const startDate=formData.get("startDate")
+       const endDate=formData.get("endDate")
        const description=formData.get("description")
        experienceError.textContent=""
        try{
-          
-         if(editingExperience){
-               const payload={jobTitle:title.trim(),
+
+        const payload={jobTitle:title.trim(),
                     description:description,
                     location:location,
                     companyName:company,
@@ -472,6 +465,9 @@ experienceForm.addEventListener("submit",async (event)=>{
                     endDate:endDate,
                     isCurrent:isCurrentExperienceInput.checked
                }
+          
+         if(editingExperience){
+               
                await api.put(`/users/me/experiences/${editingExperience}`,
                  payload,
                 {auth:true})
@@ -488,15 +484,9 @@ experienceForm.addEventListener("submit",async (event)=>{
                 oldCard.replaceWith(createExperienceCard({experienceId:editingExperience,...payload}))
                 
          }else{
-             const data=await api.post("/users/me/experiences",{
-                    jobTitle:title.trim(),
-                    description:description,
-                    location:location,
-                    companyName:company,
-                    startDate:startDate,
-                    endDate:endDate,
-                    isCurrent:isCurrentExperienceInput.checked
-             },{auth:true}) 
+             const data=await api.post("/users/me/experiences",
+                    payload
+             ,{auth:true}) 
              
              currentData={
                   ...currentData,
@@ -533,7 +523,6 @@ experienceDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
 addExperienceBtn.addEventListener("click",()=>{
           experienceDialog.showModal()
 })
-
 //education
 const emptyEducation=document.getElementById("education-empty")
 const educationList=document.getElementById("education-list")
@@ -541,6 +530,22 @@ const educationDialog=document.getElementById("education-dialog")
 const addEducationBtn=document.getElementById("add-education")
 const educationForm=document.getElementById("education-form")
 const educationError=document.getElementById("education-error")
+const saveEducationBtn=document.getElementById("save-education-btn")
+const insitutionNameInput=document.getElementById("edu-school")
+const degreeTypeInput=document.getElementById("edu-degree")
+const fieldOfStudyInput=document.getElementById("edu-field")
+const educationStartDateInput=document.getElementById("edu-start")
+const educationEndDateInput=document.getElementById("edu-end")
+
+const refreshSaveEducationBtn=setupFormValidation(
+     educationForm,saveEducationBtn,[
+          {input:insitutionNameInput,validate:(el,silent)=>validateName(el,"institution name",silent)},
+          {input:degreeTypeInput,validate:(el,silent)=>validateName(el,"degree type",silent)},
+          {input:fieldOfStudyInput,validate:(el,silent)=>validateName(el,"field of study",silent)},
+          {input:educationStartDateInput,validate:(el,silent)=>validateName(el,"start date",silent)},
+          {input:educationEndDateInput,validate:(el,silent)=>validateName(el,"end date",silent)}
+     ]  
+);
 function renderUserEducation(educations){
         if(educations.length===0){
              emptyEducation.hidden=false
@@ -549,13 +554,31 @@ function renderUserEducation(educations){
         emptyEducation.hidden=true
         educations.forEach((education)=>{
                educationList.append(createEducationCard(education))
-        })
-        
+        })   
 }
 
 addEducationBtn?.addEventListener("click",()=>{
         addEducationBtn.disabled=true
         educationDialog.showModal()
+})
+
+
+let editingEducation=null
+educationList?.addEventListener("click",(event)=>{
+        const button=event.target.closest("[data-action]")
+        if(!button) return
+        const educationId=Number(button.dataset.educationId)
+        const education=currentData.education.find((edu)=>edu.educationId===educationId)
+        if(button.dataset.action=="edit"){
+               editingEducation=educationId
+               insitutionNameInput.value=education.institutionName ?? ""
+               degreeTypeInput.value=education.degreeType ?? ""
+               fieldOfStudyInput.value=education.fieldOfStudy ?? ""
+               educationStartDateInput.value=education.startDate ?? null
+               educationEndDateInput.value=education.endDate ?? ""
+        }
+        educationDialog.showModal()
+      
 })
 
 educationForm?.addEventListener("submit",async (event)=>{
@@ -569,12 +592,49 @@ educationForm?.addEventListener("submit",async (event)=>{
                  endDate:(formData.get("endDate"))
          }
 
-         try{
-               const data=await api.post("/users/me/educations",payload,{auth:true})
-               emptyEducation.hidden=true
-         }catch(error){
-               setFormMessage(educationError,error.message,"error")
-         }
+         
+
+             try{
+
+                 if(editingEducation){
+                      
+                      await api.put(`/users/me/educations/${editingEducation}`,
+                        payload,
+                        {auth:true}
+                      )
+                  const oldCard=educationList?.querySelector(`[data-education-id="${editingEducation}"]`)
+                  oldCard.replaceWith(createEducationCard({educationId:editingEducation,...payload}))
+                 }else{
+                     const data=await api.post("/users/me/educations",payload,{auth:true})
+                     currentData={
+                               ...currentData,
+                               education:[
+                                        ...(currentData.education || []),
+                                        data
+                               ]
+                     }
+                     educationList.prepend(
+                              createEducationCard(data) 
+                     )
+                     emptyEducation.hidden=true
+                 }
+                   educationDialog.close()
+             }catch(error){
+                   setFormMessage(educationError,error.message,"error")
+             }finally{
+                 refreshSaveEducationBtn()
+             }
+
+})
+educationDialog?.addEventListener("close",()=>{
+        // editingExperience=null;
+        addEducationBtn.disabled=false
+         educationForm.reset()
+        educationError.textContent=""
+})
+
+educationDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
+      educationDialog.close()
 })
 
  function createEducationCard(education){
@@ -594,9 +654,8 @@ educationForm?.addEventListener("submit",async (event)=>{
     return li
  }
 
-
-
 //account,experience and education deletion
+
 let onConfirmDelete=null
 function openDeleteDialog({title,message,onConfirm}){
      onConfirmDelete=onConfirm
@@ -634,8 +693,10 @@ async function init(){
           renderProfileCard(data.summary)
           renderSkillsCard(data.skills)
           renderUserExperiences(data.experience)
+        
           renderUserEducation(data.education)
           currentData={...data}
+
      }catch(error){
          const formMessage=document.getElementById("user-form-message")
           setFormMessage(formMessage,error.message,"error")

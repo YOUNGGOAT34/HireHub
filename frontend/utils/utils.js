@@ -132,15 +132,17 @@ export function setupFormValidation(form,submitButton,fields) {
                   }
                   updateBtnState()
                  })
+
       })
     updateBtnState()
     return updateBtnState;
 }
 
 export function showError(input, message){
-     const formGroup = input?.closest(".form-group")
-     const errorEl = formGroup?.querySelector(".error-message")
+     const formGroup = input?.closest(".form-group, .field")
+     const errorEl = formGroup?.querySelector(".error-message") ?? formGroup?.querySelector(".field-error")
      errorEl.textContent = message
+     
      input?.classList.add("invalid");
 }
 
@@ -150,8 +152,8 @@ export function clearError(input) {
      })
 }
 export function hideError(input){
-       const formGroup=input?.closest(".form-group")
-       const errorEl=formGroup?.querySelector(".error-message")
+       const formGroup=input?.closest(".form-group,.field")
+       const errorEl=formGroup?.querySelector(".error-message") ?? formGroup.querySelector(".field-error")
        if(errorEl) errorEl.textContent=""
        input?.classList.remove("invalid")
 }
