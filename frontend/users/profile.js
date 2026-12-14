@@ -47,7 +47,7 @@ const logoutBtn=document.getElementById("logout-btn")
 const deleteBtn=document.getElementById("delete-btn")
 const deleteDialog=document.getElementById("delete-dialog")
 const cancelDeleteBtn=document.getElementById("cancel-delete")
-const deleteDialgoError=document.getElementById("delete-dialog-error")
+const deleteDialogError=document.getElementById("delete-dialog-error")
 const confirmDeleteBtn=document.getElementById("confirm-delete")
 
 let currentData=null
@@ -569,7 +569,9 @@ educationList?.addEventListener("click",(event)=>{
         if(!button) return
         const educationId=Number(button.dataset.educationId)
         const education=currentData.education.find((edu)=>edu.educationId===educationId)
+        
         if(button.dataset.action=="edit"){
+           
                editingEducation=educationId
                insitutionNameInput.value=education.institutionName ?? ""
                degreeTypeInput.value=education.degreeType ?? ""
@@ -578,16 +580,20 @@ educationList?.addEventListener("click",(event)=>{
                educationEndDateInput.value=education.endDate ?? ""
                educationDialog.showModal()
         }else{
+              
                openDeleteDialog(
                       {
                            title:"Delete Education?",
                            message:`Remove "${education.degreeType} in ${education.fieldOfStudy}" at ${education.institutionName}`,
                            onConfirm: async ()=>{
                                     await api.delete(`/users/me/educations/${educationId}`,{auth:true})
-                                    console.log(currentData)
                                     currentData.education=currentData.education.filter((edu)=>Number(edu.educationId)!==educationId)
-                                    console.log(currentData)
+                                    //the list holding this experience
+                                    const li=button.closest("li.entry") 
+                                    educationList.remove(li)
+                                    emptyEducation.hidden=currentData.education.length!==0
                            }
+
                       }
                )
         }
@@ -681,7 +687,7 @@ function openDeleteDialog({title,message,onConfirm}){
      deleteTitle.textContent=title
      const deleteMessage=document.getElementById("delete-body")
      deleteMessage.textContent=message
-     deleteDialgoError.textContent=""
+     deleteDialogError.textContent=""
      deleteDialog.showModal()
 }
 
@@ -694,10 +700,10 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
        confirmDeleteBtn.disabled=true
 
        try{
-            await onConfirmDelete();
-            deleteDialog.close();
+            await onConfirmDelete()
+            deleteDialog.close()
        }catch(error){
-          setFormMessage(deleteDialgoError,error.message,"error")
+          setFormMessage(deleteDialogError,error.message,"error")
        }finally{
           confirmDeleteBtn.disabled=false
        }
