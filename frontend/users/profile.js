@@ -590,10 +590,9 @@ educationList?.addEventListener("click",(event)=>{
                                     currentData.education=currentData.education.filter((edu)=>Number(edu.educationId)!==educationId)
                                     //the list holding this experience
                                     const li=button.closest("li.entry") 
-                                    educationList.remove(li)
+                                    li.remove()
                                     emptyEducation.hidden=currentData.education.length!==0
                            }
-
                       }
                )
         }
@@ -623,7 +622,7 @@ educationForm?.addEventListener("submit",async (event)=>{
                             ...currentData,
                             education:[
                                    ...(currentData.education || []),
-                                   data
+                                   payload
                             ]
                       }
                   const oldCard=educationList?.querySelector(`[data-education-id="${editingEducation}"]`)
@@ -637,21 +636,25 @@ educationForm?.addEventListener("submit",async (event)=>{
                                         data
                                ]
                      }
+                     
                      educationList.prepend(
                               createEducationCard(data) 
                      )
+                    
                      emptyEducation.hidden=true
                  }
                    educationDialog.close()
              }catch(error){
+                 
                    setFormMessage(educationError,error.message,"error")
              }finally{
                  refreshSaveEducationBtn()
              }
 
 })
+
 educationDialog?.addEventListener("close",()=>{
-        // editingExperience=null;
+        editingEducation=null;
         addEducationBtn.disabled=false
          educationForm.reset()
         educationError.textContent=""
@@ -662,9 +665,10 @@ educationDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
 })
 
  function createEducationCard(education){
+       
        const li=createEntryCard({
               icon:"🎓",
-              title:education.insitutionName,
+              title:education.institutionName,
               meta:[education.degreeType,education.fieldOfStudy]
                    .filter(Boolean).join(", "),
               startDate:education.startDate,
@@ -672,14 +676,12 @@ educationDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
               isCurrent:education.isCurrent,
               ariaSubject: `${education.degree || education.fieldOfStudy} at ${education.institutionName}`
        })
-
     li.dataset.educationId = education.educationId;
     li.querySelectorAll("button").forEach(btn => btn.dataset.educationId = education.educationId);
     return li
  }
 
 //account,experience and education deletion
-
 let onConfirmDelete=null
 function openDeleteDialog({title,message,onConfirm}){
      onConfirmDelete=onConfirm
@@ -698,7 +700,6 @@ deleteDialog?.addEventListener("close",()=>{
 confirmDeleteBtn?.addEventListener("click",async ()=>{
        if(!onConfirmDelete) return
        confirmDeleteBtn.disabled=true
-
        try{
             await onConfirmDelete()
             deleteDialog.close()
@@ -717,7 +718,6 @@ async function init(){
           renderProfileCard(data.summary)
           renderSkillsCard(data.skills)
           renderUserExperiences(data.experience)
-        
           renderUserEducation(data.education)
           currentData={...data}
 
