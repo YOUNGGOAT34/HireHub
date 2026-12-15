@@ -55,12 +55,8 @@ public class EducationService {
     }
 
     @Transactional
-    public List<EducationResponse> getAllEducationsById(Long id){
-
-        return educationRepository.findByCandidateProfileId(id).stream()
-                .sorted((a,b)->b.getStartDate().compareTo(a.getStartDate()))
-                .map(EducationResponse::from)
-                .toList();
+    public List<EducationSummaryResponse> getAllEducationsById(Long profileId){
+        return educationRepository.getProfileEducation(profileId);
     }
 
     @Transactional
@@ -82,7 +78,6 @@ public class EducationService {
          }
     }
 
-
     @Transactional
     public void deleteEducation(Long educationId) {
         Long currentUserId=securityUtils.getCurrentUser().id();
@@ -92,18 +87,6 @@ public class EducationService {
         }
     }
 
-//    private static Education getEducation(EducationRequest request, CandidateProfile profile) {
-//        Education education = new Education();
-//        education.setInstitutionName(request.institutionName());
-//        education.setDegreeType(request.degreeType());
-//        education.setFieldOfStudy(request.fieldOfStudy());
-//        education.setStartDate(request.startDate());
-//        education.setEndDate(request.endDate());
-//        education.setCurrent(request.isCurrent());
-//        education.setActivitiesAndSocieties(request.activitiesAndSocieties());
-//        education.setCandidateProfile(profile);
-//        return education;
-//    }
 
     private void throwDataIntegrityViolationException(DataIntegrityViolationException e) {
         String constraint = (e.getCause() instanceof ConstraintViolationException cve)

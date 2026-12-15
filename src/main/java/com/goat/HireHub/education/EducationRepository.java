@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface EducationRepository extends JpaRepository<Education, Long> {
-    List<Education> findByCandidateProfileId(Long profileId);
+
     @Query(
              value= """
                     SELECT education_id AS educationId,

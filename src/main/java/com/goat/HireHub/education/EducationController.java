@@ -42,9 +42,8 @@ public class EducationController {
         educationService.deleteEducation(id);
         return ResponseEntity.noContent().build();
     }
-
     @GetMapping("/{id}/educations")
-    public ResponseEntity<List<EducationResponse>> getUserEducations(
+    public ResponseEntity<List<EducationSummaryResponse>> getUserEducations(
             @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
         return ResponseEntity.ok(educationService.getAllEducationsById(id));
     }
