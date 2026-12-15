@@ -615,7 +615,8 @@ educationDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
               startDate:education.startDate,
               endDate:education.endDate,
               isCurrent:education.isCurrent,
-              ariaSubject: `${education.degree || education.fieldOfStudy} at ${education.institutionName}`
+              ariaSubject: `${education.degree || education.fieldOfStudy} at ${education.institutionName}`,
+              showExpected:true
        })
     li.dataset.educationId = education.educationId;
     li.querySelectorAll("button").forEach(btn => btn.dataset.educationId = education.educationId);
@@ -671,7 +672,7 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
 })
 
 //create education and experience card helper
- function createEntryCard({icon,title,meta,startDate,endDate,isCurrent,ariaSubject}){
+ function createEntryCard({icon,title,meta,startDate,endDate,isCurrent,ariaSubject,showExpected=false}){
        //the main list 
        const li=document.createElement("li")
        li.className="entry"
@@ -695,7 +696,16 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
        const periodEl=document.createElement("p")
        periodEl.className="entry-dates"
        const start=formatMonthYear(startDate)
-       const end=isCurrent? "Present" :formatMonthYear(endDate)
+       let end;
+       const today=new Date().toLocaleDateString("en-CA")
+       if(isCurrent || !endDate){
+          end="Present"
+       }else if(showExpected && endDate>today){
+             end=`Expected ${formatMonthYear(endDate)}`
+       }else{
+            end=formatMonthYear(endDate)
+       }
+       
        periodEl.textContent=`${start}-${end}`
        //actions(edit and delete buttons)
        const actionsDiv=document.createElement("div")
