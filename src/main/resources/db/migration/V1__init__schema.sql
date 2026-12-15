@@ -37,10 +37,10 @@ CREATE TABLE jobs(
 -- users
   CREATE TABLE users(
        user_id BIGINT primary key DEFAULT nextval('users_seq'),
-       email VARCHAR(50) NOT NULL UNIQUE,
+       email VARCHAR(50) NOT NULL,
        first_name VARCHAR(50) NOT NULL,
        last_name VARCHAR(50) NOT NULL,
-       username VARCHAR(50) UNIQUE,
+       username VARCHAR(50),
        password_hash VARCHAR(72) NOT NULL,
 
        CONSTRAINT user_email_constraint UNIQUE(email),
@@ -59,7 +59,7 @@ CREATE TABLE company_memberships(
 
 -- candidate_profiles
 CREATE TABLE candidate_profiles(
-     profile_id BIGINT primary key REFERENCES users(user_id),
+     profile_id BIGINT primary key REFERENCES users(user_id) ON DELETE CASCADE,
      headline VARCHAR (100),
      summary TEXT,
      search_status VARCHAR(50)

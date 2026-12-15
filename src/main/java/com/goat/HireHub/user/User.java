@@ -10,7 +10,7 @@ import com.goat.HireHub.profile.CandidateProfile;
 public class User {
     @Id
     @Column(name="user_id")
-    @GeneratedValue(strategy=GenerationType.SEQUENCE,generator = "users_seq")
+    @GeneratedValue(strategy=GenerationType.SEQUENCE,generator = "users_seq_gen")
     @SequenceGenerator(
             name = "users_seq_gen",
             sequenceName = "users_seq",

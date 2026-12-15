@@ -158,19 +158,7 @@ cancelProfileBtn?.addEventListener("click",()=>{
 summaryInput?.addEventListener("input",()=>{
         summaryCountEl.textContent=summaryInput.value.length
 })
-//account section
 
-deleteBtn?.addEventListener("click",()=>{
-     const deleteTitle=document.getElementById("delete-body")
-     deleteTitle.textContent="Hello world"
-    deleteDialog.showModal()
-})
-cancelDeleteBtn?.addEventListener("click",()=>deleteDialog.close())
-
-logoutBtn?.addEventListener("click",()=>{
-        clearToken()
-       window.location.href="../auth/index.html"
-})
 
 profileForm?.addEventListener("submit",async (event)=>{
        event.preventDefault()
@@ -322,55 +310,6 @@ const refreshSaveExperienceBtn=setupFormValidation(
         experienceEndDateInput.disabled=isCurrentExperienceInput.checked     
  })
 
- function createEntryCard({icon,title,meta,startDate,endDate,isCurrent,ariaSubject}){
-       //the main list 
-       const li=document.createElement("li")
-       li.className="entry"
-      //entry icon div
-       const iconDiv=document.createElement("div")
-       iconDiv.className="entry-icon"
-       iconDiv.textContent=icon
-       iconDiv.setAttribute("aria-hidden","true")
-       //entry body div
-       const bodyDiv=document.createElement("div")
-       bodyDiv.className="entry-body"
-       //job title
-       const titleEl=document.createElement("h3")
-       titleEl.className="entry-title"
-       titleEl.textContent=title
-       //job meta(company and location)
-       const metaEl=document.createElement("p")
-       metaEl.className="entry-meta"
-       metaEl.textContent=meta
-       //experience period
-       const periodEl=document.createElement("p")
-       periodEl.className="entry-dates"
-       const start=formatMonthYear(startDate)
-       const end=isCurrent? "Present" :formatMonthYear(endDate)
-       periodEl.textContent=`${start}-${end}`
-       //actions(edit and delete buttons)
-       const actionsDiv=document.createElement("div")
-       actionsDiv.className="entry-actions"
-       //edit button
-       const editBtn=document.createElement("button")
-       editBtn.className="btn"
-       editBtn.classList.add("btn-ghost")
-       editBtn.setAttribute("data-action","edit")
-       editBtn.setAttribute("aria-label",`Edit ${ariaSubject}`)
-       editBtn.textContent="Edit"
-       //delete button
-       const deleteBtn=document.createElement("button")
-       deleteBtn.className="btn"
-       deleteBtn.classList.add("btn-ghost")
-       deleteBtn.setAttribute("data-action","delete")
-       deleteBtn.textContent="Delete"
-       deleteBtn.setAttribute("aria-label",`Delete ${ariaSubject}`)
-        
-       bodyDiv.append(titleEl,metaEl,periodEl)
-       actionsDiv.append(editBtn,deleteBtn)
-       li.append(iconDiv,bodyDiv,actionsDiv)
-       return li
- }
 
  function createExperienceCard(experience){
        const li= createEntryCard({
@@ -523,7 +462,9 @@ experienceDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
 addExperienceBtn.addEventListener("click",()=>{
           experienceDialog.showModal()
 })
+
 //education
+
 const emptyEducation=document.getElementById("education-empty")
 const educationList=document.getElementById("education-list")
 const educationDialog=document.getElementById("education-dialog")
@@ -681,14 +622,33 @@ educationDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
     return li
  }
 
-//account,experience and education deletion
+//account,experience and education deletion and logout
+deleteBtn?.addEventListener("click",()=>{
+      openDeleteDialog({
+            title:null,
+            message:null,
+            onConfirm:async ()=>{
+                    await api.delete("/users/me",{auth:true})
+                    clearToken()
+                    window.location.href="../auth/index.html"
+            }
+      })
+})
+cancelDeleteBtn?.addEventListener("click",()=>deleteDialog.close())
+
+logoutBtn?.addEventListener("click",()=>{
+        clearToken()
+       window.location.href="../auth/index.html"
+})
 let onConfirmDelete=null
 function openDeleteDialog({title,message,onConfirm}){
      onConfirmDelete=onConfirm
-     const deleteTitle=document.getElementById("delete-title")
-     deleteTitle.textContent=title
-     const deleteMessage=document.getElementById("delete-body")
-     deleteMessage.textContent=message
+     if(title && message){
+          const deleteTitle=document.getElementById("delete-title")
+          const deleteMessage=document.getElementById("delete-body")
+          deleteTitle.textContent=title
+          deleteMessage.textContent=message
+     }
      deleteDialogError.textContent=""
      deleteDialog.showModal()
 }
@@ -709,6 +669,58 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
           confirmDeleteBtn.disabled=false
        }
 })
+
+//create education and experience card helper
+ function createEntryCard({icon,title,meta,startDate,endDate,isCurrent,ariaSubject}){
+       //the main list 
+       const li=document.createElement("li")
+       li.className="entry"
+      //entry icon div
+       const iconDiv=document.createElement("div")
+       iconDiv.className="entry-icon"
+       iconDiv.textContent=icon
+       iconDiv.setAttribute("aria-hidden","true")
+       //entry body div
+       const bodyDiv=document.createElement("div")
+       bodyDiv.className="entry-body"
+       //job title
+       const titleEl=document.createElement("h3")
+       titleEl.className="entry-title"
+       titleEl.textContent=title
+       //job meta(company and location)
+       const metaEl=document.createElement("p")
+       metaEl.className="entry-meta"
+       metaEl.textContent=meta
+       //experience period
+       const periodEl=document.createElement("p")
+       periodEl.className="entry-dates"
+       const start=formatMonthYear(startDate)
+       const end=isCurrent? "Present" :formatMonthYear(endDate)
+       periodEl.textContent=`${start}-${end}`
+       //actions(edit and delete buttons)
+       const actionsDiv=document.createElement("div")
+       actionsDiv.className="entry-actions"
+       //edit button
+       const editBtn=document.createElement("button")
+       editBtn.className="btn"
+       editBtn.classList.add("btn-ghost")
+       editBtn.setAttribute("data-action","edit")
+       editBtn.setAttribute("aria-label",`Edit ${ariaSubject}`)
+       editBtn.textContent="Edit"
+       //delete button
+       const deleteBtn=document.createElement("button")
+       deleteBtn.className="btn"
+       deleteBtn.classList.add("btn-ghost")
+       deleteBtn.setAttribute("data-action","delete")
+       deleteBtn.textContent="Delete"
+       deleteBtn.setAttribute("aria-label",`Delete ${ariaSubject}`)
+        
+       bodyDiv.append(titleEl,metaEl,periodEl)
+       actionsDiv.append(editBtn,deleteBtn)
+       li.append(iconDiv,bodyDiv,actionsDiv)
+       return li
+ }
+
 //initail loading
 async function init(){
    

@@ -160,6 +160,7 @@ loginForm?.addEventListener("submit", async function (event) {
           refreshLoginBtn()
      }
 })
+
 //sign up form logic
 const signupMessage = document.getElementById("signup-form-message")
 signupForm.addEventListener("submit", async function (event) {

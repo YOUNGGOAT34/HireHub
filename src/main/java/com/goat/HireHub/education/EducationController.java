@@ -1,7 +1,6 @@
 package com.goat.HireHub.education;
 
 import com.goat.HireHub.education.dto.EducationRequest;
-import com.goat.HireHub.education.dto.EducationResponse;
 import com.goat.HireHub.education.dto.EducationSummaryResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
