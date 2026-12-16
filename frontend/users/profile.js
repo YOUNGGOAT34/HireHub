@@ -52,6 +52,30 @@ const deleteDialogError=document.getElementById("delete-dialog-error")
 const confirmDeleteBtn=document.getElementById("confirm-delete")
 
 let currentData=null
+function buildState(data){
+       const {summary={},skills,experience,education}=data
+       return{
+               user:{
+                     firstName:summary.firstName,
+                     lastName:summary.lastName,
+                     username:summary.username,
+                     email:summary.email,
+               },
+               profile:{
+                      headline: summary.headline ?? "",
+                      searchStatus:summary.searchStatus,
+                      summary:summary.summary ?? ""
+               },
+
+               skills:skills ?? [],
+               experience:experience ?? [],
+               education :education ?? [],
+
+       }
+}
+
+
+
 const saveUserBtn=document.getElementById("save-user-btn")
 const refreshSaveBtn=setupFormValidation(
      userForm,saveUserBtn,[
@@ -72,6 +96,7 @@ function renderUserCard(data){
        emailInput.value=data.email ?? ""
 }
 function renderProfileCard(data){
+      
        const hasHeadline=Boolean(data.headline?.trim())
        const hasStatus=Boolean(data.searchStatus?.trim())
        const hasSummary=Boolean(data.summary?.trim())
@@ -104,7 +129,7 @@ function renderProfileCard(data){
 }
 //personal details section
 editUserBtn.addEventListener(("click"),()=>{
-        userForm.classList.remove("hidden")
+        userForm.hidden=false
         editUserBtn.classList.add("hidden")
         firstNameInput.focus()
         if(avatarActions){
@@ -112,13 +137,13 @@ editUserBtn.addEventListener(("click"),()=>{
         }
 })
 cancelUserBtn.addEventListener(("click"),()=>{
-        userForm.classList.add("hidden")
+        userForm.hidden=true
         editUserBtn.classList.remove("hidden")
         if(avatarActions){
              avatarActions.hidden=true
         }
   
-        if(currentData.summary) renderUserCard(currentData.summary)
+        if(currentData) renderUserCard(currentData.user)
 })
 userForm?.addEventListener("submit",async (e)=>{
        e.preventDefault()
@@ -133,8 +158,8 @@ userForm?.addEventListener("submit",async (e)=>{
                  payload,
                 {auth:true}
             )
-            currentData={...currentData,...payload}
-            renderUserCard(currentData)
+            currentData.user={...currentData.user,...payload}
+            renderUserCard(currentData.user)
             cancelUserBtn.click()
        }catch(error){
            const formMessage=document.getElementById("user-form-message")
@@ -146,16 +171,16 @@ userForm?.addEventListener("submit",async (e)=>{
 //profile section
 editProfileBtn?.addEventListener("click",()=>{
        profileView.classList.add("hidden")
-       profileForm.classList.remove("hidden")
+       profileForm.hidden=false
        editProfileBtn.classList.add("hidden")
        headlineInput.focus()
 })
 
 cancelProfileBtn?.addEventListener("click",()=>{
        profileView.classList.remove("hidden")
-       profileForm.classList.add("hidden")
+       profileForm.hidden=true
        editProfileBtn.classList.remove("hidden")
-       if(currentData) renderProfileCard(currentData)
+       if(currentData) renderProfileCard(currentData.profile)
 })
 summaryInput?.addEventListener("input",()=>{
         summaryCountEl.textContent=summaryInput.value.length
@@ -172,7 +197,7 @@ profileForm?.addEventListener("submit",async (event)=>{
        
        try{
           await api.put("/users/me/profile",payload,{auth:true})
-          currentData={...currentData,...payload}
+          currentData.profile={...currentData.profile,...payload}
           renderProfileCard(payload)
           cancelProfileBtn.click()
        }catch(error){
@@ -189,7 +214,7 @@ const skillError=document.getElementById("skill-error")
 
 
 const skillList=document.getElementById("skills-list")
- const emptySkillEl=document.getElementById("skills-empty")
+const emptySkillEl=document.getElementById("skills-empty")
 skillList?.addEventListener("click",async (event)=>{
           const removeBtn=event.target.closest(".chip-remove")
           if(!removeBtn) return
@@ -738,12 +763,13 @@ async function init(){
    
      try{
           const data=await api.get("/users/me/profile",{auth:true})
-          renderUserCard(data.summary)
-          renderProfileCard(data.summary)
-          renderSkillsCard(data.skills)
-          renderUserExperiences(data.experience)
-          renderUserEducation(data.education)
-          currentData={...data}
+          currentData=buildState(data)
+          renderUserCard(currentData.user)
+          renderProfileCard(currentData.profile)
+          renderSkillsCard(currentData.skills)
+          renderUserExperiences(currentData.experience)
+          renderUserEducation(currentData.education)
+          // currentData={...data}
 
      }catch(error){
          const formMessage=document.getElementById("user-form-message")
@@ -751,4 +777,5 @@ async function init(){
      }
 }
 init()
+
 

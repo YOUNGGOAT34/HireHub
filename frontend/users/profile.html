@@ -1,295 +1,328 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="profile.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile</title>
+  <link rel="stylesheet" href="profile.css" />
 </head>
 <body>
-    <main class="profile-page" id="profile-page">
-        <!-- CARD1: user details -->
-       <section class="profile-card" aria-label="profile-name">
-        <button type="button" id="edit-user-btn" class="icon-btn edit-btn" aria-label="Edit profile" title="Edit profile">
-             <!-- pencil svg -->
-             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" 
-              stroke-linejoin="round" aria-hidden="true"
-              >
-            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-            <path d="m15 5 4 4"/>
+  <main class="profile-page" id="profile-page">
+
+    <!-- Page-level messages: loading, profile not found, load error -->
+    <div id="profile-message" class="state-message" role="status" hidden></div>
+
+    <!-- ===== CARD 1: user details ===== -->
+    <section class="profile-card" aria-labelledby="profile-name">
+
+      <button type="button" id="edit-user-btn" class="icon-btn edit-btn owner-only"
+              aria-label="Edit profile" title="Edit profile">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+          <path d="m15 5 4 4" />
+        </svg>
+      </button>
+
+      <!-- View mode -->
+      <div id="user-view">
+        <div class="avatar-block">
+          <div class="avatar" id="avatar">
+            <img id="avatar-img" class="avatar-img" alt="Profile photo" hidden />
+            <svg id="avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
             </svg>
-        </button>
-        <!-- view mode -->
-         <div id="user-view">
-             <div class="avatar-block">
-                <div class="avatar" id="avatar">
-                   <img id="avatar-img" class="avatar-img" alt="Your profile photo" hidden/>
-                   <svg id="avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
-                         <circle cx="12" cy="8" r="4" />
-                         <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"/>
-                   </svg>
-                </div>
-                <div class="avatar-actions owner-only"  id="avatar-actions" hidden>
-                  <input type="file" id="avatar-input" class="visually-hidden"
-                   accept="image/png, image/jpeg, image/webp"
-                  />
-                  <label for="avatar-input" class="btn btn-secondary">Change photo</label>
-                  <button type="button" id="remove-photo" class="btn btn-ghost" hidden>Remove</button>
-                  <p id="avatar-error" class="field-error" role="alert" hidden></p>
-                </div>
-             </div>
-
-             <div class="profile-summary">
-                 <h1 id="profile-name">Full name</h1>
-                 <p id="profile-email" class="muted owner-only"></p>
-                  <span id="profile-role" class="badge hidden">Job Seeker</span>
-             </div>
-
-        </div>
-            
-           <!-- Edit Mode (Hidden by default) -->
-        <form id="user-form" class="hidden" novalidate>
-            <h2 id="user-heading">Edit personal details</h2>
-            <div class="form-grid">
-                <div class="field form-group">
-                    <label for="firstName">First Name</label>
-                    <input id="firstName" type="text" required />
-                     <small class="error-message"></small>
-                </div>
-                <div class="field form-group">
-                    <label for="lastName">Last Name</label>
-                    <input id="lastName" type="text" required />
-                    <small class="error-message"></small>
-                </div>
-                <div class="field form-group">
-                    <label for="username">Username</label>
-                    <input id="username" type="text"/>
-                    <small class="error-message"></small>
-                </div>
-                <div class="field form-group">
-                    <label for="email">Email</label>
-                    <input id="email" type="email"/>
-                     <small class="error-message"></small>
-                </div>
-            </div>
-            <p class="form-message" id="user-form-message" role="alert"></p>
-            <div class="form-actions">
-                <button type="button" id="cancel-user-btn" class="btn btn-ghost">Cancel</button>
-                <button type="submit" id="save-user-btn" class="btn btn-primary">Save</button>
-            </div>
-        </form>
-
-       </section>
-       
-       <!-- CARD 2: CANDIDATE PROFILE (Headline, Status, Summary) -->
-    <section class="panel" aria-labelledby="profile-heading">
-        <div class="section-header">
-            <h2 id="profile-heading">Candidate Profile</h2>
-            <button type="button" id="edit-profile-btn" class="icon-btn" aria-label="Edit candidate profile" title="Edit candidate profile">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-            </button>
-        </div>
-        <!-- View Mode -->
-        <div id="profile-view">
-            <!-- Empty state shown when headline, status, and summary are all null -->
-            <span id="profile-status-display" class="badge hidden"></span>
-            <p id="profile-empty-msg" class="muted">No candidate profile details added yet. Click the pencil icon to set your headline, status, and summary.</p>
-            <h3 id="profile-headline-display" class="headline hidden"></h3>
-            <div id="profile-summary-section" class="hidden">
-                <h4>About</h4>
-                <p id="profile-summary-display" class="bio-text"></p>
-            </div>
-        </div>
-        <!-- Edit Mode (Hidden by default) -->
-        <form id="profile-form" class="hidden" novalidate>
-            <div class="form-grid">
-                <div class="field">
-                    <label for="headline">Headline</label>
-                    <input id="headline" type="text" placeholder="e.g. Backend Java & Spring Boot Developer" maxlength="120" />
-                </div>
-                <div class="field">
-                    <label for="searchStatus">Job Search Status</label>
-                    <select id="searchStatus">
-                        <option value="">Select status...</option>
-                        <option value="ACTIVELY_LOOKING">Actively looking</option>
-                        <option value="OPEN_TO_OFFERS">Open to offers</option>
-                        <option value="NOT_LOOKING">Not looking</option>
-                    </select>
-                </div>
-                <div class="field field-full">
-                    <label for="summary">About / Summary</label>
-                    <textarea id="summary" rows="5" maxlength="500"></textarea>
-                    <p class="hint"><span id="summary-count">0</span>/500</p>
-                </div>
-            </div>
-            <p class="form-message" id="profile-form-message" role="alert"></p>
-            <div class="form-actions">
-                <button type="button" id="cancel-profile-btn" class="btn btn-ghost">Cancel</button>
-                <button type="submit" id="save-profile-btn" class="btn btn-primary">Save profile</button>
-            </div>
-        </form>
-    </section>
-    <!-- ===== Skills ===== -->
-<section class="panel" aria-labelledby="skills-heading">
-  <div class="panel-header">
-    <h2 id="skills-heading">Skills</h2>
-  </div>
-
-  <ul id="skills-list" class="chips" aria-label="Your skills"></ul>
-  <p id="skills-empty" class="empty-hint" hidden>No skills yet. Add the ones employers look for.</p>
-  <form id="skill-form" class="skill-add" novalidate>
-    <label for="skill-input" class="visually-hidden">Add a skill</label>
-    <input id="skill-input" type="text" list="skill-suggestions"
-           placeholder="e.g. Spring Boot" maxlength="40" autocomplete="off" />
-    <datalist id="skill-suggestions"></datalist>
-    <button type="submit" id="add-skill" class="btn btn-secondary" disabled>Add</button>
-  </form>
-  <p id="skill-error" class="field-error" role="alert"></p>
-</section>
-<!-- ===== Experience ===== -->
-<section class="panel" aria-labelledby="experience-heading">
-  <div class="panel-header">
-    <h2 id="experience-heading">Experience</h2>
-    <button type="button" id="add-experience" class="btn btn-secondary">+ Add</button>
-  </div>
-  <ul id="experience-list" class="entry-list">
-  </ul>
-  <p id="experience-empty" class="empty-hint" hidden>No experience added yet.</p>
-</section>
-
-<!-- ===== Education ===== -->
-<section class="panel" aria-labelledby="education-heading">
-  <div class="panel-header">
-    <h2 id="education-heading">Education</h2>
-    <button type="button" id="add-education" class="btn btn-secondary">+ Add</button>
-  </div>
-
-  <ul id="education-list" class="entry-list"></ul>
-  <p id="education-empty" class="empty-hint" hidden>No education added yet.</p>
-</section>
-
-<!-- ===== Experience dialog ===== -->
-<dialog id="experience-dialog" class="dialog dialog-wide" aria-labelledby="experience-dialog-title">
-  <h2 id="experience-dialog-title">Add experience</h2>
-  <form id="experience-form" novalidate>
-    <input type="hidden" name="id" />
-    <div class="form-grid">
-      <div class="field">
-        <label for="exp-title">Job title</label>
-        <input id="exp-title" name="title" type="text" required />
-        <small class="error-message"></small>
-      </div>
-      <div class="field">
-        <label for="exp-company">Company</label>
-        <input id="exp-company" name="company" type="text" required />
-        <small class="error-message"></small>
-      </div>
-      <div class="field">
-        <label for="exp-location">Location</label>
-        <input id="exp-location" name="location" type="text" />
-        <small class="error-message"></small>
-      </div>
-      <div class="field checkbox-field">
-        <label class="checkbox-row">
-          <input id="exp-current" name="current" type="checkbox" />
-          I currently work here
-        </label>
-      </div>
-      <div class="field">
-        <label for="exp-start">Start</label>
-        <input id="exp-start" name="startDate" type="date" required />
-       <small class="error-message"></small>
-      </div>
-      <div class="field">
-        <label for="exp-end">End</label>
-        <input id="exp-end" name="endDate" type="date" />
-        <small class="error-message"></small>
-      </div>
-      <div class="field field-full">
-        <label for="exp-desc">Description</label>
-        <textarea id="exp-desc" name="description" rows="4" maxlength="500"></textarea>
-        <small class="error-message"></small>
-      </div>
-    </div>
-    <p class="form-status" role="status"></p>
-    <div class="form-actions">
-      <button type="button"  class="btn btn-ghost" data-close>Cancel</button>
-      <button type="submit" id="save-experience-btn" class="btn btn-primary">Save</button>
-    </div>
-  </form>
-  <p id="experience-error" class="field-error" role="alert"></p>
-</dialog>
-
-<!-- ===== Education dialog ===== -->
-<dialog id="education-dialog" class="dialog dialog-wide" aria-labelledby="education-dialog-title">
-  <h2 id="education-dialog-title">Add education</h2>
-  <form id="education-form" novalidate>
-    <input type="hidden" name="id" />
-    <div class="form-grid">
-      <div class="field field-full">
-        <label for="edu-school">School</label>
-        <input id="edu-school" name="school" type="text" required />
-        <small class="field-error"></small>
-      </div>
-      <div class="field">
-        <label for="edu-degree">Degree</label>
-        <input id="edu-degree" name="degree" type="text" placeholder="e.g. BSc" required />
-        <small class="field-error"></small>
-      </div>
-      <div class="field">
-        <label for="edu-field">Field of study</label>
-        <input id="edu-field" name="fieldOfStudy" type="text" />
-        <small class="field-error"></small>
-      </div>
-      <div class="field">
-        <label for="edu-start">Start</label>
-        <input id="edu-start" name="startDate" type="date" required />
-        <small class="field-error"></small>
-      </div>
-      <div class="field">
-        <label for="edu-end">End (or expected)</label>
-        <input id="edu-end" name="endDate" type="date" />
-        <small class="field-error"></small>
-      </div>
-    </div>
-    <p class="form-status" role="status"></p>
-    <div class="form-actions">
-      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
-      <button type="submit" id="save-education-btn" class="btn btn-primary">Save</button>
-    </div>
-    <p id="education-error" class="field-error" role="alert"></p>
-  </form>
-</dialog>
-
-<!-- account? -->
-       <section class="panel panel-danger" aria-labelledby="account-heading">
-         <h2 id="account-heading">Account</h2>
-         <div class="account-row">
-             <div>
-                <h3>Log out</h3>
-                <p class="muted">Sign out on this device.</p>
-             </div>
-             <button type="button" id="logout-btn" class="btn btn-secondary">Log out</button>
-         </div>
-         <div class="account-row">
-             <div>
-                 <h3>Delete account</h3>
-                 <p class="muted">This permanently removes your account and cannot be undone</p>
-             </div>
-             <button type="button" id="delete-btn" class="btn btn-danger">Delete account</button>
-         </div>
-       </section>
-       <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title">
-          <h2 id="delete-title">Delete your account?</h2>
-          <p id="delete-body">All your data will be removed. This action cannot be undone.</p>
-          <div class="form-actions">
-              <button type="button" id="cancel-delete" class="btn btn-ghost">Cancel</button>
-              <button type="button" id="confirm-delete">Yes,delete</button>
           </div>
-          <p id="delete-dialog-error" class="field-error" role="alert">pppp</p>
-       </dialog>
-    </main>
-    <script type="module" src="../utils/utils.js"></script>
-    <script type="module" src="profile.js"></script>
+
+          <div class="avatar-actions owner-only" id="avatar-actions" hidden>
+            <input type="file" id="avatar-input" class="visually-hidden"
+                   accept="image/png, image/jpeg, image/webp" />
+            <label for="avatar-input" class="btn btn-secondary">Change photo</label>
+            <button type="button" id="remove-photo" class="btn btn-ghost" hidden>Remove</button>
+            <p id="avatar-error" class="field-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="profile-summary">
+          <h1 id="profile-name">Full name</h1>
+          <p id="profile-email" class="muted owner-only"></p>
+          <span id="profile-role" class="badge" hidden>Job Seeker</span>
+        </div>
+      </div>
+
+      <!-- Edit mode (hidden by default) -->
+      <form id="user-form" hidden novalidate>
+        <h2 id="user-heading">Edit personal details</h2>
+        <div class="form-grid">
+          <div class="field form-group">
+            <label for="firstName">First name</label>
+            <input id="firstName" type="text" autocomplete="given-name" required />
+            <p class="field-error"></p>
+          </div>
+          <div class="field form-group">
+            <label for="lastName">Last name</label>
+            <input id="lastName" type="text" autocomplete="family-name" required />
+            <p class="field-error"></p>
+          </div>
+          <div class="field form-group">
+            <label for="username">Username</label>
+            <input id="username" type="text" autocomplete="username" />
+            <p class="field-error"></p>
+          </div>
+          <div class="field form-group">
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" />
+            <p class="field-error"></p>
+          </div>
+        </div>
+        <p class="form-message" id="user-form-message" role="alert"></p>
+        <div class="form-actions">
+          <button type="button" id="cancel-user-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="save-user-btn" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+
+    </section>
+
+    <!-- ===== CARD 2: candidate profile (headline, status, summary) ===== -->
+    <section class="panel" aria-labelledby="profile-heading">
+      <div class="panel-header">
+        <h2 id="profile-heading">Candidate profile</h2>
+        <button type="button" id="edit-profile-btn" class="icon-btn owner-only"
+                aria-label="Edit candidate profile" title="Edit candidate profile">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+            <path d="m15 5 4 4" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- View mode -->
+      <div id="profile-view">
+        <span id="profile-status-display" class="badge" hidden></span>
+        <p id="profile-empty-msg" class="muted owner-only">
+          No candidate profile details added yet. Click the pencil icon to set your headline, status, and summary.
+        </p>
+        <p id="profile-headline-display" class="headline" hidden></p>
+        <div id="profile-summary-section" hidden>
+          <h3>About</h3>
+          <p id="profile-summary-display" class="bio-text"></p>
+        </div>
+      </div>
+
+      <!-- Edit mode (hidden by default) -->
+      <form id="profile-form" hidden novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="headline">Headline</label>
+            <input id="headline" type="text" maxlength="120"
+                   placeholder="e.g. Backend Java &amp; Spring Boot Developer" />
+          </div>
+          <div class="field">
+            <label for="searchStatus">Job search status</label>
+            <select id="searchStatus">
+              <option value="">Select status...</option>
+              <option value="ACTIVELY_LOOKING">Actively looking</option>
+              <option value="OPEN_TO_OFFERS">Open to offers</option>
+              <option value="NOT_LOOKING">Not looking</option>
+            </select>
+          </div>
+          <div class="field field-full">
+            <label for="summary">About / Summary</label>
+            <textarea id="summary" rows="5" maxlength="500"></textarea>
+            <p class="hint"><span id="summary-count">0</span>/500</p>
+          </div>
+        </div>
+        <p class="form-message" id="profile-form-message" role="alert"></p>
+        <div class="form-actions">
+          <button type="button" id="cancel-profile-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="save-profile-btn" class="btn btn-primary">Save profile</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Skills ===== -->
+    <section class="panel" aria-labelledby="skills-heading">
+      <div class="panel-header">
+        <h2 id="skills-heading">Skills</h2>
+      </div>
+
+      <ul id="skills-list" class="chips" aria-label="Skills"></ul>
+      <p id="skills-empty" class="empty-hint owner-only" hidden>No skills yet. Add the ones employers look for.</p>
+
+      <form id="skill-form" class="skill-add owner-only" novalidate>
+        <label for="skill-input" class="visually-hidden">Add a skill</label>
+        <input id="skill-input" type="text" list="skill-suggestions"
+               placeholder="e.g. Spring Boot" maxlength="40" autocomplete="off" />
+        <datalist id="skill-suggestions"></datalist>
+        <button type="submit" id="add-skill" class="btn btn-secondary" disabled>Add</button>
+      </form>
+      <p id="skill-error" class="field-error owner-only" role="alert"></p>
+    </section>
+
+    <!-- ===== Experience ===== -->
+    <section class="panel" aria-labelledby="experience-heading">
+      <div class="panel-header">
+        <h2 id="experience-heading">Experience</h2>
+        <button type="button" id="add-experience" class="btn btn-secondary owner-only">+ Add</button>
+      </div>
+      <ul id="experience-list" class="entry-list"></ul>
+      <p id="experience-empty" class="empty-hint" hidden>No experience added yet.</p>
+    </section>
+
+    <!-- ===== Education ===== -->
+    <section class="panel" aria-labelledby="education-heading">
+      <div class="panel-header">
+        <h2 id="education-heading">Education</h2>
+        <button type="button" id="add-education" class="btn btn-secondary owner-only">+ Add</button>
+      </div>
+      <ul id="education-list" class="entry-list"></ul>
+      <p id="education-empty" class="empty-hint" hidden>No education added yet.</p>
+    </section>
+
+    <!-- ===== Account ===== -->
+    <section class="panel panel-danger owner-only" aria-labelledby="account-heading">
+      <h2 id="account-heading">Account</h2>
+      <div class="account-row">
+        <div>
+          <h3>Log out</h3>
+          <p class="muted">Sign out on this device.</p>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-secondary">Log out</button>
+      </div>
+      <div class="account-row">
+        <div>
+          <h3>Delete account</h3>
+          <p class="muted">This permanently removes your account and cannot be undone.</p>
+        </div>
+        <button type="button" id="delete-btn" class="btn btn-danger">Delete account</button>
+      </div>
+    </section>
+
+    <!-- ===== Card template for experience and education entries ===== -->
+    <template id="entry-template">
+      <li class="entry">
+        <div class="entry-icon" aria-hidden="true"></div>
+        <div class="entry-body">
+          <h3 class="entry-title"></h3>
+          <p class="entry-meta"></p>
+          <p class="entry-dates"></p>
+          <p class="entry-desc"></p>
+        </div>
+        <div class="entry-actions owner-only">
+          <button type="button" class="btn btn-ghost" data-action="edit">Edit</button>
+          <button type="button" class="btn btn-ghost" data-action="delete">Delete</button>
+        </div>
+      </li>
+    </template>
+
+    <!-- ===== Experience dialog ===== -->
+    <dialog id="experience-dialog" class="dialog dialog-wide" aria-labelledby="experience-dialog-title">
+      <h2 id="experience-dialog-title">Add experience</h2>
+      <form id="experience-form" novalidate>
+        <input type="hidden" name="id" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="exp-title">Job title</label>
+            <input id="exp-title" name="title" type="text" required />
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="exp-company">Company</label>
+            <input id="exp-company" name="company" type="text" required />
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="exp-location">Location</label>
+            <input id="exp-location" name="location" type="text" />
+            <p class="field-error"></p>
+          </div>
+          <div class="field checkbox-field">
+            <label class="checkbox-row">
+              <input id="exp-current" name="current" type="checkbox" />
+              I currently work here
+            </label>
+          </div>
+          <div class="field">
+            <label for="exp-start">Start</label>
+            <input id="exp-start" name="startDate" type="date" required />
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="exp-end">End</label>
+            <input id="exp-end" name="endDate" type="date" />
+            <p class="field-error"></p>
+          </div>
+          <div class="field field-full">
+            <label for="exp-desc">Description</label>
+            <textarea id="exp-desc" name="description" rows="4" maxlength="500"></textarea>
+            <p class="field-error"></p>
+          </div>
+        </div>
+        <p id="experience-error" class="form-message" role="alert"></p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+          <button type="submit" id="save-experience-btn" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ===== Education dialog ===== -->
+    <dialog id="education-dialog" class="dialog dialog-wide" aria-labelledby="education-dialog-title">
+      <h2 id="education-dialog-title">Add education</h2>
+      <form id="education-form" novalidate>
+        <input type="hidden" name="id" />
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="edu-school">School</label>
+            <input id="edu-school" name="school" type="text" required />
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="edu-degree">Degree</label>
+            <input id="edu-degree" name="degree" type="text" placeholder="e.g. BSc" required />
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="edu-field">Field of study</label>
+            <input id="edu-field" name="fieldOfStudy" type="text" />
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="edu-start">Start</label>
+            <input id="edu-start" name="startDate" type="date" required />
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="edu-end">End (or expected)</label>
+            <input id="edu-end" name="endDate" type="date" />
+            <p class="field-error"></p>
+          </div>
+        </div>
+        <p id="education-error" class="form-message" role="alert"></p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+          <button type="submit" id="save-education-btn" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ===== Delete account dialog ===== -->
+    <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title">
+      <h2 id="delete-title">Delete your account?</h2>
+      <p id="delete-body">All your data will be removed. This action cannot be undone.</p>
+      <p id="delete-dialog-error" class="form-message" role="alert"></p>
+      <div class="form-actions">
+        <button type="button" id="cancel-delete" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirm-delete" class="btn btn-danger">Yes, delete</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <script type="module" src="../utils/utils.js"></script>
+  <script type="module" src="profile.js"></script>
 </body>
 </html>

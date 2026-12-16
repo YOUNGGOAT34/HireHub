@@ -14,6 +14,14 @@
     --avatar-fg: #667eea;
 }
 
+[hidden] { display: none !important; }
+
+.field-error { display: block; }
+.field-error:empty,
+.form-message:empty { display: none; }
+
+.is-visitor .owner-only,
+.is-visitor .chip-remove { display: none !important; }
 * {
     box-sizing: border-box;
     margin: 0;
