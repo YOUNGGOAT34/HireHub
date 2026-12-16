@@ -35,19 +35,18 @@ public class CandidateProfileService {
     }
     //profile
     @Transactional
-    public FullProfileResponse getFullProfileByUserId() {
-        Long currentUserId=securityUtils.getCurrentUser().id();
-        ProfileSummaryResponse summary=getMyProfile(currentUserId);
-        List<SkillResponse> skills=candidateProfileRepository.getUserSkills(currentUserId);
-        List<ExperienceSummaryResponse> experience=experienceRepository.getExperienceSummariesForProfile(currentUserId);
-        List<EducationSummaryResponse> education=educationRepository.getProfileEducation(currentUserId);
+    public FullProfileResponse getFullProfileByUserId(Long userId) {
+        ProfileSummaryResponse summary=getMyProfile(userId);
+        List<SkillResponse> skills=candidateProfileRepository.getUserSkills(userId);
+        List<ExperienceSummaryResponse> experience=experienceRepository.getExperienceSummariesForProfile(userId);
+        List<EducationSummaryResponse> education=educationRepository.getProfileEducation(userId);
         return new FullProfileResponse(
                 summary,skills,experience,education
         );
     }
     @Transactional
     public void updateMainProfile(ProfileSummaryUpdateRequest request) {
-        Long loggedInUserId = securityUtils.getCurrentUser().id();
+        Long loggedInUserId = getCurrentUserId();
         int updatedRows=candidateProfileRepository.updateProfile(
                                    loggedInUserId,
                                    request.headline(),
@@ -72,5 +71,11 @@ public class CandidateProfileService {
     public ProfileSummaryResponse getMyProfile(Long currentUserId) {
         return  candidateProfileRepository.getProfileSummary(currentUserId).
                     orElseThrow(()->new ResourceNotFoundException("user",currentUserId));
+
+
+    }
+
+    public Long getCurrentUserId(){
+         return securityUtils.getCurrentUser().id();
     }
 }

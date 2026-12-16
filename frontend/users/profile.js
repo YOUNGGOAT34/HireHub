@@ -186,7 +186,6 @@ summaryInput?.addEventListener("input",()=>{
         summaryCountEl.textContent=summaryInput.value.length
 })
 
-
 profileForm?.addEventListener("submit",async (event)=>{
        event.preventDefault()
        const payload={

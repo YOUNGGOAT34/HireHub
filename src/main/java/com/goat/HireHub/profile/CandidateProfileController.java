@@ -22,14 +22,15 @@ public class CandidateProfileController {
          this.candidateProfileService=candidateProfileService;
         this.experienceService = experienceService;
     }
-//    @GetMapping("/{id}/profile")
-//    public ResponseEntity<FullProfileResponse> getPublicProfile(
-//            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
-//        return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId(id));
-//    }
+    @GetMapping("/{id}/profile")
+    public ResponseEntity<FullProfileResponse> getPublicProfile(
+            @PathVariable @Positive(message = "Id must be greater than zero") Long id) {
+        return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId(id));
+    }
     @GetMapping("/me/profile")
      public ResponseEntity<FullProfileResponse> getMyProfile(){
-             return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId());
+             Long currentUserId=candidateProfileService.getCurrentUserId();
+             return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId(currentUserId));
     }
 
     @GetMapping("/profile/experience/{experienceId}/description")
