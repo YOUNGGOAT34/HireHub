@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="profile.css">
 </head>
 <body>
-    <main class="profile-page">
+    <main class="profile-page" id="profile-page">
         <!-- CARD1: user details -->
        <section class="profile-card" aria-label="profile-name">
         <button type="button" id="edit-user-btn" class="icon-btn edit-btn" aria-label="Edit profile" title="Edit profile">
@@ -29,7 +29,7 @@
                          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"/>
                    </svg>
                 </div>
-                <div class="avatar-actions"  id="avatar-actions" hidden>
+                <div class="avatar-actions owner-only"  id="avatar-actions" hidden>
                   <input type="file" id="avatar-input" class="visually-hidden"
                    accept="image/png, image/jpeg, image/webp"
                   />
@@ -41,6 +41,7 @@
 
              <div class="profile-summary">
                  <h1 id="profile-name">Full name</h1>
+                 <p id="profile-email" class="muted owner-only"></p>
                   <span id="profile-role" class="badge hidden">Job Seeker</span>
              </div>
 

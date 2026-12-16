@@ -20,6 +20,7 @@ const cancelUserBtn=document.getElementById("cancel-user-btn")
 const avatarActions=document.getElementById("avatar-actions")
 
 const profileNameEl=document.getElementById("profile-name")
+const profileEmailEl=document.getElementById("profile-email")
 const firstNameInput=document.getElementById("firstName")
 const lastNameInput=document.getElementById("lastName")
 const usernameInput=document.getElementById("username")
@@ -64,6 +65,7 @@ const refreshSaveBtn=setupFormValidation(
 function renderUserCard(data){
        const fullName=[data.firstName,data.lastName].filter(Boolean).join(" ") || data.username
        profileNameEl.textContent=fullName
+       profileEmailEl.textContent=data.email ?? ""
        firstNameInput.value= data.firstName ?? ""
        lastNameInput.value=data.lastName ?? ""
        usernameInput.value=data.username ?? ""
@@ -102,7 +104,6 @@ function renderProfileCard(data){
 }
 //personal details section
 editUserBtn.addEventListener(("click"),()=>{
-        userView.classList.remove("hidden") 
         userForm.classList.remove("hidden")
         editUserBtn.classList.add("hidden")
         firstNameInput.focus()
@@ -116,7 +117,8 @@ cancelUserBtn.addEventListener(("click"),()=>{
         if(avatarActions){
              avatarActions.hidden=true
         }
-        if(currentData) renderUserCard(currentData)
+  
+        if(currentData.summary) renderUserCard(currentData.summary)
 })
 userForm?.addEventListener("submit",async (e)=>{
        e.preventDefault()
