@@ -266,7 +266,7 @@ function createChip(skill){
          const button=document.createElement("button")
          button.type="button"
          button.className="chip-remove"
-         button.setAttribute("aria-label",`Remove ${skill.name}`)
+         button.setAttribute("aria-label",`Remove ${skill.skillName}`)
          button.textContent='×'
          li.append(span,button)
          return li
@@ -284,8 +284,12 @@ skillInput?.addEventListener("focus",()=>{
 })
 skillForm?.addEventListener("submit",async (event)=>{
         event.preventDefault()
-        const skillName=skillInput.value
+        const skillName=skillInput.value.trim()
         if(!skillName) return
+        if(currentData.skills.some(s=>skillName.toLowerCas()===skillName.toLowerCase())){
+              setFormMessage(skillError,"You already added this skill.","error")
+              return
+        }
         addSkillBtn.disabled=true
         try{
             const response=await api.post("/users/me/skills",
