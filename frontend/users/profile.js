@@ -323,7 +323,7 @@ const experienceEndDateInput=document.getElementById("exp-end")
 const experienceDescriptionInput=document.getElementById("exp-desc")
 const experienceError=document.getElementById("experience-error")
 const refreshSaveExperienceBtn=setupFormValidation(
-     userForm,saveExperienceBtn,[
+     experienceForm,saveExperienceBtn,[
           {input:jobTitleInput,validate:(el,silent)=>validateName(el,"Job title",silent)},
           {input:companyInput,validate:(el,silent)=>validateName(el,"Company name",silent)},
           {input:locationInput,validate:(el,silent)=>validateName(el,"location",silent)},
@@ -392,7 +392,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
                                 //the list that contained this experience
                                 const li=button.closest("li.entry")
                                 li.remove()
-                                 emptyExperience.hidden=!currentData.experience.length===0  
+                                 emptyExperience.hidden=currentData.experience.length!==0  
                         }
                      }
                 )
@@ -659,14 +659,12 @@ logoutBtn?.addEventListener("click",()=>{
        window.location.href="../auth/index.html"
 })
 let onConfirmDelete=null
+const deleteTitle=document.getElementById("delete-title")
+const deleteMessage=document.getElementById("delete-body")
 function openDeleteDialog({title,message,onConfirm}){
      onConfirmDelete=onConfirm
-     if(title && message){
-          const deleteTitle=document.getElementById("delete-title")
-          const deleteMessage=document.getElementById("delete-body")
-          deleteTitle.textContent=title
-          deleteMessage.textContent=message
-     }
+     deleteTitle.textContent=title ?? "Delete your account?"
+     deleteMessage.textContent=message ?? "All your data will be removed. This action cannot be undone."
      deleteDialogError.textContent=""
      deleteDialog.showModal()
 }
