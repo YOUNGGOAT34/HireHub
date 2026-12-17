@@ -437,14 +437,10 @@ experienceForm.addEventListener("submit",async (event)=>{
                  payload,
                 {auth:true})
 
-                currentData={
-                      ...currentData,
-                      experience:[
-                             ...(currentData.experience ?? []),
-                             payload
-                      ]
-                }
-
+          
+                currentData.experience=currentData.experience.map((item)=>
+                item.experienceId===editingExperience ?{...item,...payload}:item)
+               
                 const oldCard=experienceList.querySelector(`li[data-experience-id="${editingExperience}"]`)
                 oldCard.replaceWith(createExperienceCard({experienceId:editingExperience,...payload}))
                 
@@ -585,13 +581,8 @@ educationForm?.addEventListener("submit",async (event)=>{
                         payload,
                         {auth:true}
                       )
-                      currentData={
-                            ...currentData,
-                            education:[
-                                   ...(currentData.education || []),
-                                   payload
-                            ]
-                      }
+               currentData.education=currentData.education.map((item)=>item.educationId===editingEducation?{...item,...payload}:item)
+               console.log(currentData)
                   const oldCard=educationList?.querySelector(`[data-education-id="${editingEducation}"]`)
                   oldCard.replaceWith(createEducationCard({educationId:editingEducation,...payload}))
                  }else{
