@@ -96,31 +96,26 @@ function renderUserCard(data){
        emailInput.value=data.email ?? ""
 }
 function renderProfileCard(data){
-      
+       
        const hasHeadline=Boolean(data.headline?.trim())
        const hasStatus=Boolean(data.searchStatus?.trim())
        const hasSummary=Boolean(data.summary?.trim())
        const hasAnyProfile=hasHeadline || hasSummary
-       emptyMessageEl.classList.toggle("hidden",hasAnyProfile)
-        
+       emptyMessageEl.hidden=hasAnyProfile
+       profileView.hidden=false
        if(hasStatus){
             statusDisplayEl.textContent=STATUS_LABELS[data.searchStatus]
-            statusDisplayEl.classList.remove("hidden")
-       }else{
-             statusDisplayEl.classList.add("hidden")
+            statusDisplayEl.hidden=false
        }
 
       if(hasHeadline){
          headlineDisplayEl.textContent=data.headline
-         headlineDisplayEl.classList.remove("hidden")
-      }else{
-          headlineDisplayEl.classList.add("hidden")
+         headlineDisplayEl.hidden=false
       }
+
       if(hasSummary){
          summaryDisplayEl.textContent=data.summary
-         summarySectionEl.classList.remove("hidden")
-      }else{
-          summarySectionEl.classList.add("hidden")
+         summarySectionEl.hidden=false
       }
       headlineInput.value=data.headline ?? ""
       summaryInput.value=data.summary ?? ""
@@ -250,9 +245,8 @@ function renderSkillsCard(skills){
             emptySkillEl.hidden=true
         }
        
-        skills.forEach((skill)=>{
-              skillList.append(createChip(skill))
-        })
+      skillList.replaceChildren(...skills.map(createChip))
+        
   
 }
 
@@ -286,7 +280,7 @@ skillForm?.addEventListener("submit",async (event)=>{
         event.preventDefault()
         const skillName=skillInput.value.trim()
         if(!skillName) return
-        if(currentData.skills.some(s=>skillName.toLowerCas()===skillName.toLowerCase())){
+        if(currentData.skills.some(s=>s.skillName.toLowerCase()===skillName.toLowerCase())){
               setFormMessage(skillError,"You already added this skill.","error")
               return
         }
@@ -314,7 +308,7 @@ skillForm?.addEventListener("submit",async (event)=>{
 
 //experience
 const experienceDialog=document.getElementById("experience-dialog")
- const emptyExperience=document.getElementById("experience-empty")
+const emptyExperience=document.getElementById("experience-empty")
 const addExperienceBtn=document.getElementById("add-experience")
 const experienceForm=document.getElementById("experience-form")
 const isCurrentExperienceInput=document.getElementById("exp-current")
@@ -336,8 +330,10 @@ const refreshSaveExperienceBtn=setupFormValidation(
           {input:experienceDescriptionInput,validate:(el,silent)=>validateName(el,"description",silent)}
      ]  
 );
- isCurrentExperienceInput.addEventListener("click",()=>{
-        experienceEndDateInput.disabled=isCurrentExperienceInput.checked     
+ isCurrentExperienceInput.addEventListener("change",()=>{
+        experienceEndDateInput.disabled=isCurrentExperienceInput.checked   
+        if(isCurrentExperienceInput.checked) experienceEndDateInput.value="" 
+        refreshSaveExperienceBtn() 
  })
 
 
@@ -359,29 +355,34 @@ const refreshSaveExperienceBtn=setupFormValidation(
 
  let editingExperience=null
  const experienceList=document.getElementById("experience-list")
+ const experienceDialogTitle=document.getElementById("experience-dialog-title")
  experienceList?.addEventListener("click",async (event)=>{
            const button=event.target.closest("button[data-action]")
            if(!button) return
             const experienceId=Number(button.dataset.experienceId)
             const experience=currentData.experience.find(exp=>exp.experienceId===Number(experienceId))
            if(button.dataset.action=="edit"){
+
                editingExperience=experienceId
                 button.disabled=true
-                jobTitleInput.value=experience.jobTitle
-                companyInput.value=experience.companyName
-                locationInput.value=experience.location
+                jobTitleInput.value=experience.jobTitle ?? ""
+                companyInput.value=experience.companyName ?? ""
+                locationInput.value=experience.location ?? ""
                 experienceEndDateInput.disabled=Boolean(experience.isCurrent)
-                experienceStartDateInput.value=experience.startDate
+                experienceStartDateInput.value=experience.startDate ?? ""
                 experienceEndDateInput.value=experience.isCurrent? "":experience.endDate
                 isCurrentExperienceInput.checked=Boolean(experience.isCurrent)
+                experienceDialogTitle.textContent="Edit experience"
+                experienceDescriptionInput.disabled=true
+                experienceDialog.showModal()
                 try{
                     const data=await api.get(`/users/profile/experience/${experienceId}/description`,{auth:true})
                     experienceDescriptionInput.value=data
+                    experienceDescriptionInput.disabled=false
                 }catch(error){
                      setFormMessage(experienceError,error.message,"error") 
                 }
-                
-                experienceDialog.showModal()
+
                 button.disabled=false
            }
 
@@ -417,11 +418,11 @@ const refreshSaveExperienceBtn=setupFormValidation(
 experienceForm.addEventListener("submit",async (event)=>{
        event.preventDefault()
        const formData=new FormData(experienceForm)
-       const title=formData.get("title")
-       const company=formData.get("company")
-       const location=formData.get("location")
-       const startDate=formData.get("startDate")
-       const endDate=formData.get("endDate")
+       const title=formData.get("title") || null
+       const company=formData.get("company") || null
+       const location=formData.get("location") || null
+       const startDate=formData.get("startDate") || null
+       const endDate=formData.get("endDate") || null
        const description=formData.get("description")
        experienceError.textContent=""
        try{
@@ -531,13 +532,14 @@ addEducationBtn?.addEventListener("click",()=>{
 
 
 let editingEducation=null
+const educationDialogTitle=document.getElementById("education-dialog-title")
 educationList?.addEventListener("click",(event)=>{
         const button=event.target.closest("[data-action]")
         if(!button) return
         const educationId=Number(button.dataset.educationId)
         const education=currentData.education.find((edu)=>edu.educationId===educationId)
         
-        if(button.dataset.action=="edit"){
+        if(button.dataset.action==="edit"){
            
                editingEducation=educationId
                insitutionNameInput.value=education.institutionName ?? ""
@@ -545,8 +547,10 @@ educationList?.addEventListener("click",(event)=>{
                fieldOfStudyInput.value=education.fieldOfStudy ?? ""
                educationStartDateInput.value=education.startDate ?? null
                educationEndDateInput.value=education.endDate ?? ""
+               educationDialogTitle.textContent="Edit Education"
+               refreshSaveEducationBtn()
                educationDialog.showModal()
-        }else{
+        }else if(button.dataset.action==="delete"){
               
                openDeleteDialog(
                       {
@@ -573,8 +577,8 @@ educationForm?.addEventListener("submit",async (event)=>{
                  institutionName:(formData.get("school").trim() || ""),
                  degreeType:(formData.get("degree").trim() || ""),
                  fieldOfStudy:(formData.get("fieldOfStudy").trim() || ""),
-                 startDate:(formData.get("startDate")),
-                 endDate:(formData.get("endDate"))
+                 startDate:(formData.get("startDate") || null),
+                 endDate:(formData.get("endDate") ||null)
          }
 
              try{
@@ -586,7 +590,6 @@ educationForm?.addEventListener("submit",async (event)=>{
                         {auth:true}
                       )
                currentData.education=currentData.education.map((item)=>item.educationId===editingEducation?{...item,...payload}:item)
-               console.log(currentData)
                   const oldCard=educationList?.querySelector(`[data-education-id="${editingEducation}"]`)
                   oldCard.replaceWith(createEducationCard({educationId:editingEducation,...payload}))
                  }else{
@@ -636,7 +639,7 @@ educationDialog?.querySelector("[data-close]")?.addEventListener("click",()=>{
               startDate:education.startDate,
               endDate:education.endDate,
               isCurrent:education.isCurrent,
-              ariaSubject: `${education.degree || education.fieldOfStudy} at ${education.institutionName}`,
+              ariaSubject: `${education.degreeType || education.fieldOfStudy} at ${education.institutionName}`,
               showExpected:true
        })
     li.dataset.educationId = education.educationId;
@@ -737,15 +740,15 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
        editBtn.setAttribute("aria-label",`Edit ${ariaSubject}`)
        editBtn.textContent="Edit"
        //delete button
-       const deleteBtn=document.createElement("button")
-       deleteBtn.className="btn"
-       deleteBtn.classList.add("btn-ghost")
-       deleteBtn.setAttribute("data-action","delete")
-       deleteBtn.textContent="Delete"
-       deleteBtn.setAttribute("aria-label",`Delete ${ariaSubject}`)
+       const deleteEntryBtn=document.createElement("button")
+       deleteEntryBtn.className="btn"
+       deleteEntryBtn.classList.add("btn-ghost")
+       deleteEntryBtn.setAttribute("data-action","delete")
+       deleteEntryBtn.textContent="Delete"
+       deleteEntryBtn.setAttribute("aria-label",`Delete ${ariaSubject}`)
         
        bodyDiv.append(titleEl,metaEl,periodEl)
-       actionsDiv.append(editBtn,deleteBtn)
+       actionsDiv.append(editBtn,deleteEntryBtn)
        li.append(iconDiv,bodyDiv,actionsDiv)
        return li
  }
