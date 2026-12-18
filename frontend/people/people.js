@@ -109,7 +109,6 @@ import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
             const users=data.content ?? []
             renderUsers(users)
             nextPage=data.number+1
-            console.log(nextPage)
             if(data.last){
                  loadMoreBtn.hidden=true
             }else{
