@@ -1,5 +1,4 @@
 package com.goat.HireHub.user;
-import com.goat.HireHub.user.dto.UserProfileResponse;
 import com.goat.HireHub.user.dto.UserSummary;
 import com.goat.HireHub.security.dto.AuthenticatedUser;
 import com.goat.HireHub.user.dto.UserResponse;
@@ -30,11 +29,16 @@ public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificati
 
     @Query(
             value = """
-                      SELECT new com.goat.HireHub.user.dto.UserResponse(u.id,u.firstName,u.lastName,u.username)
+                      SELECT u.id AS id,
+                             u.firstName AS firstName,
+                             u.lastName AS lastName,
+                             p.searchStatus AS searchStatus,
+                             p.headline
                       FROM User u
+                      JOIN CandidateProfile p ON p.id=u.id
                     """
     )
-    Slice<UserResponse> findAllUsers(Pageable pageable);
+    Slice<UserSummary> findAllUsers(Pageable pageable);
     @Query(
             value= """
                      SELECT new com.goat.HireHub.user.dto.UserResponse(u.id,u.firstName,u.lastName,u.username)
@@ -123,5 +127,6 @@ public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificati
                        @Param("username")String username,
                        @Param("passwordHash")String passwordHash
                        );
+
 
 }

@@ -2,6 +2,7 @@ package com.goat.HireHub.config;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,8 +44,7 @@ public class DataSeeder implements CommandLineRunner {
     };
 
     // Plain requirement sentences per role. Keys must match TITLES exactly.
-    // These are only text for the job_requirements table; nothing here is inserted
-    // into skills or job_skills.
+    // These are only text for the job_requirements table.
     private static final Map<String, List<String>> QUALIFICATIONS_BY_ROLE = Map.ofEntries(
             Map.entry("Software Engineer", List.of("3+ years building backend services in Java and Spring Boot", "Strong SQL skills with PostgreSQL", "Experience designing and consuming REST APIs", "Comfortable working with Docker and Git")),
             Map.entry("Backend Developer", List.of("Experience building microservices with Java and Spring Boot", "Solid knowledge of PostgreSQL and Redis", "Experience with REST API design", "Familiarity with message brokers such as Kafka")),
@@ -81,6 +81,26 @@ public class DataSeeder implements CommandLineRunner {
             Map.entry("Project Manager", List.of("PMP certification", "Experience with Confluence"))
     );
 
+    // Skill names per role (each max 50 chars, each list has at least 5 entries
+    // because every job gets 3 to 5 of them). Keys must match TITLES exactly.
+    private static final Map<String, List<String>> SKILLS_BY_ROLE = Map.ofEntries(
+            Map.entry("Software Engineer", List.of("Java", "Spring Boot", "PostgreSQL", "REST APIs", "Docker", "Git")),
+            Map.entry("Backend Developer", List.of("Java", "Spring Boot", "PostgreSQL", "Redis", "REST APIs", "Kafka", "Microservices")),
+            Map.entry("Frontend Developer", List.of("JavaScript", "TypeScript", "React", "HTML", "CSS", "Git", "Tailwind CSS")),
+            Map.entry("Data Analyst", List.of("SQL", "Tableau", "Power BI", "Excel", "Python", "Data Warehousing")),
+            Map.entry("Data Scientist", List.of("Python", "Pandas", "NumPy", "Machine Learning", "Statistics", "SQL", "TensorFlow")),
+            Map.entry("DevOps Engineer", List.of("Docker", "Kubernetes", "AWS", "Terraform", "CI/CD", "Jenkins", "Ansible")),
+            Map.entry("Product Manager", List.of("Product Roadmapping", "Agile", "Stakeholder Management", "A/B Testing", "Figma", "Data Analysis")),
+            Map.entry("QA Engineer", List.of("Selenium", "Postman", "JUnit", "Jira", "Cypress", "Test Automation")),
+            Map.entry("UI/UX Designer", List.of("Figma", "Wireframing", "Prototyping", "User Research", "Design Systems", "Adobe XD")),
+            Map.entry("Mobile Developer", List.of("Kotlin", "Android", "Flutter", "REST APIs", "Firebase", "Swift")),
+            Map.entry("Accountant", List.of("Bookkeeping", "QuickBooks", "Financial Reporting", "Tax Compliance", "IFRS", "SAP")),
+            Map.entry("Sales Executive", List.of("Lead Generation", "CRM", "Negotiation", "Presentation Skills", "HubSpot", "Account Management")),
+            Map.entry("Marketing Manager", List.of("SEO", "Content Marketing", "Google Analytics", "Social Media Marketing", "Brand Strategy", "Paid Advertising")),
+            Map.entry("HR Officer", List.of("Recruitment", "Onboarding", "Payroll Processing", "Labor Law", "Employee Relations", "HR Software")),
+            Map.entry("Project Manager", List.of("Scrum", "Risk Management", "Budget Management", "Jira", "Agile", "Confluence"))
+    );
+
     private final JdbcTemplate jdbc;
     private final Random rnd = new Random(42);
     private final String PASSWORD_HASH;
@@ -102,8 +122,10 @@ public class DataSeeder implements CommandLineRunner {
 
         seedCompanies();
         seedUsers();
+        seedProfiles();            // every user gets a profile (ACTIVELY_LOOKING)
         seedMemberships();
-        seedJobs();                // also seeds requirements; never touches skills or job_skills
+        seedSkills();              // must run before seedJobs (job_skills needs skill ids)
+        seedJobs();                // also seeds requirements and job_skills
         jdbc.execute("ANALYZE");   // refresh planner statistics
         System.out.println("Seeding done in " + (System.currentTimeMillis() - start) + " ms");
     }
@@ -132,6 +154,44 @@ public class DataSeeder implements CommandLineRunner {
             });
         }
         batch("INSERT INTO users(email, first_name, last_name, username, password_hash) VALUES (?, ?, ?, ?, ?)", rows);
+    }
+
+    // One set-based statement, same default as the createAccount query.
+    private void seedProfiles() {
+        jdbc.update("""
+                INSERT INTO candidate_profiles(profile_id, search_status)
+                SELECT user_id, 'ACTIVELY_LOOKING' FROM users
+                ON CONFLICT DO NOTHING
+                """);
+    }
+
+    private void seedMemberships() {
+        List<Long> companyIds = jdbc.queryForList(
+                "SELECT company_id FROM companies ORDER BY company_id", Long.class);
+        List<Long> userIds = jdbc.queryForList(
+                "SELECT user_id FROM users ORDER BY user_id OFFSET ?", Long.class, CANDIDATES);
+
+        List<Object[]> rows = new ArrayList<>();
+        for (int c = 0; c < companyIds.size(); c++) {
+            int base = c * 3;
+            if (base + 2 >= userIds.size()) break;      // ran out of users
+            rows.add(new Object[]{userIds.get(base),     companyIds.get(c), "ADMIN"});
+            rows.add(new Object[]{userIds.get(base + 1), companyIds.get(c), "RECRUITER"});
+            rows.add(new Object[]{userIds.get(base + 2), companyIds.get(c), "RECRUITER"});
+        }
+        batch("INSERT INTO company_memberships(user_id, company_id, role) VALUES (?, ?, ?)", rows);
+    }
+
+    private void seedSkills() {
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        SKILLS_BY_ROLE.values().forEach(names::addAll);
+
+        List<Object[]> rows = new ArrayList<>();
+        for (String n : names) {
+            rows.add(new Object[]{n});
+        }
+        // ON CONFLICT without a target also covers the LOWER(skill_name) unique index
+        batch("INSERT INTO skills(skill_name) VALUES (?) ON CONFLICT DO NOTHING", rows);
     }
 
     private void seedJobs() {
@@ -166,31 +226,7 @@ public class DataSeeder implements CommandLineRunner {
 
         List<Long> jobIds = jdbc.queryForList("SELECT job_id FROM jobs ORDER BY job_id", Long.class);
         seedRequirements(jobIds, rolesPerJob);
-    }
-
-    private void batch(String sql, List<Object[]> rows) {
-        jdbc.batchUpdate(sql, rows, BATCH, (ps, row) -> {
-            for (int i = 0; i < row.length; i++) {
-                ps.setObject(i + 1, row[i]);
-            }
-        });
-    }
-
-    private void seedMemberships() {
-        List<Long> companyIds = jdbc.queryForList(
-                "SELECT company_id FROM companies ORDER BY company_id", Long.class);
-        List<Long> userIds = jdbc.queryForList(
-                "SELECT user_id FROM users ORDER BY user_id OFFSET ?", Long.class, CANDIDATES);
-
-        List<Object[]> rows = new ArrayList<>();
-        for (int c = 0; c < companyIds.size(); c++) {
-            int base = c * 3;
-            if (base + 2 >= userIds.size()) break;      // ran out of users
-            rows.add(new Object[]{userIds.get(base),     companyIds.get(c), "ADMIN"});
-            rows.add(new Object[]{userIds.get(base + 1), companyIds.get(c), "RECRUITER"});
-            rows.add(new Object[]{userIds.get(base + 2), companyIds.get(c), "RECRUITER"});
-        }
-        batch("INSERT INTO company_memberships(user_id, company_id, role) VALUES (?, ?, ?)", rows);
+        seedJobSkills(jobIds, rolesPerJob);
     }
 
     private void seedRequirements(List<Long> jobIds, List<String> rolesPerJob) {
@@ -227,5 +263,33 @@ public class DataSeeder implements CommandLineRunner {
 
         batch("INSERT INTO job_requirements(job_id, display_order, requirement_type, content) VALUES (?, ?, ?, ?)",
                 rows);
+    }
+
+    // Every job gets 3 to 5 skills from its role's pool.
+    private void seedJobSkills(List<Long> jobIds, List<String> rolesPerJob) {
+        Map<String, Long> skillIds = new HashMap<>();
+        jdbc.query("SELECT skill_id, skill_name FROM skills",
+                (RowCallbackHandler) rs ->
+                        skillIds.put(rs.getString("skill_name").toLowerCase(), rs.getLong("skill_id")));
+
+        List<Object[]> rows = new ArrayList<>();
+        for (int k = 0; k < jobIds.size(); k++) {
+            Long jobId = jobIds.get(k);
+            List<String> pool = new ArrayList<>(SKILLS_BY_ROLE.get(rolesPerJob.get(k)));
+            Collections.shuffle(pool, rnd);
+            int count = 3 + rnd.nextInt(3);                  // 3, 4 or 5
+            for (String s : pool.subList(0, Math.min(count, pool.size()))) {
+                rows.add(new Object[]{jobId, skillIds.get(s.toLowerCase())});
+            }
+        }
+        batch("INSERT INTO job_skills(job_id, skill_id) VALUES (?, ?)", rows);
+    }
+
+    private void batch(String sql, List<Object[]> rows) {
+        jdbc.batchUpdate(sql, rows, BATCH, (ps, row) -> {
+            for (int i = 0; i < row.length; i++) {
+                ps.setObject(i + 1, row[i]);
+            }
+        });
     }
 }

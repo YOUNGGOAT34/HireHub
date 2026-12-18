@@ -34,7 +34,7 @@ public class UserService {
      //users
      @Transactional(readOnly = true)
     @Cacheable(value="users",key="{#pageable.pageNumber,#pageable.pageSize,#pageable.sort}")
-     public Slice<UserResponse> getAllUsers(Pageable pageable){
+     public Slice<UserSummary> getAllUsers(Pageable pageable){
           return userRepository.findAllUsers(pageable);
      }
     @Transactional(readOnly = true)

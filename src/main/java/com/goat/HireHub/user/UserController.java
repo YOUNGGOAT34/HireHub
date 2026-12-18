@@ -30,7 +30,7 @@ public class UserController {
       }
 
       @GetMapping
-      public ResponseEntity<Slice<UserResponse>> getUsers(
+      public ResponseEntity<Slice<UserSummary>> getUsers(
               @RequestParam(defaultValue = "0") @PositiveOrZero(message = "Page number has to be zero or greater") int page,
               @RequestParam(defaultValue = "10") @Positive(message = "Page size must greater than zero") int size,
               @RequestParam(defaultValue = "firstName")String sortBy,

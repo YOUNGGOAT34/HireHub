@@ -166,7 +166,6 @@ public class CompanyService {
          try{
              companyMembershipRepository.saveAndFlush(companyMembership);
          }catch(DataIntegrityViolationException e){
-
              throw new ConflictException(email+" is already a member of this company");
          }
             publisher.publishEvent(new MemberAddedOrDeletedEvent(companyId));

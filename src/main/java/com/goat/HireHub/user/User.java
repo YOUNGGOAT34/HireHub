@@ -29,7 +29,7 @@ public class User {
     @JsonProperty(access= JsonProperty.Access.WRITE_ONLY)
     private String passwordHash;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private CandidateProfile candidateProfile;
     public  User(){}
 

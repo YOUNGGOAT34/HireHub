@@ -33,7 +33,7 @@ public class CandidateProfileController {
              return ResponseEntity.ok(candidateProfileService.getFullProfileByUserId(currentUserId));
     }
 
-    @GetMapping("/profile/experience/{experienceId}/description")
+    @GetMapping("/profile/experiences/{experienceId}/description")
     public ResponseEntity<String> getExperienceDescription(@PathVariable @Positive(message = "experience id must be greater than zero") Long experienceId){
          return ResponseEntity.ok(experienceService.getExperienceDescriptionById(experienceId));
     }
