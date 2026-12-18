@@ -79,7 +79,7 @@ async function loadJobs() {
       nextPage = response.number + 1
       loadMoreBtn.textContent = "Load more"
       if (response.last) {
-         loadMoreBtn.classList.add("hidden")
+         loadMoreBtn.hidden=true
       } else {
          loadMoreBtn.disabled = false
       }

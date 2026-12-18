@@ -125,6 +125,28 @@
 }
 .mini-chip-more { background: transparent; color: var(--muted); padding-left: 0.2rem; }
 
+.pagination{
+     display:flex;
+     justify-content:center;
+     align-items:center;
+     gap:16px;
+     margin-top:20px;
+}
+
+.btn-secondary{
+      padding:8px;
+      border:2px solid #667eea;
+      border-radius: 8px;
+      background:#ffffff;
+      color:#667eea;
+      font-weight:600;
+      cursor:pointer;
+}
+
+.btn-secondary:disabled{
+      opacity:0.4;
+      cursor:not-allowed;
+}
 /* ---------- Load more ---------- */
 .load-more {
   display: flex;

@@ -1,7 +1,7 @@
 
 import {getToken} from "../utils/api.js"
 import {api} from "../utils/api.js"
-import { STATUS_LABELS } from "../utils/utils.js"
+import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
 
 (()=>{
     
@@ -10,8 +10,12 @@ import { STATUS_LABELS } from "../utils/utils.js"
     }
 
     let currentData=null
+    let nextPage = 0
+    const PAGE_SIZE = 10
     const userList=document.getElementById("people-list")
-  
+    const pageMessage=document.getElementById("people-message")
+    const loadMoreBtn=document.getElementById("load-more-btn")
+
     function createAvatar({ src = "", alt = "", size = "md" } = {}) {
             const wrapper = document.createElement("div");
             wrapper.className = `avatar avatar-${size}`;
@@ -56,7 +60,6 @@ import { STATUS_LABELS } from "../utils/utils.js"
             }
 
     function createUserCard(user){
-           console.log(user)
            //users are an unordered list of lists and each user is a list
            //the list holding the user card
            const li=document.createElement("li")
@@ -98,17 +101,27 @@ import { STATUS_LABELS } from "../utils/utils.js"
                   userList.append(createUserCard(user))   
            })
     }
-    async function init(){
+    async function loadPeople(){
+        loadMoreBtn.textContent="Loading..."
          try{ 
-            const data=await api.get("/users") 
+
+            const data=await api.get(`/users?page=${nextPage}&size=${PAGE_SIZE}`) 
             const users=data.content ?? []
             renderUsers(users)
+            nextPage=data.number+1
+            console.log(nextPage)
+            if(data.last){
+                 loadMoreBtn.hidden=true
+            }else{
+                 loadMoreBtn.disabled=false
+            }
+            loadMoreBtn.textContent="Load more"
          }catch(error){
-            console.log(error.message)
+            setFormMessage(pageMessage,error.message,"error")
          }
     }
-    if(!currentData) init()
-   
+    if(!currentData) loadPeople()
+   loadMoreBtn?.addEventListener("click",loadPeople)
       
 })()
 
