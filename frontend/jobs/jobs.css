@@ -2,73 +2,6 @@
      background-color: #f3f2ef;
 }
 
-.navbar{
-     position:sticky;
-     top:0;
-     z-index:10;
-     display:flex;
-     justify-content: space-between;
-     align-items: center;
-     padding:12px 24px;
-     background:#ffffff;
-     box-shadow:0 1px 4px rgba(0,0,0,0.1)
-}
-
-.nav-left{
-        display:flex;
-        align-items:center;
-        gap:12px;
-}
-.nav-avatar{
-     width:clamp(30px,8vw,50px);
-     height:clamp(30px,8vw,50px);
-     border-radius: 50%;
-     overflow: hidden;
-     display:inline-flex;
-     align-items:center;
-     justify-content: center;
-     background-color:#eef0ff;
-     color:#667eea;
-     flex-shrink: 0;
-     transition: border-color 0.2s, transform 0.15s;
-}
-
-.nav-avatar.hidden{
-        display:none;
-}
-
-.nav-avatar .avatar-placeholder{
-        /* width:20px;
-        height:24px; */
-        fill:currentColor;
-}
-
-.nav-avatar:hover{
-        border-color:#667eea;
-        transform: scale(1.05);
-}
-
-
-
-.brand{
-     font-size:1.3rem;
-     font-weight: 700;
-     color:#667eea;
-     text-decoration: none;
-}
-
-.nav-link{
-     background:none;
-     border:none;
-     color:#444;
-     font-size:0.95rem;
-     font-weight: 600;
-     text-decoration:none;
-     cursor:pointer;
-}
-.nav-link:hover{
-     color:#667eea;
-}
 
 .jobs-container{
      max-width:720px;
@@ -452,6 +385,8 @@
 input[type="search"]::-webkit-search-cancel-button{
         cursor: pointer;
 }
+
+
 
 @media(max-width:480px){
        .search-btn{

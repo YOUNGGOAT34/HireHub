@@ -1,14 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Profile</title>
-  <link rel="stylesheet" href="profile.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link rel="stylesheet" href="profile.css">
+    <link rel="stylesheet" href="../css/layout.css">
 </head>
-<body>
-  <main class="profile-page" id="profile-page">
+<body class="has-tabbar">
+    
+    <header class="navbar">
+  <div class="nav-left">
+    <a href="profile.html" class="nav-avatar hidden" id="nav-profile-link"
+       aria-label="Your profile" title="Your profile">
+      <img id="nav-avatar-img" class="avatar-img" alt="Your profile photo" hidden />
+      <svg id="nav-avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+      </svg>
+    </a>
+  </div>
+  <a href="../jobs/jobs.html" class="brand">HireHub</a>
+  <nav>
+    <a href="../auth/index.html" class="nav-link" id="login-link">Log in</a>
+    <button type="button" class="nav-link hidden" id="logout-btn">Log out</button>
+  </nav>
+</header>
 
+    <main class="profile-page" id="profile-page">
+    <a href="../people/people.html" class="back-link visitor-only">← Back to people</a>
     <!-- Page-level messages: loading, profile not found, load error -->
     <div id="profile-message" class="state-message" role="status" hidden></div>
 
@@ -16,7 +36,7 @@
     <section class="profile-card" aria-labelledby="profile-name">
 
       <button type="button" id="edit-user-btn" class="icon-btn edit-btn owner-only"
-              aria-label="Edit profile" title="Edit profile">
+              hidden aria-label="Edit profile" title="Edit profile">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
@@ -190,7 +210,7 @@
           <h3>Log out</h3>
           <p class="muted">Sign out on this device.</p>
         </div>
-        <button type="button" id="logout-btn" class="btn btn-secondary">Log out</button>
+        <button type="button" id="account-logout-btn" class="btn btn-secondary">Log out</button>
       </div>
       <div class="account-row">
         <div>
@@ -321,7 +341,24 @@
     </dialog>
 
   </main>
-
+  <nav class="tabbar" aria-label="Main">
+  <a href="../jobs/jobs.html" class="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2" y="7" width="20" height="14" rx="2" />
+      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+    </svg>
+    <span>Jobs</span>
+  </a>
+  <a href="../people/people.html" class="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+    <span>People</span>
+  </a>
+</nav>
   <script type="module" src="../utils/utils.js"></script>
   <script type="module" src="profile.js"></script>
 </body>

@@ -7,11 +7,12 @@
     <title>jobs</title>
     <link rel="stylesheet" href="../auth/styles.css">
     <link rel="stylesheet" href="jobs.css">
+    <link rel="stylesheet" href="../css/layout.css">
 </head>
-<body class="jobs-body">
+<body class="jobs-body has-tabbar">
     <header class="navbar">
         <div class="nav-left">
-           <a href="../users/profile.html" class="nav-avatar hidden" id="nav-profile-link" aria-label="Your profile" title="Your profile">
+           <a href="../profile/profile.html" class="nav-avatar hidden" id="nav-profile-link" aria-label="Your profile" title="Your profile">
            
                 <img id="nav-avatar-img" class="avatar-img" alt="Your profile photo" hidden/>
                 <svg id="nav-avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
@@ -24,8 +25,7 @@
         <nav>
             <a href="../auth/index.html" class="nav-link" id="login-link">Log in</a>
             <button type="button" class="nav-link hidden" id="logout-btn">Log out</button>
-            
-        </nav>
+    </nav>
     </header>
     <main class="jobs-container">
         <h1>Latest jobs</h1>
@@ -113,6 +113,24 @@
             <button type="button" class="btn-secondary" id="load-more-btn" disabled>Load more</button>
         </div>
     </main>
+    <nav class="tabbar" aria-label="Main">
+  <a href="jobs.html" class="tab" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2" y="7" width="20" height="14" rx="2" />
+      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+    </svg>
+    <span>Jobs</span>
+  </a>
+  <a href="../people/people.html" class="tab" id="people-link">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+    <span>People</span>
+  </a>
+</nav>
     <script type="module" src="../utils/api.js"></script>
     <script type="module" src="../utils/utils.js"></script>
     <script type="module" src="navbar.js"></script>

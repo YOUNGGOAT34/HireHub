@@ -1,0 +1,181 @@
+/* =====================================================
+   base.css  -  shared by every page
+   Link it BEFORE the page's own css file.
+   (Navigation styles live in nav.css.)
+   ===================================================== */
+
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --border: #e5e7eb;
+  --text: #111827;
+  --muted: #6b7280;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --danger: #dc2626;
+  --avatar-bg: #e5e7eb;
+  --avatar-fg: #9ca3af;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+/* The hidden attribute (and .hidden) must win over any display rule */
+[hidden],
+.hidden { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.muted { color: var(--muted); margin: 0.25rem 0 0; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+.btn-secondary { background: #fff; border-color: var(--border); color: var(--text); }
+.btn-secondary:hover:not(:disabled) { background: #f3f4f6; }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover:not(:disabled) { color: var(--text); }
+.btn-danger { background: var(--danger); color: #fff; }
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: var(--primary-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Job search status colours (JS sets data-status) */
+.badge[data-status="ACTIVELY_LOOKING"] { background: #dcfce7; color: #166534; }
+.badge[data-status="OPEN_TO_OFFERS"]   { background: #dbeafe; color: #1e40af; }
+.badge[data-status="NOT_LOOKING"]      { background: #f3f4f6; color: #4b5563; }
+
+/* ---------- Avatar (size set with --avatar-size) ---------- */
+.avatar {
+  width: var(--avatar-size, 120px);
+  height: var(--avatar-size, 120px);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--avatar-bg);
+  flex-shrink: 0;
+}
+.avatar-md { --avatar-size: 64px; }
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  fill: var(--avatar-fg);
+  display: block;
+}
+
+/* ---------- Form fields ---------- */
+.field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.field-error { display: block; margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--danger); }
+.field-error:empty,
+.form-message:empty { display: none; }
+
+/* ---------- Loading, empty and error states ---------- */
+.state-message {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+.state-message h2 { margin: 0 0 0.5rem; }
+.state-message p { margin: 0; color: var(--muted); }
+.state-message button { margin-top: 1rem; }
+
+.skeleton-line {
+  height: 14px;
+  margin: 0.6rem 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 37%, #e5e7eb 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+.skeleton-circle {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 37%, #e5e7eb 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+.w-40 { width: 40%; }
+.w-60 { width: 60%; }
+.w-80 { width: 80%; }
+
+@keyframes shimmer {
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line,
+  .skeleton-circle { animation: none; }
+}
+
+/* ---------- Owner vs visitor (profile page) ---------- */
+.is-visitor .owner-only,
+.is-visitor .chip-remove { display: none !important; }
+
+.profile-page:not(.is-visitor) .visitor-only { display: none; }

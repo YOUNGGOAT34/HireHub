@@ -1,0 +1,145 @@
+/* =====================================================
+   people.css  -  people directory page
+   (variables, buttons, badges, avatar, fields and
+   skeleton styles come from ../css/base.css)
+   ===================================================== */
+
+.people-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.page-header h1 { margin: 0; font-size: 1.6rem; }
+.page-header p { margin: 0; }
+
+/* ---------- Search and filters ---------- */
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 200px auto;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* ---------- People grid ---------- */
+.people-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.person-card {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.person-card:not(.is-skeleton):hover {
+  border-color: #c7d2fe;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.06);
+}
+
+/* Keyboard focus shows on the whole card, not just the name */
+.person-card:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.person-info { flex: 1; min-width: 0; }
+
+.person-name { margin: 0; font-size: 1.05rem; }
+
+/* The link stretches over the whole card, so the entire card is clickable
+   but screen readers still hear just the person's name as the link text. */
+.person-link {
+  color: inherit;
+  text-decoration: none;
+}
+.person-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+.person-link:focus-visible { outline: none; }
+
+.person-headline {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.person-headline:empty { display: none; }
+
+.person-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.person-meta:empty { display: none; }
+
+.badge-you { background: #f3f4f6; color: #374151; }
+
+/* ---------- Skill preview chips ---------- */
+.person-skills {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.person-skills:empty { display: none; }
+
+.mini-chip {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.78rem;
+  color: #374151;
+  background: #f3f4f6;
+  border-radius: 999px;
+}
+.mini-chip-more { background: transparent; color: var(--muted); padding-left: 0.2rem; }
+
+/* ---------- Load more ---------- */
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters .search-field { grid-column: 1 / -1; }
+  .filters .btn { justify-self: start; }
+}
+
+@media (max-width: 480px) {
+  .filters { grid-template-columns: 1fr; }
+  .people-grid { grid-template-columns: 1fr; }
+}

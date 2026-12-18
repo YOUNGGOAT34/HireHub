@@ -44,7 +44,7 @@ const summaryInput=document.getElementById("summary")
 const summaryCountEl=document.getElementById("summary-count")
 
 //account elements
-const logoutBtn=document.getElementById("logout-btn")
+const logoutBtn=document.getElementById("account-logout-btn")
 const deleteBtn=document.getElementById("delete-btn")
 const deleteDialog=document.getElementById("delete-dialog")
 const cancelDeleteBtn=document.getElementById("cancel-delete")
@@ -74,8 +74,6 @@ function buildState(data){
        }
 }
 
-
-
 const saveUserBtn=document.getElementById("save-user-btn")
 const refreshSaveBtn=setupFormValidation(
      userForm,saveUserBtn,[
@@ -87,6 +85,7 @@ const refreshSaveBtn=setupFormValidation(
 );
 
 function renderUserCard(data){
+       editUserBtn.hidden=false
        const fullName=[data.firstName,data.lastName].filter(Boolean).join(" ") || data.username
        profileNameEl.textContent=fullName
        profileEmailEl.textContent=data.email ?? ""
@@ -125,7 +124,7 @@ function renderProfileCard(data){
 //personal details section
 editUserBtn.addEventListener(("click"),()=>{
         userForm.hidden=false
-        editUserBtn.classList.add("hidden")
+        editUserBtn.hidden=true
         firstNameInput.focus()
         if(avatarActions){
              avatarActions.hidden=false
@@ -133,7 +132,7 @@ editUserBtn.addEventListener(("click"),()=>{
 })
 cancelUserBtn.addEventListener(("click"),()=>{
         userForm.hidden=true
-        editUserBtn.classList.remove("hidden")
+        editUserBtn.hidden=false
         if(avatarActions){
              avatarActions.hidden=true
         }
@@ -336,7 +335,6 @@ const refreshSaveExperienceBtn=setupFormValidation(
         refreshSaveExperienceBtn() 
  })
 
-
  function createExperienceCard(experience){
        const li= createEntryCard({
              icon:"💼",
@@ -376,7 +374,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
                 experienceDescriptionInput.disabled=true
                 experienceDialog.showModal()
                 try{
-                    const data=await api.get(`/users/profile/experience/${experienceId}/description`,{auth:true})
+                    const data=await api.get(`/users/profile/experiences/${experienceId}/description`,{auth:true})
                     experienceDescriptionInput.value=data
                     experienceDescriptionInput.disabled=false
                 }catch(error){
@@ -425,6 +423,7 @@ experienceForm.addEventListener("submit",async (event)=>{
        const endDate=formData.get("endDate") || null
        const description=formData.get("description")
        experienceError.textContent=""
+       saveExperienceBtn.disabled=true
        try{
 
         const payload={jobTitle:title.trim(),
@@ -441,8 +440,6 @@ experienceForm.addEventListener("submit",async (event)=>{
                await api.put(`/users/me/experiences/${editingExperience}`,
                  payload,
                 {auth:true})
-
-          
                 currentData.experience=currentData.experience.map((item)=>
                 item.experienceId===editingExperience ?{...item,...payload}:item)
                
@@ -471,6 +468,7 @@ experienceForm.addEventListener("submit",async (event)=>{
        }catch(error){
            setFormMessage(experienceError,error.message,"error")
        }finally{
+          saveExperienceBtn.disabled=false
          refreshSaveExperienceBtn()
        }
 })
@@ -491,7 +489,6 @@ addExperienceBtn.addEventListener("click",()=>{
 })
 
 //education
-
 const emptyEducation=document.getElementById("education-empty")
 const educationList=document.getElementById("education-list")
 const educationDialog=document.getElementById("education-dialog")
@@ -572,6 +569,7 @@ educationList?.addEventListener("click",(event)=>{
 
 educationForm?.addEventListener("submit",async (event)=>{
          event.preventDefault()
+         saveEducationBtn.disabled=true
          const formData=new FormData(educationForm)
          const payload={
                  institutionName:(formData.get("school").trim() || ""),
@@ -613,6 +611,7 @@ educationForm?.addEventListener("submit",async (event)=>{
                  
                    setFormMessage(educationError,error.message,"error")
              }finally{
+                  saveEducationBtn.disabled=false
                  refreshSaveEducationBtn()
              }
 
@@ -754,8 +753,11 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
  }
 
 //initail loading
+const pageMessage=document.getElementById("profile-message")
+
 async function init(){
-   
+     pageMessage.textContent="Loading your profile"
+     pageMessage.hidden=false
      try{
           const data=await api.get("/users/me/profile",{auth:true})
           currentData=buildState(data)
@@ -764,11 +766,10 @@ async function init(){
           renderSkillsCard(currentData.skills)
           renderUserExperiences(currentData.experience)
           renderUserEducation(currentData.education)
-          // currentData={...data}
-
+         pageMessage.hidden=true
      }catch(error){
-         const formMessage=document.getElementById("user-form-message")
-          setFormMessage(formMessage,error.message,"error")
+         
+          setFormMessage(pageMessage,error.message,"error")
      }
 }
 init()

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>People</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="people.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+</head>
+<body class="has-tabbar">
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="../profile/profile.html" class="nav-avatar hidden" id="nav-profile-link"
+         aria-label="Your profile" title="Your profile">
+        <img id="nav-avatar-img" class="avatar-img" alt="Your profile photo" hidden />
+        <svg id="nav-avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+        </svg>
+      </a>
+    </div>
+    <a href="../jobs/jobs.html" class="brand">HireHub</a>
+    <nav>
+      <a href="../auth/index.html" class="nav-link" id="login-link">Log in</a>
+      <button type="button" class="nav-link hidden" id="logout-btn">Log out</button>
+    </nav>
+  </header>
+
+  <main class="people-page">
+
+    <div class="page-header">
+      <h1>People</h1>
+      <p id="results-count" class="muted" role="status"></p>
+    </div>
+
+    <!-- Search and filters -->
+    <form id="people-filters" class="filters" role="search" novalidate>
+      <div class="field search-field">
+        <label for="people-search" class="visually-hidden">Search people</label>
+        <input id="people-search" name="q" type="search"
+               placeholder="Search by name, headline or skill" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="status-filter">Job search status</label>
+        <select id="status-filter" name="status">
+          <option value="">Any status</option>
+          <option value="ACTIVELY_LOOKING">Actively looking</option>
+          <option value="OPEN_TO_OFFERS">Open to offers</option>
+          <option value="NOT_LOOKING">Not looking</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="skill-filter">Skill</label>
+        <input id="skill-filter" name="skill" type="text" list="skill-suggestions"
+               placeholder="e.g. Spring Boot" autocomplete="off" />
+        <datalist id="skill-suggestions"></datalist>
+      </div>
+
+      <button type="reset" id="clear-filters" class="btn btn-ghost">Clear</button>
+    </form>
+
+    <!-- People grid.
+         The single card below is a SAMPLE so you can see the styling.
+         Delete it once your JS renders the list. -->
+    <ul id="people-list" class="people-grid" aria-busy="false">
+      <li class="person-card">
+        <div class="avatar avatar-md">
+          <img class="avatar-img" alt="" hidden />
+          <svg class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+          </svg>
+        </div>
+        <div class="person-info">
+          <h2 class="person-name">
+            <a class="person-link" href="../profile/profile.html?id=1">Jane Doe</a>
+          </h2>
+          <p class="person-headline">Backend Java &amp; Spring Boot Developer</p>
+          <div class="person-meta">
+            <span class="badge" data-status="ACTIVELY_LOOKING">Actively looking</span>
+          </div>
+          <ul class="person-skills" aria-label="Top skills">
+            <li class="mini-chip">Java</li>
+            <li class="mini-chip">Spring Boot</li>
+            <li class="mini-chip">PostgreSQL</li>
+            <li class="mini-chip mini-chip-more">+4</li>
+          </ul>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Empty, error and loading messages (JS fills and unhides) -->
+    <div id="people-message" class="state-message" role="status" hidden></div>
+
+    <div class="load-more">
+      <button type="button" id="load-more" class="btn btn-secondary" hidden>Load more</button>
+    </div>
+
+  </main>
+
+  <!-- Card template (JS clones this for every person) -->
+  <template id="person-card-template">
+    <li class="person-card">
+      <div class="avatar avatar-md">
+        <img class="avatar-img" alt="" hidden />
+        <svg class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+        </svg>
+      </div>
+      <div class="person-info">
+        <h2 class="person-name"><a class="person-link" href="#"></a></h2>
+        <p class="person-headline"></p>
+        <div class="person-meta">
+          <span class="badge badge-status" hidden></span>
+          <span class="badge badge-you" hidden>You</span>
+        </div>
+        <ul class="person-skills" aria-label="Top skills"></ul>
+      </div>
+    </li>
+  </template>
+
+  <!-- Skeleton card template (shown while loading) -->
+  <template id="person-skeleton-template">
+    <li class="person-card is-skeleton" aria-hidden="true">
+      <div class="skeleton-circle"></div>
+      <div class="person-info">
+        <div class="skeleton-line w-60"></div>
+        <div class="skeleton-line w-80"></div>
+        <div class="skeleton-line w-40"></div>
+      </div>
+    </li>
+  </template>
+    <nav class="tabbar" aria-label="Main">
+    <a href="../jobs/jobs.html" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="7" width="20" height="14" rx="2" />
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+      </svg>
+      <span>Jobs</span>
+    </a>
+    <a href="people.html" class="tab" id="people-link" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+      <span>People</span>
+    </a>
+  </nav>
+  <script type="module" src="../utils/navbar.js"></script>
+  <script type="module" src="people.js"></script>
+</body>
+</html>

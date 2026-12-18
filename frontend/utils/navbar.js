@@ -1,5 +1,5 @@
 
-import { getToken, clearToken } from "../utils/api.js"
+import { getToken, clearToken } from "./api.js"
 
 const loginLink = document.getElementById("login-link")
 const logoutBtn = document.getElementById("logout-btn")
@@ -12,6 +12,10 @@ if (getToken()) {
 }
 logoutBtn.addEventListener("click", function () {
       clearToken()
+      const currentPage=window.location.pathname.split("/").pop()
+      if(currentPage==="people.html"){
+             window.location.href="../jobs/jobs.html"
+      }
       window.location.reload()
 })
 
