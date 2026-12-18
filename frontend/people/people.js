@@ -1,6 +1,7 @@
 
 import {getToken} from "../utils/api.js"
 import {api} from "../utils/api.js"
+import { STATUS_LABELS } from "../utils/utils.js"
 
 (()=>{
     
@@ -9,7 +10,8 @@ import {api} from "../utils/api.js"
     }
 
     let currentData=null
-
+    const userList=document.getElementById("people-list")
+  
     function createAvatar({ src = "", alt = "", size = "md" } = {}) {
             const wrapper = document.createElement("div");
             wrapper.className = `avatar avatar-${size}`;
@@ -53,32 +55,54 @@ import {api} from "../utils/api.js"
             return wrapper;
             }
 
-    function createUserCard(){
+    function createUserCard(user){
+           console.log(user)
            //users are an unordered list of lists and each user is a list
            //the list holding the user card
            const li=document.createElement("li")
            li.className="person-card"
-           
-           svg=createAvatar()
-
+            
+           const svg=createAvatar()
+            
            //person info
            const infoDiv=document.createElement("div")
            infoDiv.classList="person-info"
-         
-           const name=document.createElement("h2")
-           name.className="person-name"
-
+           
+           const fullName=[user.firstName,user.lastName].filter(Boolean).join(" ")
+           const nameTag=document.createElement("h2")
+           nameTag.className="person-name"
+           nameTag.textContent=fullName?? ""
            const headline=document.createElement("p")
            headline.className="person-headline"
+           headline.textContent=user.headline ?? ""
 
            const metaDiv=document.createElement("div")
+           metaDiv.className="person-meta"
            
+           const badgeSpan=document.createElement("span")
+           badgeSpan.className="badge"
+           badgeSpan.textContent=STATUS_LABELS[user.searchStatus]
+
+           metaDiv.append(badgeSpan)
+           infoDiv.append(nameTag,headline,metaDiv)
+           li.append(svg,infoDiv)
+           return li
+    }
+
+    function renderUsers(users){
+           if(users.length===0){
+              return
+           }
+           
+           users.forEach((user)=>{
+                  userList.append(createUserCard(user))   
+           })
     }
     async function init(){
          try{ 
-
             const data=await api.get("/users") 
-             console.log(data.content)
+            const users=data.content ?? []
+            renderUsers(users)
          }catch(error){
             console.log(error.message)
          }

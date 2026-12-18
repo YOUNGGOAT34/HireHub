@@ -1,4 +1,11 @@
 
+
+export const STATUS_LABELS={
+    ACTIVELY_LOOKING:"Actively looking",
+    OPEN_TO_OFFERS:"Open to offers",
+    NOT_LOOKING:"Not looking"
+}
+
 function createBadge(text){
      const badge=document.createElement("span")
      badge.className="badge"

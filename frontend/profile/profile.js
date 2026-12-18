@@ -1,16 +1,13 @@
 
 import {api,clearToken,getToken} from "../utils/api.js"
 import { setFormMessage,validateEmail,validateName,setupFormValidation,formatMonthYear} from "../utils/utils.js"
+import { STATUS_LABELS } from "../utils/utils.js"
 
 if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.html"
 }
 
-const STATUS_LABELS={
-    ACTIVELY_LOOKING:"Actively looking",
-    OPEN_TO_OFFERS:"Open to offers",
-    NOT_LOOKING:"Not looking"
-}
+
 //card 1 elements
 const userView=document.getElementById("user-view")
 const userForm=document.getElementById("user-form")
