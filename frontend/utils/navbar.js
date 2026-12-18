@@ -15,6 +15,7 @@ logoutBtn.addEventListener("click", function () {
       const currentPage=window.location.pathname.split("/").pop()
       if(currentPage==="people.html"){
              window.location.href="../jobs/jobs.html"
+             return
       }
       window.location.reload()
 })
