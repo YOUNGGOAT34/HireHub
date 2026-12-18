@@ -23,7 +23,7 @@ function createJobCard(job) {
    title.className = "job-title"
    const link = document.createElement("a")
    link.className = "job-link"
-
+   
    link.href = "job.html?id=" + encodeURIComponent(job.id)
    link.textContent = job.title
    title.appendChild(link)

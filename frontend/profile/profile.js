@@ -753,10 +753,20 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
 const pageMessage=document.getElementById("profile-message")
 
 async function init(){
-     pageMessage.textContent="Loading your profile"
+
+     const viewedId=new URLSearchParams(window.location.search).get("id")
+     const isVisitor=viewedId !==null
+
+     document.getElementById("profile-page").classList.toggle("is-visitor",isVisitor)
+     
+     const path=isVisitor?
+              `/users/${encodeURIComponent(viewedId)}/profile`
+              :"/users/me/profile"
+
+     pageMessage.textContent="Loading profile..."
      pageMessage.hidden=false
      try{
-          const data=await api.get("/users/me/profile",{auth:true})
+          const data=await api.get(path)
           currentData=buildState(data)
           renderUserCard(currentData.user)
           renderProfileCard(currentData.profile)
@@ -765,7 +775,6 @@ async function init(){
           renderUserEducation(currentData.education)
          pageMessage.hidden=true
      }catch(error){
-         
           setFormMessage(pageMessage,error.message,"error")
      }
 }

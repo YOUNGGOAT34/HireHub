@@ -74,7 +74,13 @@ import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
            const fullName=[user.firstName,user.lastName].filter(Boolean).join(" ")
            const nameTag=document.createElement("h2")
            nameTag.className="person-name"
-           nameTag.textContent=fullName?? ""
+      
+           const link=document.createElement("a")
+           link.className="person-link"
+           link.textContent=fullName
+           link.href="../profile/profile.html?id="+encodeURIComponent(user.id)
+           nameTag.append(link)
+           
            const headline=document.createElement("p")
            headline.className="person-headline"
            headline.textContent=user.headline ?? ""
