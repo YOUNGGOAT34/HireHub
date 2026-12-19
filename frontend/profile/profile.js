@@ -7,6 +7,23 @@ if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.html"
 }
 
+const backLink=document.querySelector(".back-link")
+if(backLink){
+      if(document.referrer && document.referrer.startsWith(window.location.origin)){
+          if(document.referrer.includes("jobs")){
+                backLink.textContent="← Back to jobs"
+          }else if(document.referrer.includes("people")){
+                backLink.textContent="← Back to people"
+          }else{
+               backLink.textContent="← Back"
+          }
+          backLink.addEventListener("click",(event)=>{
+
+               event.preventDefault()
+               history.back()
+          })
+       }
+}
 
 //card 1 elements
 const userView=document.getElementById("user-view")
