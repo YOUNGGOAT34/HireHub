@@ -120,22 +120,27 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
           return {firstName,lastName}
     }
 
-    const searchFiltersForm=document.getElementById("people-filters")
-    searchFiltersForm?.addEventListener("submit",(event)=>{
-           event.preventDefault();
+    function buildQuery(filters){
            const params=new URLSearchParams()
-           const filters=getActiveFilters(searchFiltersForm)
            if(filters.firstName){
                params.set("firstName",filters.firstName)
            }
-
            if(filters.lastName){
              params.set("lastName",filters.lastName)
            }
            return params.toString()
+    }
+    
+    let activeSearchQuery=null
+    const searchFiltersForm=document.getElementById("people-filters")
+    searchFiltersForm?.addEventListener("submit",(event)=>{
+           event.preventDefault();
+          
+           const filters=getActiveFilters(searchFiltersForm)
+           activeSearchQuery=buildQuery(filters)
+           console.log(activeSearchQuery)
     })
     async function loadPeople(){
-        
         loadMoreBtn.textContent="Loading..."
         loadMoreBtn.disabled=true
          try{ 

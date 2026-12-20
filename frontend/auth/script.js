@@ -1,5 +1,4 @@
 
-console.log("Here")
 import { api, saveToken, getSafeRedirect } from "../utils/api.js"
 import { 
      setFormMessage,

@@ -74,13 +74,13 @@ export const api={
 }
 
 function goToLogin(){
-
-      const page=window.location.pathname.split("/").pop()+window.location.search;
+      const page=window.location.pathname+window.location.search;
       window.location.href="../auth/index.html?redirect="+encodeURIComponent(page)
 }
 
 export function getSafeRedirect(){
        const target=new URLSearchParams(window.location.search).get("redirect")
-       const isSafe=target && /^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(target)
+       console.log(target)
+       const isSafe = Boolean(target && /^\/?(?:[\w-]+\/)*[\w-]+\.html(\?[\w=&%.-]*)?$/.test(target));
        return isSafe ? target:"../jobs/jobs.html"
 }
