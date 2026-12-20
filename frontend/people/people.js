@@ -15,11 +15,45 @@ import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
     const userList=document.getElementById("people-list")
     const pageMessage=document.getElementById("people-message")
     const loadMoreBtn=document.getElementById("load-more-btn")
+    
+
+    function showMessage(title,text,loadMore,onRetry){
+            if(loadMore){
+                 loadMore.hidden=true
+            }
+            const heading=document.createElement("h2")
+            heading.textContent=title
+
+            const paragraph=document.createElement("p")
+            paragraph.textContent=text
+
+            const nodes=[heading,paragraph]
+        
+            if(onRetry){
+                 const button=document.createElement("button")
+                 button.type="button"
+                 button.className="btn btn-secondary"
+                 button.textContent="Try again"
+                 button.addEventListener("click",()=>{
+                       hidePageMessage(pageMessage)
+                       onRetry()
+                 })
+                 nodes.push(button)
+            }
+
+            pageMessage.replaceChildren(...nodes)
+            pageMessage.hidden=false
+    }
+
+    function hidePageMessage(pageMessage){
+         pageMessage.hidden=true
+         pageMessage.replaceChildren()
+    }
 
     function createAvatar({ src = "", alt = "", size = "md" } = {}) {
             const wrapper = document.createElement("div");
             wrapper.className = `avatar avatar-${size}`;
-
+            
             const img = document.createElement("img");
             img.className = "avatar-img";
             img.alt = alt;
@@ -80,19 +114,23 @@ import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
            link.textContent=fullName
            link.href="../profile/profile.html?id="+encodeURIComponent(user.id)
            nameTag.append(link)
-           
+
            const headline=document.createElement("p")
            headline.className="person-headline"
            headline.textContent=user.headline ?? ""
 
            const metaDiv=document.createElement("div")
            metaDiv.className="person-meta"
-           
-           const badgeSpan=document.createElement("span")
-           badgeSpan.className="badge"
-           badgeSpan.textContent=STATUS_LABELS[user.searchStatus]
+        
+           const label=STATUS_LABELS[user.searchStatus]
+           if(label){
 
-           metaDiv.append(badgeSpan)
+               const badgeSpan=document.createElement("span")
+               badgeSpan.className="badge"
+               badgeSpan.dataset.status=user.searchStatus
+               badgeSpan.textContent=label
+               metaDiv.append(badgeSpan)
+           }
            infoDiv.append(nameTag,headline,metaDiv)
            li.append(svg,infoDiv)
            return li
@@ -109,20 +147,28 @@ import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
     }
     async function loadPeople(){
         loadMoreBtn.textContent="Loading..."
+        loadMoreBtn.disabled=true
          try{ 
-
+             
             const data=await api.get(`/users?page=${nextPage}&size=${PAGE_SIZE}`) 
             const users=data.content ?? []
+            if(nextPage===0 && users.length===0){
+                 showMessage("No peaple yet","Check again later",loadMoreBtn)
+                 return
+            }
+            hidePageMessage(pageMessage)
             renderUsers(users)
             nextPage=data.number+1
-            if(data.last){
-                 loadMoreBtn.hidden=true
-            }else{
-                 loadMoreBtn.disabled=false
-            }
+             
+            loadMoreBtn.hidden=data.last
+            loadMoreBtn.disabled=data.last
+            
             loadMoreBtn.textContent="Load more"
          }catch(error){
-            setFormMessage(pageMessage,error.message,"error")
+            showMessage("Could not load people",error.message,loadMoreBtn,loadPeople)
+         }finally{
+              loadMoreBtn.disabled=false
+              loadMoreBtn.textContent="Load more"
          }
     }
     if(!currentData) loadPeople()
