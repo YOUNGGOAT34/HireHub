@@ -57,7 +57,7 @@ function setStatus(text) {
 let nextPage = 0
 const loadMoreBtn = document.getElementById("load-more-btn")
 const pageMessage=document.getElementById("people-message")
-console.log(pageMessage)
+
 async function loadJobs() {
    setStatus(jobList.children.length === 0 ? "Loading jobs..." : "")
    loadMoreBtn.disabled = true
@@ -75,6 +75,7 @@ async function loadJobs() {
       })
       if (nextPage===0 && jobList.children.length === 0) {
          setStatus("No jobs found")
+         return
       }
       nextPage = response.number + 1
       loadMoreBtn.textContent = "Load more"
@@ -85,7 +86,7 @@ async function loadJobs() {
       }
    }catch (error) {
       showPageMessage("Could not load jobs",error.message,pageMessage,loadMoreBtn,loadJobs)
-      // setStatus(error.message)
+     
    }finally{
       setStatus("")
 
@@ -124,15 +125,13 @@ filtersForm?.addEventListener("submit", async function (event) {
       setStatus("")
       nextPage = response.number + 1
       loadMoreBtn.textContent = "Load more"
-      if (response.last) {
-         loadMoreBtn.classList.add("hidden")
-      } else {
-         loadMoreBtn.classList.remove("hidden")
-         loadMoreBtn.disabled = false
-      }
+      
+      loadMoreBtn.hidden=response.last
+      loadMoreBtn.disabled =response.last
+      
    } catch (error) {
       jobList.replaceChildren()
-      setStatus(error.message)
+      showPageMessage("could not search jobs",error.message,pageMessage,loadMoreBtn,loadMoreBtn)
    }
 })
 function getActiveFilters(form) {

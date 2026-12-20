@@ -41,7 +41,7 @@
       <div class="field search-field">
         <label for="people-search" class="visually-hidden">Search people</label>
         <input id="people-search" name="q" type="search"
-               placeholder="Search by name, headline or skill" autocomplete="off" />
+               placeholder="Search by name" autocomplete="off" />
       </div>
 
       <div class="field">
@@ -60,14 +60,30 @@
                placeholder="e.g. Spring Boot" autocomplete="off" />
         <datalist id="skill-suggestions"></datalist>
       </div>
+      
+      <button type="submit" id="search-btn" class="btn btn-primary">Search</button>
       <button type="reset" id="clear-btn" class="clear-btn">Clear all</button>
+      
+      <details class="advanced" id="advanced-filters">
+        <summary>Advanced search</summary>
+        <div class="advanced-grid">
+          <div class="field">
+            <label for="first-name-filter">First name</label>
+            <input id="first-name-filter" name="firstName" type="text" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="last-name-filter">Last name</label>
+            <input id="last-name-filter" name="lastName" type="text" autocomplete="off" />
+          </div>
+        </div>
+      </details>
+
     </form>
 
     <!-- People grid.
          The single card below is a SAMPLE so you can see the styling.
          Delete it once your JS renders the list. -->
-    <ul id="people-list" class="people-grid" aria-busy="false">
-      
+    <ul id="people-list" class="people-grid" aria-busy="false">  
     </ul>
      
     <!-- Empty, error and loading messages (JS fills and unhides) -->

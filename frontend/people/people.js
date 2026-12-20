@@ -6,7 +6,8 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
 (()=>{
     
     if(!getToken()){
-          window.location.href="../auth/index.html"
+          window.location.replace("../auth/index.html")
+          return
     }
 
     let currentData=null
@@ -16,9 +17,6 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
     const pageMessage=document.getElementById("people-message")
     const loadMoreBtn=document.getElementById("load-more-btn")
     
-
-   
-
     function createAvatar({ src = "", alt = "", size = "md" } = {}) {
             const wrapper = document.createElement("div");
             wrapper.className = `avatar avatar-${size}`;
@@ -68,11 +66,11 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            const li=document.createElement("li")
            li.className="person-card"
             
-           const svg=createAvatar()
+           const avatar=createAvatar()
             
            //person info
            const infoDiv=document.createElement("div")
-           infoDiv.classList="person-info"
+           infoDiv.className="person-info"
            
            const fullName=[user.firstName,user.lastName].filter(Boolean).join(" ")
            const nameTag=document.createElement("h2")
@@ -101,7 +99,7 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
                metaDiv.append(badgeSpan)
            }
            infoDiv.append(nameTag,headline,metaDiv)
-           li.append(svg,infoDiv)
+           li.append(avatar,infoDiv)
            return li
     }
 
@@ -114,7 +112,30 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
                   userList.append(createUserCard(user))   
            })
     }
+
+    function getActiveFilters(form){
+          const formData=new FormData(form)
+          const firstName=(formData.get("firstName") || "").toString().trim()
+          const lastName=(formData.get("lastName") || "").toString().trim()
+          return {firstName,lastName}
+    }
+
+    const searchFiltersForm=document.getElementById("people-filters")
+    searchFiltersForm?.addEventListener("submit",(event)=>{
+           event.preventDefault();
+           const params=new URLSearchParams()
+           const filters=getActiveFilters(searchFiltersForm)
+           if(filters.firstName){
+               params.set("firstName",filters.firstName)
+           }
+
+           if(filters.lastName){
+             params.set("lastName",filters.lastName)
+           }
+           return params.toString()
+    })
     async function loadPeople(){
+        
         loadMoreBtn.textContent="Loading..."
         loadMoreBtn.disabled=true
          try{ 
@@ -140,7 +161,7 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
               loadMoreBtn.textContent="Load more"
          }
     }
-    if(!currentData) loadPeople()
+    loadPeople()
    loadMoreBtn?.addEventListener("click",loadPeople)
       
 })()

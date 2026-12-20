@@ -34,6 +34,32 @@
   border-radius: var(--radius);
 }
 
+.advanced { grid-column: 1 / -1; }
+
+.advanced summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+}
+.advanced summary:hover { color: var(--text); }
+.advanced summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.advanced-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .advanced-grid { grid-template-columns: 1fr; }
+}
+
 /* ---------- People grid ---------- */
 .people-grid {
   list-style: none;
