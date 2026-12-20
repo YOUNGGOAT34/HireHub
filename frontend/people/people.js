@@ -133,12 +133,21 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
     
     let activeSearchQuery=null
     const searchFiltersForm=document.getElementById("people-filters")
-    searchFiltersForm?.addEventListener("submit",(event)=>{
+    searchFiltersForm?.addEventListener("submit",async (event)=>{
            event.preventDefault();
           
            const filters=getActiveFilters(searchFiltersForm)
-           activeSearchQuery=buildQuery(filters)
-           console.log(activeSearchQuery)
+           activeSearchQuery=buildQuery(filters) || null
+           if(activeSearchQuery){
+                 loadMoreBtn.textContent="Loading..."
+                 loadMoreBtn.disabled=true
+                 try{
+                     const response=await api.get(`/users/search?${activeSearchQuery}`)
+                     console.log(response.content)
+                 }catch(error){
+                    showPageMessage("could not perform the search",error.message,pageMessage,loadMoreBtn,loadMoreBtn)   
+                 }
+           }
     })
     async function loadPeople(){
         loadMoreBtn.textContent="Loading..."
