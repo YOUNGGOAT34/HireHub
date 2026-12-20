@@ -368,19 +368,7 @@
        outline-offset: 2px;
 }
 
-.clear-btn{
-       padding:6px 8px;
-       background:none;
-      border:none;
-      color:#667eea;
-      font-size:0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-}
 
-.clear-btn:hover{
-       text-decoration:underline;
-}
 
 input[type="search"]::-webkit-search-cancel-button{
         cursor: pointer;

@@ -1,7 +1,7 @@
 
 import {getToken} from "../utils/api.js"
 import {api} from "../utils/api.js"
-import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
+import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.js"
 
 (()=>{
     
@@ -17,38 +17,7 @@ import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
     const loadMoreBtn=document.getElementById("load-more-btn")
     
 
-    function showMessage(title,text,loadMore,onRetry){
-            if(loadMore){
-                 loadMore.hidden=true
-            }
-            const heading=document.createElement("h2")
-            heading.textContent=title
-
-            const paragraph=document.createElement("p")
-            paragraph.textContent=text
-
-            const nodes=[heading,paragraph]
-        
-            if(onRetry){
-                 const button=document.createElement("button")
-                 button.type="button"
-                 button.className="btn btn-secondary"
-                 button.textContent="Try again"
-                 button.addEventListener("click",()=>{
-                       hidePageMessage(pageMessage)
-                       onRetry()
-                 })
-                 nodes.push(button)
-            }
-
-            pageMessage.replaceChildren(...nodes)
-            pageMessage.hidden=false
-    }
-
-    function hidePageMessage(pageMessage){
-         pageMessage.hidden=true
-         pageMessage.replaceChildren()
-    }
+   
 
     function createAvatar({ src = "", alt = "", size = "md" } = {}) {
             const wrapper = document.createElement("div");
@@ -108,7 +77,7 @@ import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
            const fullName=[user.firstName,user.lastName].filter(Boolean).join(" ")
            const nameTag=document.createElement("h2")
            nameTag.className="person-name"
-      
+           
            const link=document.createElement("a")
            link.className="person-link"
            link.textContent=fullName
@@ -153,7 +122,7 @@ import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
             const data=await api.get(`/users?page=${nextPage}&size=${PAGE_SIZE}`) 
             const users=data.content ?? []
             if(nextPage===0 && users.length===0){
-                 showMessage("No peaple yet","Check again later",loadMoreBtn)
+                 showPageMessage("No peaple yet","Check again later",pageMessage,loadMoreBtn)
                  return
             }
             hidePageMessage(pageMessage)
@@ -165,7 +134,7 @@ import { setFormMessage, STATUS_LABELS } from "../utils/utils.js"
             
             loadMoreBtn.textContent="Load more"
          }catch(error){
-            showMessage("Could not load people",error.message,loadMoreBtn,loadPeople)
+            showPageMessage("Could not load people",error.message,pageMessage,loadMoreBtn,loadPeople)
          }finally{
               loadMoreBtn.disabled=false
               loadMoreBtn.textContent="Load more"

@@ -1,7 +1,5 @@
 /* =====================================================
    base.css  -  shared by every page
-   Link it BEFORE the page's own css file.
-   (Navigation styles live in nav.css.)
    ===================================================== */
 
 :root {
@@ -9,7 +7,7 @@
   --surface: #ffffff;
   --border: #e5e7eb;
   --text: #111827;
-  --muted: #6b7280;
+  --muted: #111827;
   --primary: #2563eb;
   --primary-dark: #1d4ed8;
   --danger: #dc2626;
@@ -31,6 +29,20 @@ body {
   color: var(--text);
 }
 
+.clear-btn{
+       padding:6px 8px;
+       background:none;
+      border:none;
+      color:#667eea;
+      font-size:0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+}
+
+.clear-btn:hover{
+       text-decoration:underline;
+}
+
 .muted { color: var(--muted); margin: 0.25rem 0 0; }
 
 .visually-hidden {
@@ -44,6 +56,7 @@ body {
 
 /* ---------- Buttons ---------- */
 .btn {
+  
   display: inline-block;
   padding: 0.6rem 1.1rem;
   font: inherit;
@@ -54,6 +67,14 @@ body {
   border-radius: 8px;
   cursor: pointer;
 }
+
+#people-message .btn {
+  width: auto;
+  align-self: center;
+  background-color: #ffffff;
+  color: #2563eb;
+}
+
 .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 

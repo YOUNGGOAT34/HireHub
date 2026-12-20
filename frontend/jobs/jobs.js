@@ -1,6 +1,6 @@
 
 import { api } from "../utils/api.js"
-import { createBadges,createAvatar } from "../utils/utils.js"
+import { createBadges,createAvatar, showPageMessage } from "../utils/utils.js"
 
 const PAGE_SIZE = 10
 let currentPage = 0
@@ -56,6 +56,8 @@ function setStatus(text) {
 }
 let nextPage = 0
 const loadMoreBtn = document.getElementById("load-more-btn")
+const pageMessage=document.getElementById("people-message")
+console.log(pageMessage)
 async function loadJobs() {
    setStatus(jobList.children.length === 0 ? "Loading jobs..." : "")
    loadMoreBtn.disabled = true
@@ -71,10 +73,8 @@ async function loadJobs() {
          jobList.appendChild(createJobCard(job))
         
       })
-      if (jobList.children.length === 0) {
+      if (nextPage===0 && jobList.children.length === 0) {
          setStatus("No jobs found")
-      } else {
-         setStatus("")
       }
       nextPage = response.number + 1
       loadMoreBtn.textContent = "Load more"
@@ -83,11 +83,12 @@ async function loadJobs() {
       } else {
          loadMoreBtn.disabled = false
       }
-   } catch (error) {
-      
-      setStatus(error.message)
-      loadMoreBtn.textContent = "Try again"
-      loadMoreBtn.disabled = false
+   }catch (error) {
+      showPageMessage("Could not load jobs",error.message,pageMessage,loadMoreBtn,loadJobs)
+      // setStatus(error.message)
+   }finally{
+      setStatus("")
+
    }
 }
 loadMoreBtn?.addEventListener("click", loadJobs);

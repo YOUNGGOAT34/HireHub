@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>People</title>
   <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../auth/styles.css">
   <link rel="stylesheet" href="people.css" />
   <link rel="stylesheet" href="../css/layout.css" />
 </head>
@@ -59,8 +60,7 @@
                placeholder="e.g. Spring Boot" autocomplete="off" />
         <datalist id="skill-suggestions"></datalist>
       </div>
-
-      <button type="reset" id="clear-filters" class="btn btn-ghost">Clear</button>
+      <button type="reset" id="clear-btn" class="clear-btn">Clear all</button>
     </form>
 
     <!-- People grid.
@@ -75,7 +75,7 @@
     <div class="pagination">
             <button type="button" class="btn-secondary" id="load-more-btn" disabled>Load more</button>
     </div>
-
+ 
   </main>
 
     <nav class="tabbar" aria-label="Main">

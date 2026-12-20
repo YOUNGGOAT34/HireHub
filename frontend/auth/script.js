@@ -1,4 +1,5 @@
 
+console.log("Here")
 import { api, saveToken, getSafeRedirect } from "../utils/api.js"
 import { 
      setFormMessage,
@@ -9,6 +10,7 @@ import {
      showError,
      setupFormValidation
 } from "../utils/utils.js"
+
 const loginSection = document.getElementById("login-section")
 const signupSection = document.getElementById("signup-section")
 const showSignup = document.getElementById("show-signup")
@@ -18,6 +20,8 @@ function showSignupView() {
      loginSection?.classList.add("hidden")
      signupSection?.classList.remove("hidden")
 }
+
+
 //show login form
 function showLoginView() {
      loginSection?.classList.remove("hidden")
@@ -132,6 +136,7 @@ signupPassword?.addEventListener("input", function () {
 })
 // login form logic
 loginForm?.addEventListener("submit", async function (event) {
+  
      event.preventDefault()
      const emailOk = validateEmail(loginEmail)
      const passwordOk = validateLoginPassword(loginPassword)
@@ -152,6 +157,7 @@ loginForm?.addEventListener("submit", async function (event) {
           if (result.token) {
                saveToken(result.token)
           }
+          
           window.location.href = getSafeRedirect()
      } catch (error) {
           setFormMessage(loginMessage, error.message, "error")

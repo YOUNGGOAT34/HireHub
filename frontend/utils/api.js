@@ -74,8 +74,9 @@ export const api={
 }
 
 function goToLogin(){
+
       const page=window.location.pathname.split("/").pop()+window.location.search;
-      window.location.href="index.html?redirect="+encodeURIComponent(page)
+      window.location.href="../auth/index.html?redirect="+encodeURIComponent(page)
 }
 
 export function getSafeRedirect(){

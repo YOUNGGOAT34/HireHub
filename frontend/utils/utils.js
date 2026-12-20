@@ -92,6 +92,40 @@ export function createBadges(job){
       return wrapper
 }
 //helpers
+
+ export function showPageMessage(title,text,pageMessage,loadMore,onRetry){
+            if(loadMore){
+                 loadMore.hidden=true
+            }
+            const heading=document.createElement("h2")
+            heading.textContent=title
+
+            const paragraph=document.createElement("p")
+            paragraph.textContent=text
+
+            const nodes=[heading,paragraph]
+        
+            if(onRetry){
+                 const button=document.createElement("button")
+                 button.type="button"
+                 button.className="btn btn-secondary"
+                 button.textContent="Try again"
+                 button.addEventListener("click",()=>{
+                       hidePageMessage(pageMessage)
+                       onRetry()
+                 })
+                 nodes.push(button)
+            }
+
+            pageMessage.replaceChildren(...nodes)
+            pageMessage.hidden=false
+    }
+
+export function hidePageMessage(pageMessage){
+         pageMessage.hidden=true
+         pageMessage.replaceChildren()
+    }
+
 export function setFormMessage(element,text,type){
       element.textContent=text
       element.className="form-message "+type
