@@ -116,7 +116,7 @@ export function createBadges(job){
                  })
                  nodes.push(button)
             }
-
+             
             pageMessage.replaceChildren(...nodes)
             pageMessage.hidden=false
     }

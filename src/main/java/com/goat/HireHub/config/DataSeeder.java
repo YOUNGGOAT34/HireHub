@@ -122,9 +122,9 @@ public class DataSeeder implements CommandLineRunner {
 
         seedCompanies();
         seedUsers();
-        seedProfiles();            // every user gets a profile (ACTIVELY_LOOKING)
+        seedSkills();              // must run before profiles and jobs (both need skill ids)
+        seedProfiles();            // every user: headline, summary, status, skills
         seedMemberships();
-        seedSkills();              // must run before seedJobs (job_skills needs skill ids)
         seedJobs();                // also seeds requirements and job_skills
         jdbc.execute("ANALYZE");   // refresh planner statistics
         System.out.println("Seeding done in " + (System.currentTimeMillis() - start) + " ms");
@@ -156,13 +156,78 @@ public class DataSeeder implements CommandLineRunner {
         batch("INSERT INTO users(email, first_name, last_name, username, password_hash) VALUES (?, ?, ?, ?, ?)", rows);
     }
 
-    // One set-based statement, same default as the createAccount query.
+    // Every user gets a profile with a headline, a summary, a search status
+    // (about 50% actively looking, 30% open to offers, 20% not looking) and 3 to 6 skills.
     private void seedProfiles() {
-        jdbc.update("""
-                INSERT INTO candidate_profiles(profile_id, search_status)
-                SELECT user_id, 'ACTIVELY_LOOKING' FROM users
-                ON CONFLICT DO NOTHING
-                """);
+        List<Long> userIds = jdbc.queryForList("SELECT user_id FROM users ORDER BY user_id", Long.class);
+        Map<String, Long> skillIds = loadSkillIds();
+
+        List<Object[]> profileRows = new ArrayList<>();
+        List<Object[]> skillRows = new ArrayList<>();
+
+        for (Long userId : userIds) {
+            String role = TITLES[rnd.nextInt(TITLES.length)];
+            String level = LEVELS[rnd.nextInt(LEVELS.length)];
+            int years = yearsFor(level);
+            String status = pickStatus();
+
+            List<String> pool = new ArrayList<>(SKILLS_BY_ROLE.get(role));
+            Collections.shuffle(pool, rnd);
+            List<String> picked = pool.subList(0, Math.min(3 + rnd.nextInt(4), pool.size()));   // 3 to 6
+
+            String headline = level + " " + role;
+            profileRows.add(new Object[]{userId, headline, summary(headline, years, picked, status), status});
+            for (String s : picked) {
+                skillRows.add(new Object[]{userId, skillIds.get(s.toLowerCase())});
+            }
+        }
+
+        batch("INSERT INTO candidate_profiles(profile_id, headline, summary, search_status) VALUES (?, ?, ?, ?)",
+                profileRows);
+        batch("INSERT INTO profile_skills(profile_id, skill_id) VALUES (?, ?)", skillRows);
+    }
+
+    private Map<String, Long> loadSkillIds() {
+        Map<String, Long> skillIds = new HashMap<>();
+        jdbc.query("SELECT skill_id, skill_name FROM skills",
+                (RowCallbackHandler) rs ->
+                        skillIds.put(rs.getString("skill_name").toLowerCase(), rs.getLong("skill_id")));
+        return skillIds;
+    }
+
+    private int yearsFor(String level) {
+        return switch (level) {
+            case "Intern" -> 0;
+            case "Junior" -> 1 + rnd.nextInt(2);       // 1 to 2
+            case "Mid-level" -> 3 + rnd.nextInt(3);    // 3 to 5
+            case "Senior" -> 6 + rnd.nextInt(4);       // 6 to 9
+            default -> 10 + rnd.nextInt(5);            // Lead: 10 to 14
+        };
+    }
+
+    private String pickStatus() {
+        int r = rnd.nextInt(10);
+        if (r < 5) return SEARCH_STATUS[0];   // ACTIVELY_LOOKING
+        if (r < 8) return SEARCH_STATUS[1];   // OPEN_TO_OFFERS
+        return SEARCH_STATUS[2];              // NOT_LOOKING
+    }
+
+    private String summary(String headline, int years, List<String> skills, String status) {
+        String experience = years == 0
+                ? "no professional experience yet but a strong drive to learn"
+                : years + (years == 1 ? " year" : " years") + " of experience";
+        String statusLine = switch (status) {
+            case "ACTIVELY_LOOKING" -> "Actively looking for a new role.";
+            case "OPEN_TO_OFFERS" -> "Open to the right opportunity.";
+            default -> "Happy in the current role and not looking right now.";
+        };
+        return headline + " with " + experience + ". Skilled in " + joinNatural(skills) + ". " + statusLine;
+    }
+
+    private static String joinNatural(List<String> items) {
+        if (items.size() == 1) return items.get(0);
+        return String.join(", ", items.subList(0, items.size() - 1))
+                + " and " + items.get(items.size() - 1);
     }
 
     private void seedMemberships() {
@@ -267,10 +332,7 @@ public class DataSeeder implements CommandLineRunner {
 
     // Every job gets 3 to 5 skills from its role's pool.
     private void seedJobSkills(List<Long> jobIds, List<String> rolesPerJob) {
-        Map<String, Long> skillIds = new HashMap<>();
-        jdbc.query("SELECT skill_id, skill_name FROM skills",
-                (RowCallbackHandler) rs ->
-                        skillIds.put(rs.getString("skill_name").toLowerCase(), rs.getLong("skill_id")));
+        Map<String, Long> skillIds = loadSkillIds();
 
         List<Object[]> rows = new ArrayList<>();
         for (int k = 0; k < jobIds.size(); k++) {

@@ -105,7 +105,8 @@ filtersForm?.addEventListener("submit", async function (event) {
    currentPage = 0
    nextPage = 0
    jobList.replaceChildren()
-   loadMoreBtn.classList.add("hidden")
+   loadMoreBtn.hidden=true
+   loadMoreBtn.textContent="Loading..."
    setStatus("Loading jobs...")
    try {
       const url = `/jobs/search?${activeSearchQuery ? activeSearchQuery + "&" : ""}page=${nextPage}&size=${PAGE_SIZE}`
@@ -113,7 +114,6 @@ filtersForm?.addEventListener("submit", async function (event) {
       const jobs = response.content || []
       setStatus("")
       jobs.forEach(function (job) {
-
          jobList.appendChild(createJobCard(job))
       })
       if (jobList.children.length === 0) {

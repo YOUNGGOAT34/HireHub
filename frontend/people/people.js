@@ -141,9 +141,16 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            if(activeSearchQuery){
                  loadMoreBtn.textContent="Loading..."
                  loadMoreBtn.disabled=true
+                 nextPage=0
                  try{
-                     const response=await api.get(`/users/search?${activeSearchQuery}`)
-                     console.log(response.content)
+                     const response=await api.get(`/users/search?${activeSearchQuery}&page=${nextPage}&size=${PAGE_SIZE}`)
+                     const users=response.content ?? []
+                     if(nextPage===0 && users.length===0){
+                         userList.replaceChildren()
+                          showPageMessage("No matches found","Try a different search",pageMessage,loadMoreBtn)
+                          return
+                     }
+                     users.forEach((user)=>userList.append(createUserCard(user)))
                  }catch(error){
                     showPageMessage("could not perform the search",error.message,pageMessage,loadMoreBtn,loadMoreBtn)   
                  }

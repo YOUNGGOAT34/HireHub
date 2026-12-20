@@ -48,7 +48,7 @@ public class UserController {
       }
 
       @GetMapping("/search")
-      public ResponseEntity<Slice<UserResponse>> searchUsers(@RequestParam(required = false) String firstName,
+      public ResponseEntity<Slice<UserSummary>> searchUsers(@RequestParam(required = false) String firstName,
                                                   @RequestParam(required = false) String lastName,
                                                   @RequestParam(required = false) String username,
                                                   @RequestParam(defaultValue = "0") @PositiveOrZero(message = "page number must be zero or greater")int page,

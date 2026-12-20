@@ -33,7 +33,7 @@ public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificati
                              u.firstName AS firstName,
                              u.lastName AS lastName,
                              p.searchStatus AS searchStatus,
-                             p.headline
+                             p.headline AS headline
                       FROM User u
                       JOIN CandidateProfile p ON p.id=u.id
                     """

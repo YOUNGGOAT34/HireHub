@@ -47,12 +47,12 @@ public class UserService {
      @Cacheable(value="user",key="{#firstName?.trim()?.toLowerCase()," +
              "#lastName?.trim()?.toLowerCase()," +
              "#username,#pageable.pageNumber,#pageable.pageSize,#pageable.sort}")
-     public Slice<UserResponse> searchUsers(String firstName,String lastName,String username,Pageable pageable){
+     public Slice<UserSummary> searchUsers(String firstName,String lastName,String username,Pageable pageable){
           Specification<User> spec=UserSpecification.withFilters(firstName,lastName,username);
 
           return userRepository.findBy(spec,
                   q->q
-                          .as(UserResponse.class)
+                          .as(UserSummary.class)
                           .slice(pageable)
 
           );
