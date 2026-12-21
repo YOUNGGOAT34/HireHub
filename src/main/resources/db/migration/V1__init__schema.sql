@@ -65,6 +65,8 @@ CREATE TABLE candidate_profiles(
      search_status VARCHAR(50)
  );
 
+
+
 -- skills
 CREATE TABLE skills(
      skill_id BIGINT primary key DEFAULT nextval('skills_seq'),
@@ -165,8 +167,20 @@ CREATE INDEX idx_users_last_name_id ON users (last_name, user_id);
 CREATE INDEX idx_users_username_trgm   ON users USING gin (lower(username)   gin_trgm_ops);
 CREATE INDEX idx_users_first_name_trgm ON users USING gin (lower(first_name) gin_trgm_ops);
 CREATE INDEX idx_users_last_name_trgm  ON users USING gin (lower(last_name)  gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_users_upper_email ON users (UPPER(email));
+
+CREATE INDEX idx_users_covering
+ON users(user_id) INCLUDE(first_name,last_name);
 
 -- job requirements
 CREATE INDEX   idx_job_requirements ON job_requirements(job_id);
 -- skills
 CREATE UNIQUE INDEX IF NOT EXISTS idx_skills_lower_name ON skills (LOWER(skill_name));
+
+-- profile skills
+CREATE INDEX idx_profile_skills_skill_profile
+ON profile_skills(skill_id,profile_id);
+
+-- candidate profiles
+CREATE INDEX idx_profile_coverage
+ON candidate_profiles(profile_id) INCLUDE(headline,search_status);

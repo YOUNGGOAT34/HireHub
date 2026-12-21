@@ -7,5 +7,8 @@ import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.domain.Specification;
 
 public interface UserRepositoryCustom {
-    Slice<UserSummary> searchUsers(Specification<User> spec,SearchStatus searchStatus,String skillName,Pageable pageable);
+    Slice<UserSummary> searchUsers(Specification<User> spec,
+                                   SearchStatus searchStatus,String skillName,
+                                   String headline,
+                                   Pageable pageable);
 }

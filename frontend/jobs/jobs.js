@@ -1,5 +1,5 @@
 
-import { api } from "../utils/api.js"
+import { api,getToken } from "../utils/api.js"
 import { createBadges,createAvatar, showPageMessage } from "../utils/utils.js"
 
 const PAGE_SIZE = 10
@@ -9,7 +9,7 @@ let isSearchActive = false
 
 const jobList = document.getElementById("job-list")
 const statusEl = document.getElementById("job-status")
-
+console.log(getToken())
 //job card
 function createJobCard(job) {
    const card = document.createElement("li")

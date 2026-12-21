@@ -25,7 +25,11 @@ public class UserRepositoryCustomImpl implements UserRepositoryCustom{
     @PersistenceContext
     private EntityManager em;
      @Override
-      public Slice<UserSummary> searchUsers(Specification<User> spec,SearchStatus searchStatus,String skillName,Pageable pageable){
+      public Slice<UserSummary> searchUsers(Specification<User> spec,
+                                            SearchStatus searchStatus,
+                                            String skillName,
+                                            String headline,
+                                            Pageable pageable){
             CriteriaBuilder cb=em.getCriteriaBuilder();
             CriteriaQuery<UserSummaryImpl> cq=cb.createQuery(UserSummaryImpl.class);
 
@@ -41,23 +45,23 @@ public class UserRepositoryCustomImpl implements UserRepositoryCustom{
          if(filterCondition!=null){
              predicates.add(filterCondition);
          }
-
+         //search status
          Predicate status=UserSpecification.searchStatusMatches(profile,cb,searchStatus);
          if(status!=null){
               predicates.add(status);
          }
-
+        //skill
          Predicate hasSkill=UserSpecification.hasSkill(profile,cb,cq,skillName);
 
          if(hasSkill!=null){
               predicates.add(hasSkill);
          }
-//
-//         if(filterCondition!=null){
-//             cq.where(joinCondition,filterCondition);
-//         }else{
-//             cq.where(joinCondition);
-//         }
+
+         Predicate headlineMatch=UserSpecification.headlineMatches(profile,cb,headline);
+         if(headlineMatch!=null){
+              predicates.add(headlineMatch);
+         }
+
          cq.where(predicates.toArray(new Predicate[0]));
          //select the columns
          cq.select(

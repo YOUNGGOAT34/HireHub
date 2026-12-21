@@ -103,6 +103,7 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            return li
     }
 
+
     function renderUsers(users){
            if(users.length===0){
               return
@@ -118,9 +119,10 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
           const lastName=(formData.get("lastName") || "").toString().trim()
           const searchStatus=(formData.get("status") || null)
           const skillName=(formData.get("skill") || "").toString().trim()
-          return {firstName,lastName,searchStatus,skillName}
+          const headline=(formData.get("headline") || "").toString().trim()
+          return {firstName,lastName,searchStatus,skillName,headline}
     }
-
+   
     function buildQuery(filters){
            const params=new URLSearchParams()
            if(filters.firstName){
@@ -136,6 +138,11 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            if(filters.skillName){
              params.set("skillName",filters.skillName)
            }
+
+           if(filters.headline){
+             params.set("headline",filters.headline)
+           }
+        
            return params.toString()
     }
     
@@ -143,11 +150,9 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
     const searchFiltersForm=document.getElementById("people-filters")
     searchFiltersForm?.addEventListener("submit",async (event)=>{
            event.preventDefault();
-           
            const filters=getActiveFilters(searchFiltersForm)
            activeSearchQuery=buildQuery(filters) || null
            if(activeSearchQuery){
-                 
                  userList.replaceChildren()
                  loadMoreBtn.textContent="Loading..."
                  loadMoreBtn.disabled=true
@@ -193,7 +198,6 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
         loadMoreBtn.textContent="Loading..."
         loadMoreBtn.disabled=true
          try{ 
-            
             const url=`/users${activeSearchQuery?"/search?"+activeSearchQuery+"&":"?"}page=${nextPage}&size=${PAGE_SIZE}`
             const data=await api.get(url) 
             const users=data.content ?? []

@@ -66,4 +66,13 @@ public class UserSpecification {
 
         return cb.exists(subquery);
     }
+
+    public static Predicate headlineMatches(Root<CandidateProfile> profile,
+                                            CriteriaBuilder cb,
+                                            String headline
+                                            ){
+             if(headline==null || headline.isBlank()) return  null;
+             return cb.like(cb.lower(profile.get("headline")),"%"+headline+"%");
+
+    }
 }
