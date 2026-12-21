@@ -64,9 +64,7 @@ async function loadJobs() {
    loadMoreBtn.textContent = "Loading..."
    try {
 
-      const url = isSearchActive ?
-         `/jobs/search?${activeSearchQuery ? activeSearchQuery + "&" : ""}page=${nextPage}&size=${PAGE_SIZE}`
-         : `/jobs?page=${nextPage}&size=${PAGE_SIZE}`
+      const url=`/jobs${activeSearchQuery?"/search?"+activeSearchQuery+"&":"?"}page=${nextPage}&size=${PAGE_SIZE}`
       const response = await api.get(url, { auth: true })
       setStatus("")
       response.content.forEach(function (job) {
@@ -85,6 +83,7 @@ async function loadJobs() {
          loadMoreBtn.disabled = false
       }
    }catch (error) {
+      jobList.replaceChildren()
       showPageMessage("Could not load jobs",error.message,pageMessage,loadMoreBtn,loadJobs)
      
    }finally{
