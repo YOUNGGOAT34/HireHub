@@ -146,7 +146,6 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            return params.toString()
     }
 
-    
     let activeSearchQuery=null
     const searchFiltersForm=document.getElementById("people-filters")
     searchFiltersForm?.addEventListener("submit",async (event)=>{
