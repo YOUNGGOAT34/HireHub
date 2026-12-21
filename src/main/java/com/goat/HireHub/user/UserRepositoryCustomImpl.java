@@ -4,6 +4,7 @@ import com.goat.HireHub.profile.CandidateProfile;
 import com.goat.HireHub.user.dto.UserSummary;
 import com.goat.HireHub.user.dto.UserSummaryImpl;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -21,10 +22,8 @@ import java.util.List;
 
 @Repository
 public class UserRepositoryCustomImpl implements UserRepositoryCustom{
-    private final EntityManager em;
-    public UserRepositoryCustomImpl(EntityManager em){
-           this.em=em;
-    }
+    @PersistenceContext
+    private EntityManager em;
      @Override
       public Slice<UserSummary> searchUsers(Specification<User> spec, Pageable pageable){
             CriteriaBuilder cb=em.getCriteriaBuilder();

@@ -12,7 +12,8 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User,Long>, JpaSpecificationExecutor<User> {
+public interface UserRepository extends JpaRepository<User,Long>,
+        JpaSpecificationExecutor<User>,UserRepositoryCustom {
       Optional<UserSummary> findByEmailIgnoreCase(String email);
       @Query(
               """

@@ -49,13 +49,7 @@ public class UserService {
              "#username,#pageable.pageNumber,#pageable.pageSize,#pageable.sort}")
      public Slice<UserSummary> searchUsers(String firstName,String lastName,String username,Pageable pageable){
           Specification<User> spec=UserSpecification.withFilters(firstName,lastName,username);
-
-          return userRepository.findBy(spec,
-                  q->q
-                          .as(UserSummary.class)
-                          .slice(pageable)
-
-          );
+          return userRepository.searchUsers(spec,pageable);
      }
      @Transactional
 //     @Caching(

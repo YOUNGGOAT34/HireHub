@@ -107,9 +107,8 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            if(users.length===0){
               return
            }
-           
            users.forEach((user)=>{
-                  userList.append(createUserCard(user))   
+                  userList.appendChild(createUserCard(user))   
            })
     }
 
@@ -139,6 +138,7 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            const filters=getActiveFilters(searchFiltersForm)
            activeSearchQuery=buildQuery(filters) || null
            if(activeSearchQuery){
+                 userList.replaceChildren()
                  loadMoreBtn.textContent="Loading..."
                  loadMoreBtn.disabled=true
                  nextPage=0
@@ -148,11 +148,20 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
                      if(nextPage===0 && users.length===0){
                          userList.replaceChildren()
                           showPageMessage("No matches found","Try a different search",pageMessage,loadMoreBtn)
-                          return
+                          return 
                      }
-                     users.forEach((user)=>userList.append(createUserCard(user)))
+                     renderUsers(users)
+                     nextPage=response.number+1
+                     hidePageMessage(pageMessage)
+                     loadMoreBtn.disabled=response.last
+                     loadMoreBtn.hidden=response.last
+            
                  }catch(error){
+                    userList.replaceChildren()
                     showPageMessage("could not perform the search",error.message,pageMessage,loadMoreBtn,loadMoreBtn)   
+                 }finally{
+                      loadMoreBtn.disabled=false
+                      loadMoreBtn.textContent="Load more"
                  }
            }
     })
@@ -160,8 +169,10 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
         loadMoreBtn.textContent="Loading..."
         loadMoreBtn.disabled=true
          try{ 
-             
-            const data=await api.get(`/users?page=${nextPage}&size=${PAGE_SIZE}`) 
+            
+            const url=`/users/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`
+            console.log(url)
+            const data=await api.get(url) 
             const users=data.content ?? []
             if(nextPage===0 && users.length===0){
                  showPageMessage("No peaple yet","Check again later",pageMessage,loadMoreBtn)
