@@ -50,10 +50,12 @@ public class UserService {
      public Slice<UserSummary> searchUsers(String firstName,
                                            String lastName,
                                            String username,
+                                            String skillName,
                                             SearchStatus searchStatus,
                                             Pageable pageable){
+
           Specification<User> spec=UserSpecification.withFilters(firstName,lastName,username);
-          return userRepository.searchUsers(spec,searchStatus,pageable);
+          return userRepository.searchUsers(spec,searchStatus,skillName,pageable);
      }
      @Transactional
 //     @Caching(

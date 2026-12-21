@@ -1,10 +1,9 @@
 package com.goat.HireHub.user;
 
 import com.goat.HireHub.profile.CandidateProfile;
+import com.goat.HireHub.skill.Skill;
 import com.goat.HireHub.user.dto.UserResponse;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 
 public class UserSpecification {
@@ -47,4 +46,24 @@ public class UserSpecification {
                return cb.equal(profile.get("searchStatus"),searchStatus);
     }
 
+    public static Predicate hasSkill(
+             Root<CandidateProfile> profile,
+             CriteriaBuilder cb,
+             CriteriaQuery<?> cq,
+             String skillName
+    ){
+
+         if(skillName==null || skillName.isBlank()) return null;
+
+        Subquery<Long> subquery=cq.subquery(Long.class);
+         Root<CandidateProfile> subProfile=subquery.correlate(profile);
+        Join<CandidateProfile, Skill> skill=subProfile.join("skills");
+
+        subquery.select(cb.literal(1L))
+                .where(
+                         cb.like(cb.lower(skill.get("name")),"%"+skillName+"%")
+                );
+
+        return cb.exists(subquery);
+    }
 }

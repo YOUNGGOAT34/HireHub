@@ -117,7 +117,8 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
           const firstName=(formData.get("firstName") || "").toString().trim()
           const lastName=(formData.get("lastName") || "").toString().trim()
           const searchStatus=(formData.get("status") || null)
-          return {firstName,lastName,searchStatus}
+          const skillName=(formData.get("skill") || "").toString().trim()
+          return {firstName,lastName,searchStatus,skillName}
     }
 
     function buildQuery(filters){
@@ -131,6 +132,10 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            if(filters.searchStatus){
                params.set("searchStatus",filters.searchStatus)
            }
+
+           if(filters.skillName){
+             params.set("skillName",filters.skillName)
+           }
            return params.toString()
     }
     
@@ -142,6 +147,7 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            const filters=getActiveFilters(searchFiltersForm)
            activeSearchQuery=buildQuery(filters) || null
            if(activeSearchQuery){
+                 
                  userList.replaceChildren()
                  loadMoreBtn.textContent="Loading..."
                  loadMoreBtn.disabled=true
@@ -174,7 +180,7 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
         loadMoreBtn.textContent="Loading..."
         loadMoreBtn.disabled=true
          try{ 
-
+            
             const url=`/users${activeSearchQuery?"/search?"+activeSearchQuery+"&":"?"}page=${nextPage}&size=${PAGE_SIZE}`
             const data=await api.get(url) 
             const users=data.content ?? []

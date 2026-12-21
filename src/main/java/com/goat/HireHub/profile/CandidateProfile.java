@@ -43,10 +43,7 @@ public class CandidateProfile {
             inverseJoinColumns = @JoinColumn(name = "skill_id")
     )
     private Set<Skill> skills = new java.util.HashSet<>();
-
-
     public CandidateProfile() {}
-
     public CandidateProfile(User user, String headline, String summary, SearchStatus searchStatus) {
         this.user = user;
         this.headline = headline;

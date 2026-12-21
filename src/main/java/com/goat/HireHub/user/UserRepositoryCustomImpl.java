@@ -25,7 +25,7 @@ public class UserRepositoryCustomImpl implements UserRepositoryCustom{
     @PersistenceContext
     private EntityManager em;
      @Override
-      public Slice<UserSummary> searchUsers(Specification<User> spec,SearchStatus searchStatus,Pageable pageable){
+      public Slice<UserSummary> searchUsers(Specification<User> spec,SearchStatus searchStatus,String skillName,Pageable pageable){
             CriteriaBuilder cb=em.getCriteriaBuilder();
             CriteriaQuery<UserSummaryImpl> cq=cb.createQuery(UserSummaryImpl.class);
 
@@ -45,6 +45,12 @@ public class UserRepositoryCustomImpl implements UserRepositoryCustom{
          Predicate status=UserSpecification.searchStatusMatches(profile,cb,searchStatus);
          if(status!=null){
               predicates.add(status);
+         }
+
+         Predicate hasSkill=UserSpecification.hasSkill(profile,cb,cq,skillName);
+
+         if(hasSkill!=null){
+              predicates.add(hasSkill);
          }
 //
 //         if(filterCondition!=null){
@@ -81,6 +87,8 @@ public class UserRepositoryCustomImpl implements UserRepositoryCustom{
          if(hasNext){
                results.remove(pageSize);
          }
+
+
          return new SliceImpl<>(new ArrayList<>(results),pageable,hasNext);
       }
 }
