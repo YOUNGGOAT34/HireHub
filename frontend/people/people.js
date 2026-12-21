@@ -143,7 +143,7 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
     const searchFiltersForm=document.getElementById("people-filters")
     searchFiltersForm?.addEventListener("submit",async (event)=>{
            event.preventDefault();
-          
+           
            const filters=getActiveFilters(searchFiltersForm)
            activeSearchQuery=buildQuery(filters) || null
            if(activeSearchQuery){
@@ -174,6 +174,19 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
                       loadMoreBtn.textContent="Load more"
                  }
            }
+    })
+
+    const clearFiltersBtn=document.getElementById("clear-btn")
+    clearFiltersBtn?.addEventListener("click",(event)=>{
+           event.preventDefault()
+           if(searchFiltersForm){
+            searchFiltersForm.reset()
+           }   
+           nextPage=0
+           activeSearchQuery=null
+           userList.replaceChildren()
+           loadMoreBtn.hidden=true
+           loadPeople()
     })
 
     async function loadPeople(){

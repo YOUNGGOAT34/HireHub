@@ -198,7 +198,7 @@ clearFiltersBtn?.addEventListener("click", function (event) {
    currentPage = 0
    nextPage = 0
    jobList.replaceChildren()
-   loadMoreBtn.classList.add("hidden")
+   loadMoreBtn.hidden=true
    loadJobs()
 })
 

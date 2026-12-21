@@ -18,7 +18,6 @@ if(backLink){
                backLink.textContent="← Back"
           }
           backLink.addEventListener("click",(event)=>{
-
                event.preventDefault()
                history.back()
           })
