@@ -44,12 +44,16 @@ public class UserService {
      }
 
     @Transactional(readOnly = true)
-     @Cacheable(value="user",key="{#firstName?.trim()?.toLowerCase()," +
-             "#lastName?.trim()?.toLowerCase()," +
-             "#username,#pageable.pageNumber,#pageable.pageSize,#pageable.sort}")
-     public Slice<UserSummary> searchUsers(String firstName,String lastName,String username,Pageable pageable){
+//     @Cacheable(value="user",key="{#firstName?.trim()?.toLowerCase()," +
+//             "#lastName?.trim()?.toLowerCase()," +
+//             "#username,#pageable.pageNumber,#pageable.pageSize,#pageable.sort}")
+     public Slice<UserSummary> searchUsers(String firstName,
+                                           String lastName,
+                                           String username,
+                                            SearchStatus searchStatus,
+                                            Pageable pageable){
           Specification<User> spec=UserSpecification.withFilters(firstName,lastName,username);
-          return userRepository.searchUsers(spec,pageable);
+          return userRepository.searchUsers(spec,searchStatus,pageable);
      }
      @Transactional
 //     @Caching(

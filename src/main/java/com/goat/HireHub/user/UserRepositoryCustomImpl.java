@@ -25,22 +25,34 @@ public class UserRepositoryCustomImpl implements UserRepositoryCustom{
     @PersistenceContext
     private EntityManager em;
      @Override
-      public Slice<UserSummary> searchUsers(Specification<User> spec, Pageable pageable){
+      public Slice<UserSummary> searchUsers(Specification<User> spec,SearchStatus searchStatus,Pageable pageable){
             CriteriaBuilder cb=em.getCriteriaBuilder();
             CriteriaQuery<UserSummaryImpl> cq=cb.createQuery(UserSummaryImpl.class);
+
+            List<Predicate> predicates=new ArrayList<>();
          //FROM
          Root<User> user=cq.from(User.class);
          Root<CandidateProfile> profile=cq.from(CandidateProfile.class);
          //join condition (where profileId=userId)
          Predicate joinCondition=cb.equal(user.get("id"),profile.get("id"));
+         predicates.add(joinCondition);
          //filter condition (filters)
          Predicate filterCondition=(spec!=null) ? spec.toPredicate(user,cq,cb):null;
          if(filterCondition!=null){
-             cq.where(joinCondition,filterCondition);
-         }else{
-             cq.where(joinCondition);
+             predicates.add(filterCondition);
          }
 
+         Predicate status=UserSpecification.searchStatusMatches(profile,cb,searchStatus);
+         if(status!=null){
+              predicates.add(status);
+         }
+//
+//         if(filterCondition!=null){
+//             cq.where(joinCondition,filterCondition);
+//         }else{
+//             cq.where(joinCondition);
+//         }
+         cq.where(predicates.toArray(new Predicate[0]));
          //select the columns
          cq.select(
                  cb.construct(
@@ -69,7 +81,6 @@ public class UserRepositoryCustomImpl implements UserRepositoryCustom{
          if(hasNext){
                results.remove(pageSize);
          }
-
          return new SliceImpl<>(new ArrayList<>(results),pageable,hasNext);
       }
 }

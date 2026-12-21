@@ -116,7 +116,8 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
           const formData=new FormData(form)
           const firstName=(formData.get("firstName") || "").toString().trim()
           const lastName=(formData.get("lastName") || "").toString().trim()
-          return {firstName,lastName}
+          const searchStatus=(formData.get("status") || null)
+          return {firstName,lastName,searchStatus}
     }
 
     function buildQuery(filters){
@@ -126,6 +127,9 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            }
            if(filters.lastName){
              params.set("lastName",filters.lastName)
+           }
+           if(filters.searchStatus){
+               params.set("searchStatus",filters.searchStatus)
            }
            return params.toString()
     }
@@ -155,7 +159,7 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
                      hidePageMessage(pageMessage)
                      loadMoreBtn.disabled=response.last
                      loadMoreBtn.hidden=response.last
-            
+                     
                  }catch(error){
                     userList.replaceChildren()
                     showPageMessage("could not perform the search",error.message,pageMessage,loadMoreBtn,loadMoreBtn)   
@@ -165,13 +169,13 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
                  }
            }
     })
+
     async function loadPeople(){
         loadMoreBtn.textContent="Loading..."
         loadMoreBtn.disabled=true
          try{ 
-            
-            const url=`/users/search?${activeSearchQuery?activeSearchQuery+"&":""}page=${nextPage}&size=${PAGE_SIZE}`
-            console.log(url)
+
+            const url=`/users${activeSearchQuery?"/search?"+activeSearchQuery+"&":"?"}page=${nextPage}&size=${PAGE_SIZE}`
             const data=await api.get(url) 
             const users=data.content ?? []
             if(nextPage===0 && users.length===0){

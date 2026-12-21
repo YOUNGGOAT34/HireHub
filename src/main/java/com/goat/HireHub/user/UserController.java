@@ -53,6 +53,7 @@ public class UserController {
                                                   @RequestParam(required = false) String username,
                                                   @RequestParam(defaultValue = "0") @PositiveOrZero(message = "page number must be zero or greater")int page,
                                                   @RequestParam(defaultValue = "10") @Max(value =50) @Positive(message = "size must be greater than zero")int size,
+                                                   @RequestParam(required=false)SearchStatus searchStatus,
                                                    @RequestParam(defaultValue ="firstName")String sortBy,
                                                    @RequestParam(defaultValue = "desc")String direction
                                                              ){
@@ -60,7 +61,7 @@ public class UserController {
           validateSortingField(sortBy);
           Sort.Direction sortDirection=validateSortDirection(direction);
            Pageable pageable=PageRequest.of(page,size,Sort.by(sortDirection,sortBy).and(Sort.by("id")));
-           return ResponseEntity.ok(userService.searchUsers(firstName,lastName,username,pageable));
+           return ResponseEntity.ok(userService.searchUsers(firstName,lastName,username,searchStatus,pageable));
       }
 
       @DeleteMapping("/me")
