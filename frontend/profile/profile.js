@@ -7,7 +7,11 @@ if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.html"
 }
 
-
+const navLogoutBtn=document.getElementById("nav-logout-btn")
+navLogoutBtn?.addEventListener("click",()=>{
+         clearToken();
+         window.location.href="../auth/index.html?redirect=../profile/profile.html"
+})
 
 const backLink=document.querySelector(".back-link")
 if(backLink){

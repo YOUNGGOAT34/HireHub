@@ -81,5 +81,6 @@ function goToLogin(){
 export function getSafeRedirect(){
        const target=new URLSearchParams(window.location.search).get("redirect")
        const isSafe = Boolean(target && /^\/?(?:[\w-]+\/)*[\w-]+\.html(\?[\w=&%.-]*)?$/.test(target));
+       console.log(isSafe,target)
        return isSafe ? target:"../jobs/jobs.html"
 }
