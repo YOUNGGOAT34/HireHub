@@ -9,7 +9,7 @@ let isSearchActive = false
 
 const jobList = document.getElementById("job-list")
 const statusEl = document.getElementById("job-status")
-console.log(getToken())
+
 //job card
 function createJobCard(job) {
    const card = document.createElement("li")
@@ -23,7 +23,6 @@ function createJobCard(job) {
    title.className = "job-title"
    const link = document.createElement("a")
    link.className = "job-link"
-   
    link.href = "job.html?id=" + encodeURIComponent(job.id)
    link.textContent = job.title
    title.appendChild(link)

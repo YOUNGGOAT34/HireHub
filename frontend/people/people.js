@@ -122,7 +122,7 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
           const headline=(formData.get("headline") || "").toString().trim()
           return {firstName,lastName,searchStatus,skillName,headline}
     }
-   
+
     function buildQuery(filters){
            const params=new URLSearchParams()
            if(filters.firstName){
@@ -146,9 +146,9 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            return params.toString()
     }
 
-    let activeSearchQuery=null
-    const searchFiltersForm=document.getElementById("people-filters")
-    searchFiltersForm?.addEventListener("submit",async (event)=>{
+let activeSearchQuery=null
+const searchFiltersForm=document.getElementById("people-filters")
+searchFiltersForm?.addEventListener("submit",async (event)=>{
            event.preventDefault();
            const filters=getActiveFilters(searchFiltersForm)
            activeSearchQuery=buildQuery(filters) || null
@@ -181,8 +181,8 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            }
     })
 
-    const clearFiltersBtn=document.getElementById("clear-btn")
-    clearFiltersBtn?.addEventListener("click",(event)=>{
+const clearFiltersBtn=document.getElementById("clear-btn")
+clearFiltersBtn?.addEventListener("click",(event)=>{
            event.preventDefault()
            if(searchFiltersForm){
             searchFiltersForm.reset()

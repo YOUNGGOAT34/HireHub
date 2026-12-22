@@ -7,6 +7,8 @@ if(!getToken()){
      window.location.href="../auth/index.html?redirect=../profile/profile.html"
 }
 
+
+
 const backLink=document.querySelector(".back-link")
 if(backLink){
       if(document.referrer && document.referrer.startsWith(window.location.origin)){
@@ -772,7 +774,7 @@ async function init(){
 
      const viewedId=new URLSearchParams(window.location.search).get("id")
      const isVisitor=viewedId !==null
-
+     const navAvatar=document.getElementById("nav-profile-link")
      document.getElementById("profile-page").classList.toggle("is-visitor",isVisitor)
      
      const path=isVisitor?
@@ -783,6 +785,7 @@ async function init(){
      pageMessage.hidden=false
      try{
           const data=await api.get(path)
+          navAvatar.classList.toggle("hidden",data.ownProfile)
           currentData=buildState(data)
           renderUserCard(currentData.user)
           renderProfileCard(currentData.profile)
