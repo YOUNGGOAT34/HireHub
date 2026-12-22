@@ -153,7 +153,7 @@ CREATE INDEX idx_jobs_employment_type_salary ON jobs(employment_type,salary DESC
 CREATE INDEX idx_jobs_experience_level_salary ON jobs(experience_level,salary DESC NULLS FIRST,job_id DESC );
 
 -- job skills
-CREATE index idx_job_skill_id ON job_skills (skill_id);
+CREATE index idx_job_skill_id ON job_skills (skill_id,job_id);
 
 -- companies
 create index company_name_idx on companies (company_name);
@@ -184,3 +184,6 @@ ON profile_skills(skill_id,profile_id);
 -- candidate profiles
 CREATE INDEX idx_profile_coverage
 ON candidate_profiles(profile_id) INCLUDE(headline,search_status);
+
+CREATE INDEX idx_candidate_profiles_headline_trgm
+ON candidate_profiles USING gin(lower(headline) gin_trgm_ops);

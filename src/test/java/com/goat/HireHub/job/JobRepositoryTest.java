@@ -51,7 +51,7 @@ class JobRepositoryTest extends PostgresTestBase {
     @Test
     void titleFilter_isCaseInsensitiveAndMatchesPartialText() {
         Page<Job> result = jobRepository.findAll(
-                JobSpecification.titleContains("jAvA"), PageRequest.of(0, 50));
+                JobSpecification.containsKeyword("jAvA"), PageRequest.of(0, 50));
 
         assertEquals(12, result.getTotalElements());
         assertTrue(result.getContent().stream().allMatch(j -> j.getTitle().startsWith("Java")));
@@ -89,7 +89,7 @@ class JobRepositoryTest extends PostgresTestBase {
 
     @Test
     void noFilters_returnsEveryJob() {
-        Specification<Job> spec = JobSpecification.titleContains(null)
+        Specification<Job> spec = JobSpecification.containsKeyword(null)
                 .and(JobSpecification.salaryAtLeast(null))
                 .and(JobSpecification.salaryAtMost(null))
                 .and(JobSpecification.byCompany(null))
@@ -101,7 +101,7 @@ class JobRepositoryTest extends PostgresTestBase {
     @Test
     void noMatches_returnsEmptyPageWithZeroTotals() {
         Page<Job> result = jobRepository.findAll(
-                JobSpecification.titleContains("rust"), PageRequest.of(0, 10));
+                JobSpecification.containsKeyword("rust"), PageRequest.of(0, 10));
 
         assertTrue(result.isEmpty());
         assertEquals(0, result.getTotalElements());
@@ -112,7 +112,7 @@ class JobRepositoryTest extends PostgresTestBase {
 
     @Test
     void javaJobsAbove10k_sortedBySalaryDesc_firstPage() {
-        Specification<Job> spec = JobSpecification.titleContains("java")
+        Specification<Job> spec = JobSpecification.containsKeyword("java")
                 .and(JobSpecification.salaryAtLeast(new BigDecimal("10000")));
 
         Page<Job> page = jobRepository.findAll(spec,
@@ -127,7 +127,7 @@ class JobRepositoryTest extends PostgresTestBase {
 
     @Test
     void javaJobsAbove10k_sortedBySalaryDesc_lastPageHasTheRemainder() {
-        Specification<Job> spec = JobSpecification.titleContains("java")
+        Specification<Job> spec = JobSpecification.containsKeyword("java")
                 .and(JobSpecification.salaryAtLeast(new BigDecimal("10000")));
 
         Page<Job> page = jobRepository.findAll(spec,
@@ -173,7 +173,7 @@ class JobRepositoryTest extends PostgresTestBase {
         jobRepository.flush();
 
         Sort sort = Sort.by(Sort.Direction.DESC, "salary").and(Sort.by("id"));
-        Specification<Job> spec = JobSpecification.titleContains("tie job");
+        Specification<Job> spec = JobSpecification.containsKeyword("tie job");
         Set<Long> seen = new HashSet<>();
 
         for (int p = 0; p < 3; p++) {   // pages of 3 + 3 + 1

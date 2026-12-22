@@ -10,5 +10,6 @@ public record FullProfileResponse(
         ProfileSummaryResponse summary,
         List<SkillResponse> skills,
         List<ExperienceSummaryResponse> experience,
-        List<EducationSummaryResponse> education
+        List<EducationSummaryResponse> education,
+        boolean ownProfile
 ) {}

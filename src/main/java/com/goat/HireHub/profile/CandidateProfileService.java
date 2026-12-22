@@ -36,12 +36,12 @@ public class CandidateProfileService {
     //profile
     @Transactional
     public FullProfileResponse getFullProfileByUserId(Long userId) {
-        ProfileSummaryResponse summary=getMyProfile(userId);
+        ProfileSummaryResponse summary= getProfile(userId);
         List<SkillResponse> skills=candidateProfileRepository.getUserSkills(userId);
         List<ExperienceSummaryResponse> experience=experienceRepository.getExperienceSummariesForProfile(userId);
         List<EducationSummaryResponse> education=educationRepository.getProfileEducation(userId);
         return new FullProfileResponse(
-                summary,skills,experience,education
+                summary,skills,experience,education,userId.equals(getCurrentUserId())
         );
     }
     @Transactional
@@ -68,10 +68,9 @@ public class CandidateProfileService {
                     });
         }
      @Transactional(readOnly = true)
-    public ProfileSummaryResponse getMyProfile(Long currentUserId) {
-        return  candidateProfileRepository.getProfileSummary(currentUserId).
-                    orElseThrow(()->new ResourceNotFoundException("user",currentUserId));
-
+    public ProfileSummaryResponse getProfile(Long profileId) {
+        return  candidateProfileRepository.getProfileSummary(profileId).
+                    orElseThrow(()->new ResourceNotFoundException("user",profileId));
 
     }
 

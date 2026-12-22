@@ -33,12 +33,17 @@ public class UserController {
       public ResponseEntity<Slice<UserSummary>> getUsers(
               @RequestParam(defaultValue = "0") @PositiveOrZero(message = "Page number has to be zero or greater") int page,
               @RequestParam(defaultValue = "10") @Positive(message = "Page size must greater than zero") int size,
-              @RequestParam(defaultValue = "firstName")String sortBy,
+              @RequestParam(defaultValue = "id")String sortBy,
               @RequestParam(defaultValue = "desc") String direction){
 
           validateSortingField(sortBy);
           Sort.Direction sortDirection=validateSortDirection(direction);
-          Pageable pageable= PageRequest.of(page,size,Sort.by(sortDirection,sortBy).and(Sort.by(sortDirection,"id")));
+          Sort sort=Sort.by(sortDirection,sortBy);
+          if(!sortBy.equals("id")){
+               sort=sort.and(Sort.by("id"));
+          }
+          Pageable pageable= PageRequest.of(page,
+                  size,sort);
           return ResponseEntity.ok(userService.getAllUsers(pageable));
       }
 

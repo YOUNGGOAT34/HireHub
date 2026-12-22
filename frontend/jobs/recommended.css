@@ -1,0 +1,40 @@
+.page-header {
+    margin-bottom: 1.25rem;
+}
+
+.page-header h1 {
+    margin-bottom: 0.25rem;
+}
+
+.page-subtitle {
+    margin: 0;
+    font-size: 0.925rem;
+    color: var(--text-muted, #64748b);
+}
+
+/* Optional badge you can attach to each job card in recommended.js */
+.match-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 999px;
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+/* CTA button inside #recommended-message when user has no skills yet */
+.state-message .cta-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 6px;
+    background-color: var(--primary, #2563eb);
+    color: #ffffff;
+}

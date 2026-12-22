@@ -1,5 +1,5 @@
 
-import { api,getToken } from "../utils/api.js"
+import { api} from "../utils/api.js"
 import { createBadges,createAvatar, showPageMessage } from "../utils/utils.js"
 
 const PAGE_SIZE = 10
