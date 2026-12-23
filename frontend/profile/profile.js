@@ -17,7 +17,11 @@ const backLink=document.querySelector(".back-link")
 if(backLink){
       if(document.referrer && document.referrer.startsWith(window.location.origin)){
           if(document.referrer.includes("jobs")){
-                backLink.textContent="← Back to jobs"
+                if(document.referrer.includes("recommended")){
+                     backLink.textContent="← Back to recommended jobs"
+                }else{
+                     backLink.textContent="← Back to jobs"
+                }
           }else if(document.referrer.includes("people")){
                 backLink.textContent="← Back to people"
           }else{
