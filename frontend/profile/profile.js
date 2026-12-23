@@ -783,7 +783,7 @@ async function init(){
      const viewedId=new URLSearchParams(window.location.search).get("id")
      const isVisitor=viewedId !==null
      const navAvatar=document.getElementById("nav-profile-link")
-     document.getElementById("profile-page").classList.toggle("is-visitor",isVisitor)
+    
      
      const path=isVisitor?
               `/users/${encodeURIComponent(viewedId)}/profile`
@@ -793,6 +793,7 @@ async function init(){
      pageMessage.hidden=false
      try{
           const data=await api.get(path)
+           document.getElementById("profile-page").classList.toggle("is-visitor",isVisitor && !data.ownProfile)
           navAvatar.classList.toggle("hidden",data.ownProfile)
           currentData=buildState(data)
           renderUserCard(currentData.user)

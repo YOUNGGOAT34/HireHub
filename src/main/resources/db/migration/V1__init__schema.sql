@@ -30,6 +30,7 @@ CREATE TABLE jobs(
     workplace_type VARCHAR(20) NOT NULL,
     employment_type VARCHAR(20) NOT NULL,
     experience_level VARCHAR(20) NOT NULL,
+    required_skills_count INT NOT NULL DEFAULT 0,
     skills_stale_since TIMESTAMPTZ,
     skills_failures INT NOT NULL DEFAULT 0
 );
@@ -154,6 +155,7 @@ CREATE INDEX idx_jobs_experience_level_salary ON jobs(experience_level,salary DE
 
 -- job skills
 CREATE index idx_job_skill_id ON job_skills (skill_id,job_id);
+CREATE INDEX idx_jobs_skill_count_id ON jobs (required_skills_count, job_id) WHERE required_skills_count > 0;
 
 -- companies
 create index company_name_idx on companies (company_name);
@@ -187,3 +189,42 @@ ON candidate_profiles(profile_id) INCLUDE(headline,search_status);
 
 CREATE INDEX idx_candidate_profiles_headline_trgm
 ON candidate_profiles USING gin(lower(headline) gin_trgm_ops);
+
+-- job skill trigger
+CREATE OR REPLACE FUNCTION sync_job_required_skills_count()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+UPDATE jobs j
+SET required_skills_count = j.required_skills_count + sub.cnt
+    FROM (
+            SELECT job_id, COUNT(*) AS cnt
+            FROM new_rows
+            GROUP BY job_id
+        ) sub
+WHERE j.job_id = sub.job_id;
+
+ELSIF TG_OP = 'DELETE' THEN
+UPDATE jobs j
+SET required_skills_count = GREATEST(0, j.required_skills_count - sub.cnt)
+    FROM (
+            SELECT job_id, COUNT(*) AS cnt
+            FROM old_rows
+            GROUP BY job_id
+        ) sub
+WHERE j.job_id = sub.job_id;
+END IF;
+
+RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_job_skills_insert
+    AFTER INSERT ON job_skills
+    REFERENCING NEW TABLE AS new_rows
+FOR EACH STATEMENT EXECUTE FUNCTION sync_job_required_skills_count();
+
+CREATE TRIGGER trg_job_skills_delete
+    AFTER DELETE ON job_skills
+    REFERENCING OLD TABLE AS old_rows
+FOR EACH STATEMENT EXECUTE FUNCTION sync_job_required_skills_count();

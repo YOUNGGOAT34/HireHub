@@ -7,6 +7,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,8 +22,8 @@ public class UserFeedController {
          this.userFeedService=userFeedService;
     }
     @GetMapping("/me/feed")
-    public ResponseEntity<Page<UserFeedResponse>> getRecommendedJobs(@RequestParam(defaultValue = "0") @PositiveOrZero(message = "page number must be zero or greater")int page,
-                                                                     @RequestParam(defaultValue = "10") @Max(value =50) @Positive(message = "size must be greater than zero")int size){
+    public ResponseEntity<Slice<UserFeedResponse>> getRecommendedJobs(@RequestParam(defaultValue = "0") @PositiveOrZero(message = "page number must be zero or greater")int page,
+                                                                      @RequestParam(defaultValue = "10") @Max(value =50) @Positive(message = "size must be greater than zero")int size){
         Pageable pageable= PageRequest.of(page,size);
         return ResponseEntity.ok(userFeedService.getRecommendedJobs(pageable));
     }

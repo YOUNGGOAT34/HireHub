@@ -5,6 +5,7 @@ import com.goat.HireHub.feed.dto.UserFeed;
 import com.goat.HireHub.job.Job;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,9 +22,17 @@ public interface UserFeedRepository extends JpaRepository<Job, Long> {
               from job_skills js
               join my_skills ms on ms.skill_id=js.skill_id
               group by js.job_id
-              having count(*)>=1
-            )
-            
+            ),
+            top_jobs AS(
+                      SELECT m.job_id,
+                             m.matched,
+                             m.matched::numeric / j.required_skills_count AS score
+                      FROM matches m
+                      JOIN jobs j ON j.job_id=m.job_id
+                      WHERE j.required_skills_count>0
+                      ORDER BY score DESC,m.matched DESC,j.job_id ASC
+                      FETCH FIRST 11 ROWS ONLY
+                )
             SELECT
                 j.job_id AS id,
                 j.job_title AS title,
@@ -35,30 +44,15 @@ public interface UserFeedRepository extends JpaRepository<Job, Long> {
                 j.workplace_type AS workPlaceType,
                 j.employment_type AS employmentType,
                 c.company_name AS companyName,
-                m.matched::numeric/r.required As score
+                tj.matched::numeric/ NULLIF(j.required_skills_count,0) AS score
            
-            from matches m
-            join jobs j on j.job_id=m.job_id
-            join companies c on c.company_id=j.company_id
-            join lateral(
-            select count(*) AS required from job_skills
-            where job_id=m.job_id
-            )r on true
-            order by score Desc, m.matched Desc, j.job_id""",
-            countQuery = """
-            WITH my_skills AS (
-                SELECT skill_id FROM profile_skills WHERE profile_id = :profileId
-            )
-            SELECT count(*) from(
-            SELECT js.job_id
-            FROM job_skills js
-            JOIN my_skills ms ON ms.skill_id = js.skill_id
-            GROUP BY js.job_id
-            HAVING count(*) >= 2
-            ) t
+            FROM top_jobs tj
+            JOIN jobs j ON j.job_id=tj.job_id
+            LEFT JOIN companies c ON c.company_id=j.company_id
+            ORDER BY score DESC,tj.matched DESC,j.job_id ASC
             """,
             nativeQuery = true)
-    Page<UserFeed> getRecommendedJobs(
+    Slice<UserFeed> getRecommendedJobs(
             Pageable pageable,
             @Param("profileId")
             Long profileId);

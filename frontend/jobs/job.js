@@ -1,5 +1,5 @@
 
-import { api } from "../utils/api.js"
+import { api,getToken } from "../utils/api.js"
 import { formatDate,createBadges,setStatus,createAvatar } from "../utils/utils.js"
 
 const params = new URLSearchParams(window.location.search)
@@ -19,6 +19,10 @@ const SECTIONS = [
      { key: "niceToHave", title: "Nice To Have" },
      { key: "aboutUs", title: "About us" }
 ]
+
+if(!getToken()){
+      window.location.href="../auth/index.html?redirect=../jobs/job.html?id="
+}
 
 const backLink=document.querySelector(".back-link")
 if(backLink){

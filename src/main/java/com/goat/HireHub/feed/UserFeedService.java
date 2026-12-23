@@ -5,6 +5,8 @@ import com.goat.HireHub.feed.dto.UserFeedResponse;
 import com.goat.HireHub.security.SecurityUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,11 +25,11 @@ public class UserFeedService {
         this.userFeedRepository=userFeedRepository;
     }
     //feed
-    public Page<UserFeedResponse> getRecommendedJobs(Pageable pageable){
+    public Slice<UserFeedResponse> getRecommendedJobs(Pageable pageable){
         Long loggedUserId=securityUtils.getCurrentUser().id();
-        Page<UserFeed> recommendedJobsPage=userFeedRepository.getRecommendedJobs(pageable,loggedUserId);
+        Slice<UserFeed> recommendedJobsPage=userFeedRepository.getRecommendedJobs(pageable,loggedUserId);
         if(recommendedJobsPage.isEmpty()){
-            return Page.empty(pageable);
+            return new SliceImpl<>(List.of(),pageable,false);
         }
         List<Long> jobIds=recommendedJobsPage.getContent().stream()
                 .map(UserFeed::getId)
