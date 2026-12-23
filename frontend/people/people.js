@@ -161,9 +161,7 @@ searchFiltersForm?.addEventListener("submit",async (event)=>{
 const clearFiltersBtn=document.getElementById("clear-btn")
 clearFiltersBtn?.addEventListener("click",(event)=>{
            event.preventDefault()
-        
             searchFiltersForm?.reset()
-             
            nextPage=0
            activeSearchQuery=null
            userList.replaceChildren()
@@ -179,7 +177,6 @@ clearFiltersBtn?.addEventListener("click",(event)=>{
             const data=await api.get(url) 
             const users=data.content ?? []
             if(nextPage===0 && users.length===0){
-                 loadMoreBtn.hidden=true
                  showPageMessage(
                     activeSearchQuery?"No matches found":"No people yet",
                    activeSearchQuery?"Try a diffrent search":"Check again later",
@@ -194,10 +191,8 @@ clearFiltersBtn?.addEventListener("click",(event)=>{
              
             loadMoreBtn.hidden=data.last
             loadMoreBtn.disabled=data.last
-            
             loadMoreBtn.textContent="Load more"
          }catch(error){
-            loadMoreBtn.hidden=true
             showPageMessage(activeSearchQuery?"Could not perfom search":"Could not load people",error.message,pageMessage,loadMoreBtn,loadPeople)
          }finally{
               loadMoreBtn.textContent="Load more"

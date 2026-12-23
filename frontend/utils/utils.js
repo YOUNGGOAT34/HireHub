@@ -14,6 +14,44 @@ function createBadge(text){
 }
 
 
+//job card
+export function createJobCard(job) {
+   const card = document.createElement("li")
+   card.className = "job-card"
+   const body = document.createElement("div")
+   body.className = "job-card-body"
+   const info = document.createElement("div")
+   info.className = "job-info"
+   // job title
+   const title = document.createElement("h2")
+   title.className = "job-title"
+   const link = document.createElement("a")
+   link.className = "job-link"
+   link.href = "job.html?id=" + encodeURIComponent(job.id)
+   link.textContent = job.title
+   title.appendChild(link)
+   //the company that posted the job
+   const company = document.createElement("p")
+   company.className = "job-company"
+   company.textContent = job.companyName
+   //location
+   const location = job.location
+   const locationTag = document.createElement("p")
+   locationTag.className = "job-meta"
+   locationTag.textContent = location
+   //job metadata
+   const meta = document.createElement("p")
+   meta.className = "job-meta"
+   const posted = job.createdAt ? new Date(job.createdAt).toLocaleDateString() : ""
+   meta.textContent = [
+      "Posted " + posted + ""
+   ].filter(Boolean).join(" . ")
+   info.append(title, company, locationTag, meta, createBadges(job))
+   body.append(createAvatar(job.companyName), info)
+   card.appendChild(body)
+   return card
+}
+
 function colorFromName(name){
       if(!name){
            return "#6b7280"
@@ -75,6 +113,11 @@ export function formatEnum(value){
      return text.charAt(0).toUpperCase()+text.slice(1)
 }
 
+export function setStatus(text) {
+    const statusEl=document.getElementById("job-status")
+    statusEl.textContent=text
+}
+
 export function createBadges(job){
      const wrapper=document.createElement("div")
      wrapper.className="badges";
@@ -92,7 +135,6 @@ export function createBadges(job){
       return wrapper
 }
 //helpers
-
  export function showPageMessage(title,text,pageMessage,loadMore,onRetry){
             if(loadMore){
                  loadMore.hidden=true

@@ -26,12 +26,11 @@ public class UserFeedService {
     public Page<UserFeedResponse> getRecommendedJobs(Pageable pageable){
         Long loggedUserId=securityUtils.getCurrentUser().id();
         Page<UserFeed> recommendedJobsPage=userFeedRepository.getRecommendedJobs(pageable,loggedUserId);
-
         if(recommendedJobsPage.isEmpty()){
             return Page.empty(pageable);
         }
         List<Long> jobIds=recommendedJobsPage.getContent().stream()
-                .map(UserFeed::getJobId)
+                .map(UserFeed::getId)
                 .toList();
         List<SkillBreakDown> breakdown=userFeedRepository.getSkillBreakdown(jobIds,loggedUserId);
 
@@ -41,7 +40,7 @@ public class UserFeedService {
 
         return recommendedJobsPage.map(
                  feed->{
-                     SkillBreakDown skillBreakDown=breakDownMap.get(feed.getJobId());
+                     SkillBreakDown skillBreakDown=breakDownMap.get(feed.getId());
                      return UserFeedResponse.from(feed,skillBreakDown);
                  }
         );

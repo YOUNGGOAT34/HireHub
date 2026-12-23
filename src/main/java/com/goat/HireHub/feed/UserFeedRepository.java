@@ -21,14 +21,19 @@ public interface UserFeedRepository extends JpaRepository<Job, Long> {
               from job_skills js
               join my_skills ms on ms.skill_id=js.skill_id
               group by js.job_id
-              having count(*)>=2
+              having count(*)>=1
             )
             
             SELECT
-                j.job_id AS jobId,
-                j.job_title AS jobTitle,
+                j.job_id AS id,
+                j.job_title AS title,
                 j.salary AS jobSalary,
+                j.location AS location,
                 j.company_id AS companyId,
+                j.created_at AS createdAt,
+                j.experience_level AS experienceLevel,
+                j.workplace_type AS workPlaceType,
+                j.employment_type AS employmentType,
                 c.company_name AS companyName,
                 m.matched::numeric/r.required As score
            

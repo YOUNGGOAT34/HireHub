@@ -38,3 +38,50 @@
     background-color: var(--primary, #2563eb);
     color: #ffffff;
 }
+
+/* Score pill in the card header */
+.match-score {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border-radius: 999px;
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    white-space: nowrap;
+}
+
+/* Skill breakdown section inside the card */
+.skill-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border-color, #e2e8f0);
+    font-size: 0.85rem;
+}
+
+.skill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem;
+}
+
+.skill-label-match {
+    font-weight: 600;
+    color: #047857;
+}
+
+.skill-label-missing {
+    font-weight: 600;
+    color: #b45309;
+}
+
+.skill-list-text {
+    color: var(--text-muted, #475569);
+}
+

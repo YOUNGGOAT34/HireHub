@@ -1,6 +1,6 @@
 
 import { api} from "../utils/api.js"
-import { createBadges,createAvatar, showPageMessage } from "../utils/utils.js"
+import {setStatus,createJobCard,showPageMessage ,hidePageMessage} from "../utils/utils.js"
 
 const PAGE_SIZE = 10
 let currentPage = 0
@@ -8,86 +8,48 @@ let activeSearchQuery = ""
 let isSearchActive = false
 
 const jobList = document.getElementById("job-list")
-const statusEl = document.getElementById("job-status")
 
-//job card
-function createJobCard(job) {
-   const card = document.createElement("li")
-   card.className = "job-card"
-   const body = document.createElement("div")
-   body.className = "job-card-body"
-   const info = document.createElement("div")
-   info.className = "job-info"
-   // job title
-   const title = document.createElement("h2")
-   title.className = "job-title"
-   const link = document.createElement("a")
-   link.className = "job-link"
-   link.href = "job.html?id=" + encodeURIComponent(job.id)
-   link.textContent = job.title
-   title.appendChild(link)
-   //the company that posted the job
-   const company = document.createElement("p")
-   company.className = "job-company"
-   company.textContent = job.companyName
-   //location
-   const location = job.location
-   const locationTag = document.createElement("p")
-   locationTag.className = "job-meta"
-   locationTag.textContent = location
-   //job metadata
-   const meta = document.createElement("p")
-   meta.className = "job-meta"
-   const posted = job.createdAt ? new Date(job.createdAt).toLocaleDateString() : ""
-   meta.textContent = [
-      "Posted " + posted + ""
-   ].filter(Boolean).join(" . ")
-   info.append(title, company, locationTag, meta, createBadges(job))
-   body.append(createAvatar(job.companyName), info)
-
-   card.appendChild(body)
-   
-   return card
-}
 //loading a page of jobs
-function setStatus(text) {
-   statusEl.textContent = text
-}
 let nextPage = 0
 const loadMoreBtn = document.getElementById("load-more-btn")
 const pageMessage=document.getElementById("people-message")
+
+
 
 async function loadJobs() {
    setStatus(jobList.children.length === 0 ? "Loading jobs..." : "")
    loadMoreBtn.disabled = true
    loadMoreBtn.textContent = "Loading..."
    try {
-
       const url=`/jobs${activeSearchQuery?"/search?"+activeSearchQuery+"&":"?"}page=${nextPage}&size=${PAGE_SIZE}`
       const response = await api.get(url, { auth: true })
+      const jobs=response.content || []
+      if(nextPage===0 && jobs.length===0){
+         showPageMessage(
+                 activeSearchQuery?"No matches found":"No jobs yet",
+                 activeSearchQuery?"Try a different search":"Try again later",
+                 pageMessage,
+                 loadMoreBtn
+           )
+           return
+      }
+
       setStatus("")
-      response.content.forEach(function (job) {
+      hidePageMessage(pageMessage)
+      jobs.forEach(function (job) {
          jobList.appendChild(createJobCard(job))
         
       })
-      if (nextPage===0 && jobList.children.length === 0) {
-         setStatus("No jobs found")
-         return
-      }
+
       nextPage = response.number + 1
       loadMoreBtn.textContent = "Load more"
-      if (response.last) {
-         loadMoreBtn.hidden=true
-      } else {
-         loadMoreBtn.disabled = false
-      }
+      loadMoreBtn.hidden=response.last
+      loadMoreBtn.disabled =response.last
+      
    }catch (error) {
       jobList.replaceChildren()
       showPageMessage("Could not load jobs",error.message,pageMessage,loadMoreBtn,loadJobs)
      
-   }finally{
-      setStatus("")
-
    }
 }
 loadMoreBtn?.addEventListener("click", loadJobs);
@@ -98,39 +60,14 @@ filtersForm?.addEventListener("submit", async function (event) {
    event.preventDefault()
    const filters = getActiveFilters(filtersForm)
    const query = buildQuery(filters)
+   if(!query && !activeSearchQuery) return
+
    isSearchActive = true
-   activeSearchQuery = query
+   activeSearchQuery = query || null
    currentPage = 0
    nextPage = 0
    jobList.replaceChildren()
-   loadMoreBtn.hidden=true
-   loadMoreBtn.textContent="Loading..."
-   setStatus("Loading jobs...")
-   try {
-      const url = `/jobs/search?${activeSearchQuery ? activeSearchQuery + "&" : ""}page=${nextPage}&size=${PAGE_SIZE}`
-      const response = await api.get(url, { auth: false })
-      const jobs = response.content || []
-      setStatus("")
-      jobs.forEach(function (job) {
-         jobList.appendChild(createJobCard(job))
-      })
-      if (jobList.children.length === 0) {
-         jobList.replaceChildren()
-         setStatus("No jobs found")
-         loadMoreBtn.classList.add("hidden")
-         return
-      }
-      setStatus("")
-      nextPage = response.number + 1
-      loadMoreBtn.textContent = "Load more"
-      
-      loadMoreBtn.hidden=response.last
-      loadMoreBtn.disabled =response.last
-      
-   } catch (error) {
-      jobList.replaceChildren()
-      showPageMessage("could not search jobs",error.message,pageMessage,loadMoreBtn,loadMoreBtn)
-   }
+   loadJobs()
 })
 function getActiveFilters(form) {
    const formData = new FormData(form)
@@ -185,9 +122,7 @@ function buildQuery(filters) {
 const clearFiltersBtn = document.getElementById("clear-btn")
 clearFiltersBtn?.addEventListener("click", function (event) {
    event.preventDefault()
-   if (filtersForm) {
-      filtersForm.reset()
-   }
+   filtersForm?.reset()
    document.querySelectorAll(".filter .filter-count").forEach((badge) => {
       badge.textContent = ""
       badge.classList.add("hidden")

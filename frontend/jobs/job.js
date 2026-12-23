@@ -1,10 +1,9 @@
 
 import { api } from "../utils/api.js"
-import { formatDate,createBadges,createAvatar } from "../utils/utils.js"
+import { formatDate,createBadges,setStatus,createAvatar } from "../utils/utils.js"
 
 const params = new URLSearchParams(window.location.search)
 const jobId = params.get("id")
-const statusEl = document.getElementById("job-status")
 const detailEl = document.getElementById("job-detail")
 const titleEl = document.getElementById("job-title")
 const companyEl = document.getElementById("job-company")
@@ -20,9 +19,29 @@ const SECTIONS = [
      { key: "niceToHave", title: "Nice To Have" },
      { key: "aboutUs", title: "About us" }
 ]
-function setStatus(text) {
-     statusEl.textContent = text;
+
+const backLink=document.querySelector(".back-link")
+if(backLink){
+      if(document.referrer && document.referrer.startsWith(window.location.origin)){
+          
+          if(document.referrer.includes("jobs")){
+                 if(document.referrer.includes("recommended")){
+                      backLink.textContent="⬅Back to recommended jobs"
+                 }else{
+
+                      backLink.textContent="⬅Back to jobs"
+                 }
+          }else{
+                backLink.textContent="⬅Back"
+          }
+      
+          backLink.addEventListener("click",(event)=>{
+                   event.preventDefault()
+                   history.back()
+          })
+      }
 }
+
 function createSection(title, value) {
      const section = document.createElement("section")
      section.className = "job-section"
