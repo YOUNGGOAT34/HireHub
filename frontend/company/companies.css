@@ -1,0 +1,351 @@
+/* =====================================================
+   companies.css  -  companies list, company page, company form
+   Link order in <head>:  base.css, companies.css, layout.css
+   (some small rules below also exist in profile.css; they are
+   repeated here so these pages do not depend on the profile page)
+   ===================================================== */
+
+/* ---------- Page wrappers ---------- */
+.companies-page,
+.company-page,
+.company-form-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+.company-page { max-width: 860px; display: grid; gap: 1.25rem; }
+.company-form-page { max-width: 980px; }
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.page-header h1 { margin: 0; font-size: 1.6rem; }
+.page-header p { margin: 0.25rem 0 0; }
+
+.back-link {
+  width: fit-content;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link:hover { color: var(--text); }
+.back-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Role / permission switches ----------
+   JS adds  .is-employer  to .companies-page  (shows "Create a company")
+            .can-edit     to .company-page    (shows admin controls)
+            .is-edit      to .company-form-page (edit mode instead of create) */
+.companies-page:not(.is-employer) .employer-only { display: none; }
+.company-page:not(.can-edit) .admin-only { display: none; }
+.company-form-page.is-edit .create-only { display: none; }
+.company-form-page:not(.is-edit) .edit-only { display: none; }
+
+/* ---------- Company logo (square, with building icon fallback) ---------- */
+.company-logo {
+  width: var(--logo-size, 64px);
+  height: var(--logo-size, 64px);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #f3f4f6;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.company-logo-lg { --logo-size: 96px; }
+
+.company-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+  display: block;
+}
+.company-logo-placeholder {
+  width: 55%;
+  height: 55%;
+  fill: none;
+  stroke: var(--avatar-fg);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Filters (companies list) ---------- */
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 200px auto;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.filter-actions { display: flex; gap: 0.5rem; }
+
+/* ---------- Company cards ---------- */
+.companies-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.company-card {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.company-card:not(.is-skeleton):not(.company-card-preview):hover {
+  border-color: #c7d2fe;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.06);
+}
+.company-card:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.company-info { flex: 1; min-width: 0; }
+.company-name { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+
+/* Stretched link: the whole card is clickable, but screen readers
+   only hear the company name as the link text. */
+.company-link { color: inherit; text-decoration: none; }
+.company-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+.company-link:focus-visible { outline: none; }
+
+.company-tagline {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.company-tagline:empty { display: none; }
+
+.company-meta {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.company-meta:empty { display: none; }
+
+.badge-jobs { margin-top: 0.6rem; background: #dcfce7; color: #166534; }
+
+.skeleton-square {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 37%, #e5e7eb 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@media (prefers-reduced-motion: reduce) { .skeleton-square { animation: none; } }
+
+.load-more { display: flex; justify-content: center; margin-top: 1.5rem; }
+
+/* ---------- Panels (company page and form) ---------- */
+.panel {
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.panel h2 { margin: 0 0 1rem; font-size: 1.15rem; }
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.panel-header h2 { margin: 0; }
+
+.count { color: var(--muted); font-weight: 500; }
+
+.empty-hint {
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+/* ---------- Company page header ---------- */
+.company-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.company-header-info { flex: 1; min-width: 0; }
+.company-header-info h1 { margin: 0; font-size: 1.6rem; overflow-wrap: anywhere; }
+
+.company-tagline-lg { margin: 0.3rem 0 0; color: var(--muted); }
+.company-tagline-lg:empty { display: none; }
+
+.company-facts {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.company-facts li:empty { display: none; }
+.company-facts a { color: var(--primary-dark); text-decoration: none; font-weight: 600; }
+.company-facts a:hover { text-decoration: underline; }
+
+.about-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.about-text:empty::before { content: "No description yet."; color: var(--muted); }
+
+/* ---------- Open jobs list ---------- */
+.company-jobs { list-style: none; margin: 0; padding: 0; }
+
+.company-job {
+  position: relative;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border);
+}
+.company-job:first-child { border-top: 0; padding-top: 0; }
+
+.company-job-title { margin: 0; font-size: 1rem; }
+.company-job-link { color: inherit; text-decoration: none; }
+.company-job-link:hover { color: var(--primary-dark); text-decoration: underline; }
+.company-job-link::after { content: ""; position: absolute; inset: 0; }
+.company-job-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.company-job-meta { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--muted); }
+
+/* ---------- Company form ---------- */
+.company-form-page h1 { margin: 0.75rem 0 0.25rem; font-size: 1.6rem; }
+.company-form-page > .muted { margin-bottom: 1.25rem; }
+
+.company-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.25rem;
+}
+
+.logo-picker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.logo-picker-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.25rem;
+}
+.field-full { grid-column: 1 / -1; }
+.field textarea { resize: vertical; }
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"],
+.field textarea[aria-invalid="true"] { border-color: var(--danger); }
+
+.hint { margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--muted); text-align: right; }
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.checkbox-row input { width: auto; margin-top: 0.25rem; }
+
+.form-message { margin: 1rem 0 0; font-size: 0.9rem; color: var(--danger); }
+.form-message.success { color: #15803d; }
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.preview-panel {
+  position: sticky;
+  top: 72px;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.preview-panel h2 { margin: 0 0 0.9rem; font-size: 1rem; color: var(--muted); }
+.company-card-preview { box-shadow: none; }
+
+.panel-danger { border-color: #fecaca; margin-top: 1.5rem; }
+.panel-danger p { margin: 0 0 1rem; }
+
+.dialog {
+  width: min(420px, 92vw);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.dialog h2 { margin-top: 0; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .company-form-layout { grid-template-columns: 1fr; }
+  .preview-panel { position: static; }
+}
+
+@media (max-width: 760px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters .search-field { grid-column: 1 / -1; }
+  .filters .filter-actions { grid-column: 1 / -1; }
+}
+
+@media (max-width: 600px) {
+  .company-header { flex-direction: column; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .filters { grid-template-columns: 1fr; }
+  .companies-grid { grid-template-columns: 1fr; }
+}

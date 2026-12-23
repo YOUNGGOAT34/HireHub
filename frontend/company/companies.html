@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Companies</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="companies.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+</head>
+<body class="has-tabbar">
+ 
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="../profile/profile.html" class="nav-avatar hidden" id="nav-profile-link"
+         aria-label="Your profile" title="Your profile">
+        <img id="nav-avatar-img" class="avatar-img" alt="Your profile photo" hidden />
+        <svg id="nav-avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+        </svg>
+      </a>
+    </div>
+    <a href="../jobs/jobs.html" class="brand">HireHub</a>
+    <nav>
+      <a href="../auth/index.html" class="nav-link" id="login-link">Log in</a>
+      <button type="button" class="nav-link hidden" id="logout-btn">Log out</button>
+    </nav>
+  </header>
+
+  <main class="companies-page" id="companies-page">
+
+    <div class="page-header">
+      <div>
+        <h1>Companies</h1>
+        <p id="results-count" class="muted" role="status"></p>
+      </div>
+      <!-- Only employer users see this (JS adds .is-employer to <main>) -->
+      <a href="company-form.html" id="create-company-link" class="btn btn-primary employer-only">+ Create a company</a>
+    </div>
+
+    <!-- Search and filters -->
+    <form id="companies-filters" class="filters" role="search" novalidate>
+      <div class="field search-field">
+        <label for="company-search" class="visually-hidden">Search companies</label>
+        <input id="company-search" name="q" type="search" enterkeyhint="search"
+               placeholder="Search by company name" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="industry-filter">Industry</label>
+        <select id="industry-filter" name="industry">
+          <option value="">Any industry</option>
+          <option value="TECHNOLOGY">Technology</option>
+          <option value="FINANCE">Finance</option>
+          <option value="HEALTHCARE">Healthcare</option>
+          <option value="EDUCATION">Education</option>
+          <option value="RETAIL">Retail</option>
+          <option value="MANUFACTURING">Manufacturing</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="size-filter">Company size</label>
+        <select id="size-filter" name="companySize">
+          <option value="">Any size</option>
+          <option value="1-10">1–10 employees</option>
+          <option value="11-50">11–50 employees</option>
+          <option value="51-200">51–200 employees</option>
+          <option value="201-500">201–500 employees</option>
+          <option value="501-1000">501–1,000 employees</option>
+          <option value="1001+">1,001+ employees</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <button type="reset" id="clear-filters" class="btn btn-ghost">Clear</button>
+      </div>
+    </form>
+
+    <!-- Companies grid.
+         The single card below is a SAMPLE so you can see the styling.
+         Delete it once your JS renders the list. -->
+    <ul id="companies-list" class="companies-grid" aria-busy="false">
+      <li class="company-card">
+        <div class="company-logo">
+          <img class="company-logo-img" alt="" hidden />
+          <svg class="company-logo-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+            <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+            <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+            <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
+          </svg>
+        </div>
+        <div class="company-info">
+          <h2 class="company-name">
+            <a class="company-link" href="company.html?id=1">Acme Technologies</a>
+          </h2>
+          <p class="company-tagline">Building payment tools for East African businesses.</p>
+          <p class="company-meta">Technology · Nairobi, Kenya · 51–200 employees</p>
+          <span class="badge badge-jobs">3 open jobs</span>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Empty, error and loading messages (JS fills and unhides) -->
+    <div id="companies-message" class="state-message" role="status" hidden></div>
+
+    <div class="load-more">
+      <button type="button" id="load-more" class="btn btn-secondary" hidden>Load more</button>
+    </div>
+
+  </main>
+
+  <!-- Company card template (JS clones this for every company) -->
+  <template id="company-card-template">
+    <li class="company-card">
+      <div class="company-logo">
+        <img class="company-logo-img" alt="" hidden />
+        <svg class="company-logo-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+          <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+          <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+          <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
+        </svg>
+      </div>
+      <div class="company-info">
+        <h2 class="company-name"><a class="company-link" href="#"></a></h2>
+        <p class="company-tagline"></p>
+        <p class="company-meta"></p>
+        <span class="badge badge-jobs" hidden></span>
+      </div>
+    </li>
+  </template>
+
+  <!-- Skeleton card template (shown while loading) -->
+  <template id="company-skeleton-template">
+    <li class="company-card is-skeleton" aria-hidden="true">
+      <div class="skeleton-square"></div>
+      <div class="company-info">
+        <div class="skeleton-line w-60"></div>
+        <div class="skeleton-line w-80"></div>
+        <div class="skeleton-line w-40"></div>
+      </div>
+    </li>
+  </template>
+
+  <nav class="tabbar" aria-label="Main">
+    <a href="../jobs/jobs.html" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="7" width="20" height="14" rx="2" />
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+      </svg>
+      <span>Jobs</span>
+    </a>
+    <a href="../people/people.html" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+      <span>People</span>
+    </a>
+    <a href="companies.html" class="tab" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+        <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+        <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+        <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
+      </svg>
+      <span>Companies</span>
+    </a>
+  </nav>
+
+  <script type="module" src="companies.js"></script>
+</body>
+</html>

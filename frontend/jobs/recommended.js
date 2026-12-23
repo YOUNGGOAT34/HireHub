@@ -99,8 +99,11 @@ function createRecommendedJobCard(job) {
                  loadMoreBtn.hidden=data.last
                  loadMoreBtn.disabled=data.last
              }catch(error){
-                jobList.replaceChildren()
                 showPageMessage("could not load recommended jobs",error.message,pageMessage,loadMoreBtn,getRecommendedJobs)
+             }finally{
+                  setStatus("")
+                  loadMoreBtn.disabled=false
+                  loadMoreBtn.textContent="Load more"
              }
       }
       getRecommendedJobs()

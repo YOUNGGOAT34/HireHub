@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="companies.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+</head>
+<body class="has-tabbar">
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="../profile/profile.html" class="nav-avatar hidden" id="nav-profile-link"
+         aria-label="Your profile" title="Your profile">
+        <img id="nav-avatar-img" class="avatar-img" alt="Your profile photo" hidden />
+        <svg id="nav-avatar-placeholder" class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+        </svg>
+      </a>
+    </div>
+    <a href="../jobs/jobs.html" class="brand">HireHub</a>
+    <nav>
+      <a href="../auth/index.html" class="nav-link" id="login-link">Log in</a>
+      <button type="button" class="nav-link hidden" id="logout-btn">Log out</button>
+    </nav>
+  </header>
+
+  <!-- JS adds .can-edit to this element when the backend says the viewer
+       is an admin of this company. That shows everything marked .admin-only -->
+  <main class="company-page" id="company-page">
+
+    <a href="companies.html" id="back-link" class="back-link">← Back to companies</a>
+
+    <!-- Loading, "company not found" and error messages -->
+    <div id="company-message" class="state-message" role="status" hidden></div>
+
+    <!-- Header card -->
+    <section class="company-header" aria-labelledby="company-name">
+      <div class="company-logo company-logo-lg">
+        <img id="company-logo-img" class="company-logo-img" alt="" hidden />
+        <svg id="company-logo-placeholder" class="company-logo-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+          <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+          <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+          <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
+        </svg>
+      </div>
+
+      <div class="company-header-info">
+        <h1 id="company-name">Company name</h1>
+        <p id="company-tagline" class="company-tagline-lg"></p>
+        <ul class="company-facts" aria-label="Company details">
+          <li id="company-industry"></li>
+          <li id="company-location"></li>
+          <li id="company-size"></li>
+          <li id="company-website-item">
+            <a id="company-website" href="#" target="_blank" rel="noopener noreferrer"></a>
+          </li>
+        </ul>
+      </div>
+
+      <a href="company-form.html" id="edit-company-link" class="btn btn-secondary admin-only">Edit company</a>
+    </section>
+
+    <!-- About -->
+    <section class="panel" aria-labelledby="about-heading">
+      <h2 id="about-heading">About</h2>
+      <p id="company-about" class="about-text"></p>
+    </section>
+
+    <!-- Open jobs -->
+    <section class="panel" aria-labelledby="jobs-heading">
+      <div class="panel-header">
+        <h2 id="jobs-heading">Open jobs <span id="jobs-count" class="count"></span></h2>
+      </div>
+
+      <ul id="company-jobs" class="company-jobs">
+        <!-- SAMPLE row so you can see the styling. Delete it once JS renders the list. -->
+        <li class="company-job">
+          <h3 class="company-job-title">
+            <a class="company-job-link" href="../jobs/job.html?id=1&amp;from=company">Backend Developer</a>
+          </h3>
+          <p class="company-job-meta">Nairobi · Full-time</p>
+        </li>
+      </ul>
+      <p id="jobs-empty" class="empty-hint" hidden>No open jobs right now.</p>
+    </section>
+
+  </main>
+
+  <!-- Job row template -->
+  <template id="company-job-template">
+    <li class="company-job">
+      <h3 class="company-job-title"><a class="company-job-link" href="#"></a></h3>
+      <p class="company-job-meta"></p>
+    </li>
+  </template>
+
+  <nav class="tabbar" aria-label="Main">
+    <a href="../jobs/jobs.html" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="7" width="20" height="14" rx="2" />
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+      </svg>
+      <span>Jobs</span>
+    </a>
+    <a href="../people/people.html" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+      <span>People</span>
+    </a>
+    <a href="companies.html" class="tab" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+        <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+        <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+        <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
+      </svg>
+      <span>Companies</span>
+    </a>
+  </nav>
+
+  <script type="module" src="company.js"></script>
+</body>
+</html>
