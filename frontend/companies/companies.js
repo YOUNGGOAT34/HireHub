@@ -7,62 +7,39 @@ let nextPage=0;
 
 (()=>{
 
-   function createCompanyLogo(){
-          const companyLogo=document.createElement("div")
-          companyLogo.className="company-logo"
+const INDUSTRY_LABELS={
+         FINTECH:"Fintech",
+          HEALTHTECH:"Healthtech",
+          EDTECH:"Edtech",
+          ECOMMERCE:"Ecommerce",
+          SAAS_CLOUD:"Saas cloud",
+          AI_DATA:"AI Data",
+          CYBERSECURITY:"Cybersecurity",
+          TELECOM:"Telecom",
+          LOGISTICS:"Logistics",
+          MEDIA_ENTERTAINMENT:"Media Entertainment",
+          CONSULTING:"Consulting",
+          OTHER:"Other"
+}
 
-          const img=document.createElement("company-logo-img")
-          img.setAttribute("alt","")
-          img.hidden=true
-         
-          const svg=document.createElement("svg")
-          svg.className="compay-logo-placeholder"
-          svg.setAttribute("viewBox","0 0 24 24")
-          svg.setAttribute("aria-hidden","true")
-          companyLogo.append(img,svg)
-          const pathData = [
-                    "M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z",
-                    "M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2",
-                    "M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2",
-                    "M10 6h4",
-                    "M10 10h4",
-                    "M10 14h4",
-                    "M10 18h4"
-               ]
-          const paths=pathData.map((d)=>{
-                 const path=document.createElement("path")
-                 path.setAttribute("d",d)
-                 return path
-          })
-          svg.append(...paths)
-          return companyLogo
-   }
-     
-   function createCompanyCard(company){
-          const companyContainer=document.createElement("li")
-          companyContainer.className="company-card"
+function createCompanyCard(company){
+        const companyTemplate=document.getElementById("company-card-template")
+        const card=companyTemplate.content.firstElementChild.cloneNode(true)
+        const link=card.querySelector(".company-link")
+        link.href=`company.html?id=${company.id}`
+        link.textContent=company.name
 
-          const companyLogo=createCompanyLogo()
-           /*
-              title,total open jobs
-           */
-          const companyInfoDiv=document.createElement("div")
-          companyInfoDiv.className="company-info"
+        const tagline=card.querySelector(".company-tagline")
+        tagline.textContent=company.tagline
+        const companyMeta=card.querySelector(".company-meta")
+        companyMeta.textContent=`${INDUSTRY_LABELS[company.industry]} · ${company.location}`
 
-          const companyName=document.createElement("h2")
-          companyName.className="company-name"
+        const badge=card.querySelector(".badge")
+        badge.textContent=company.openJobs>0?`${company.openJobs} open jobs`:"No open jobs"
+        return card
+}
 
-          const companyLink=document.createElement("a")
-          companyLink.className="company-link"
-          const openJobs=document.createElement("span")
-          openJobs.className="badge badge-jobs"
-          openJobs.hidden=true
-          
-          companyInfoDiv.append(companyName,openJobs)
-          companyContainer.append(companyLogo,companyInfoDiv)
-          return companyContainer
-   } 
-
+   const companyList=document.getElementById("companies-list")
    const pageMessage=document.getElementById("companies-message")
    const loadMoreBtn=document.getElementById("load-more")
     async function loadCompanies(){
@@ -70,7 +47,11 @@ let nextPage=0;
              
              const data=await api.get(`/companies?page=${nextPage}&size=${PAGE_SIZE}`)
              const companies=data.content || []
-             console.log(companies)
+
+             const cards=companies.map((company)=>createCompanyCard(company))
+             companyList.append(...cards)
+            
+             
         }catch(error){
              showPageMessage("Could not load companies",error.message,pageMessage,loadMoreBtn,loadCompanies)
         }
