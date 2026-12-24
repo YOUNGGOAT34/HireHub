@@ -16,6 +16,10 @@
 
 [hidden] { display: none !important; }
 
+.profile-page.has-page-message > :not(#profile-message):not(.back-link) {
+    display: none;
+}
+
 .field-error { display: block; }
 .field-error:empty,
 .form-message:empty { display: none; }

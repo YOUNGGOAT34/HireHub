@@ -25,7 +25,7 @@ if(!getToken()){
       window.location.replace(`../auth/index.html?redirect=${encodeURIComponent(returnUrl)}`)
 }
 
-console.log(getToken())
+
 const backLink=document.querySelector(".back-link")
 if(backLink){
       if(document.referrer && document.referrer.startsWith(window.location.origin)){

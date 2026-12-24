@@ -12,9 +12,7 @@ const jobList = document.getElementById("job-list")
 //loading a page of jobs
 let nextPage = 0
 const loadMoreBtn = document.getElementById("load-more-btn")
-const pageMessage=document.getElementById("people-message")
-
-
+const pageMessage=document.getElementById("jobs-message")
 
 async function loadJobs() {
    setStatus(jobList.children.length === 0 ? "Loading jobs..." : "")
@@ -34,7 +32,6 @@ async function loadJobs() {
            return
       }
 
-      setStatus("")
       hidePageMessage(pageMessage)
       jobs.forEach(function (job) {
          jobList.appendChild(createJobCard(job))
@@ -47,9 +44,11 @@ async function loadJobs() {
       loadMoreBtn.disabled =response.last
       
    }catch (error) {
-      jobList.replaceChildren()
+      // jobList.replaceChildren()
       showPageMessage("Could not load jobs",error.message,pageMessage,loadMoreBtn,loadJobs)
      
+   }finally{
+        setStatus("")
    }
 }
 loadMoreBtn?.addEventListener("click", loadJobs);

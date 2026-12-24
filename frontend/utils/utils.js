@@ -135,7 +135,7 @@ export function createBadges(job){
       return wrapper
 }
 //helpers
- export function showPageMessage(title,text,pageMessage,loadMore,onRetry){
+ export function showPageMessage(title,text,pageMessage,loadMore,onRetry,btnText){
             if(loadMore){
                  loadMore.hidden=true
             }
@@ -151,16 +151,19 @@ export function createBadges(job){
                  const button=document.createElement("button")
                  button.type="button"
                  button.className="btn btn-secondary"
-                 button.textContent="Try again"
+                 
+                 btnText?button.textContent=btnText:button.textContent="Try again"
+               
                  button.addEventListener("click",()=>{
                        hidePageMessage(pageMessage)
                        onRetry()
                  })
                  nodes.push(button)
             }
-             
+           
             pageMessage.replaceChildren(...nodes)
             pageMessage.hidden=false
+          
     }
 
 export function hidePageMessage(pageMessage){

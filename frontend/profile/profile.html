@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile</title>
+    <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="profile.css">
     <link rel="stylesheet" href="../css/layout.css">
 </head>
@@ -95,6 +96,7 @@
           </div>
         </div>
         <p class="form-message" id="user-form-message" role="alert"></p>
+        <div id="profile-message" class="state-message" role="status" hidden></div>
         <div class="form-actions">
           <button type="button" id="cancel-user-btn" class="btn btn-ghost">Cancel</button>
           <button type="submit" id="save-user-btn" class="btn btn-primary">Save</button>
@@ -362,6 +364,17 @@
     </svg>
     <span>People</span>
   </a>
+
+    <a href="../companies/companies.html" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+        <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+        <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+        <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
+      </svg>
+      <span>Companies</span>
+    </a>
+
 </nav>
   <script type="module" src="../utils/utils.js"></script>
   <script type="module" src="profile.js"></script>

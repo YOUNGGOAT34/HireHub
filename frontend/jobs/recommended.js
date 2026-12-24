@@ -83,8 +83,10 @@ function createRecommendedJobCard(job) {
                              pageMessage,
                              loadMoreBtn,
                              ()=>{
+            
                                   window.location.href="../profile/profile.html"
-                             }
+                             },
+                             "Add skills"
                       )
                       return
                  }
@@ -99,7 +101,7 @@ function createRecommendedJobCard(job) {
                  loadMoreBtn.hidden=data.last
                  loadMoreBtn.disabled=data.last
              }catch(error){
-                showPageMessage("could not load recommended jobs",error.message,pageMessage,loadMoreBtn,getRecommendedJobs)
+                showPageMessage("Could not load recommended jobs",error.message,pageMessage,loadMoreBtn,getRecommendedJobs)
              }finally{
                   setStatus("")
                   loadMoreBtn.disabled=false

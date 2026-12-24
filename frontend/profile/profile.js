@@ -1,6 +1,6 @@
 
 import {api,clearToken,getToken} from "../utils/api.js"
-import { setFormMessage,validateEmail,validateName,setupFormValidation,formatMonthYear} from "../utils/utils.js"
+import { setFormMessage,validateEmail,validateName,showPageMessage,hidePageMessage,setupFormValidation,formatMonthYear} from "../utils/utils.js"
 import { STATUS_LABELS } from "../utils/utils.js"
 
 if(!getToken()){
@@ -180,6 +180,8 @@ userForm?.addEventListener("submit",async (e)=>{
             cancelUserBtn.click()
        }catch(error){
            const formMessage=document.getElementById("user-form-message")
+           const pageMessage=document.getElementById("profile-message")
+           showPageMessage()
            setFormMessage(formMessage,error.message,"error")
        }finally{
             refreshSaveBtn()
@@ -775,8 +777,19 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
        return li
  }
 
-//initail loading
+const profilePage=document.getElementById("profile-page")
 const pageMessage=document.getElementById("profile-message")
+function showFullProfileMessage(title,subtitle,retryFn=null){
+          profilePage.classList.add("has-page-message")
+          showPageMessage(title,subtitle,pageMessage,null,retryFn)
+ }
+
+ function hideFullPageMessage(){
+         profilePage.classList.remove("has-page-message")
+         hidePageMessage(pageMessage)
+ }
+
+//initail loading
 
 async function init(){
 
@@ -801,11 +814,13 @@ async function init(){
           renderSkillsCard(currentData.skills)
           renderUserExperiences(currentData.experience)
           renderUserEducation(currentData.education)
-         pageMessage.hidden=true
+          hideFullPageMessage()
      }catch(error){
-          setFormMessage(pageMessage,error.message,"error")
+         showFullProfileMessage("An error occurred",error.message,init)
      }
+     
 }
+
 init()
 
 
