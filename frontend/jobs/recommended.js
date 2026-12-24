@@ -92,9 +92,9 @@ function createRecommendedJobCard(job) {
                  }
                   setStatus("")
                  hidePageMessage(pageMessage)
-                 jobs.forEach((job)=>{
-                     jobList.append(createRecommendedJobCard(job))
-                 })
+                
+                 const cards=jobs.map((job)=>createJobCard(job))
+                 jobList.append(...cards)
                  
                  nextPage=data.number+1
                  loadMoreBtn.textContent="Load more"  

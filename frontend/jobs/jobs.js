@@ -33,10 +33,8 @@ async function loadJobs() {
       }
 
       hidePageMessage(pageMessage)
-      jobs.forEach(function (job) {
-         jobList.appendChild(createJobCard(job))
-        
-      })
+      const cards=jobs.map((job)=>createJobCard(job))
+       jobList.append(...cards)
 
       nextPage = response.number + 1
       loadMoreBtn.textContent = "Load more"

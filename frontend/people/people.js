@@ -108,9 +108,8 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            if(users.length===0){
               return
            }
-           users.forEach((user)=>{
-                  userList.appendChild(createUserCard(user))   
-           })
+           const cards=users.map((user)=>createUserCard(user))
+           userList.append(...cards)
     }
 
     function getActiveFilters(form){
