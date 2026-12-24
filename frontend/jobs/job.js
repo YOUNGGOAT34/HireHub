@@ -1,6 +1,6 @@
 
 import { api,getToken } from "../utils/api.js"
-import { formatDate,createBadges,setStatus,createAvatar } from "../utils/utils.js"
+import { formatDate,createBadges,hidePageMessage,showPageMessage,setStatus,createAvatar } from "../utils/utils.js"
 
 const params = new URLSearchParams(window.location.search)
 const jobId = params.get("id")
@@ -102,6 +102,7 @@ function renderJob(job) {
      avatarEl?.replaceChildren(createAvatar(job.companyName, "avatar-lg"))
      currentJobUrl = job.url || ""
 }
+const pageMessage=document.getElementById("job-message")
 async function loadJob() {
      if (!jobId) {
           setStatus("No job selected")
@@ -116,12 +117,15 @@ async function loadJob() {
                     api.get("/jobs/" + encodeURIComponent(jobId) + "/requirements")
                ]
           )
+          hidePageMessage(pageMessage)
           const job = Object.assign({}, results[0], results[1])
           renderJob(job)
           setStatus("")
           detailEl.classList.remove("hidden")
      } catch (error) {
-          setStatus(error.message)
+          showPageMessage("Could not load job",error.message,pageMessage,null,loadJob)
+     }finally{
+           setStatus("")
      }
 }
 loadJob()

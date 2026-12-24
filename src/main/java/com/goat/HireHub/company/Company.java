@@ -21,8 +21,17 @@ public class Company {
      private Long id;
      @Column(name="company_name",nullable = false)
      private String name;
+     @Column(name="tagline")
+     private String tagline;
+     @Column(name="location",nullable = false)
+     private String location;
+     @Enumerated(EnumType.STRING)
+     @Column(name="industry",nullable = false)
+     private Industry industry;
      @Column(name="company_description",nullable = false)
      private String description;
+     @Column(name = "open_jobs_count", insertable = false, updatable = false)
+     private int openJobsCount;
      @OneToMany(mappedBy = "company",cascade = CascadeType.ALL, orphanRemoval =true)
      private List<Job> jobs;
      @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -30,8 +39,10 @@ public class Company {
 
      public Company(){}
 
-     public Company(String name,String description){
+     public Company(String name,Industry industry,String location,String description){
            this.description=description;
+           this.industry=industry;
+           this.location=location;
            this.name=name;
      }
 
@@ -50,9 +61,37 @@ public class Company {
      public void setName(String name) {
           this.name = name;
      }
+     public String getTagline(){
+          return this.tagline;
+     }
+     public void setTagline(String tagline){
+           this.tagline=tagline;
+     }
 
+     public Industry getIndustry(){
+           return this.industry;
+     }
+
+     public void setIndustry(Industry industry){
+            this.industry=industry;
+     }
+
+     public String getLocation(){
+           return this.location;
+     }
+     public void setLocation(String location){
+          this.location=location;
+     }
      public String getDescription() {
           return description;
+     }
+
+     public int getOpenJobsCount(){
+          return this.openJobsCount;
+     }
+
+     public void setOpenJobsCount(int openJobsCount){
+           this.openJobsCount=openJobsCount;
      }
 
      public void setDescription(String description) {

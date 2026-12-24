@@ -1,2 +1,10 @@
 package com.goat.HireHub.company.dto;
-public record CompanyResponseSummary(Long id, String name){}
+
+import com.goat.HireHub.company.Industry;
+
+public record CompanyResponseSummary(Long id,
+                                     String name,
+                                     String tagline,
+                                     Industry industry,
+                                     String location,
+                                     int openJobs){}

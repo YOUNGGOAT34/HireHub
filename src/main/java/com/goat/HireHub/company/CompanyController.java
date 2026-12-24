@@ -30,7 +30,7 @@ public class CompanyController {
      public ResponseEntity<Slice<CompanyResponseSummary>> getAllCompanies(@RequestParam(defaultValue = "0") @PositiveOrZero(message = "Page must be 0 or greater") int page,
                                                                    @RequestParam(defaultValue = "10") @Positive(message = "Size must be at least 1")
                                                                   @Max(value = 100, message = "Size must not exceed 100")int size,
-                                                                   @RequestParam(defaultValue = "name") String sortBy, @RequestParam (defaultValue = "desc") String direction){
+                                                                   @RequestParam(defaultValue = "id") String sortBy, @RequestParam (defaultValue = "desc") String direction){
          validateSortField(sortBy);
          Sort.Direction sortDirection= Sort.Direction.fromString(direction);
          Pageable pageable=PageRequest.of(page,size,Sort.by(sortDirection,sortBy));
@@ -117,7 +117,7 @@ public class CompanyController {
      }
 
      private void validateSortField(String fieldName){
-         Set<String> allowedSortFields=Set.of("name");
+         Set<String> allowedSortFields=Set.of("name","id");
          if (!allowedSortFields.contains(fieldName)) {
              throw new BadRequestException(
                      "Invalid sort field: " + fieldName

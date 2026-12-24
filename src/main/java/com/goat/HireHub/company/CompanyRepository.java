@@ -17,7 +17,11 @@ public interface CompanyRepository extends JpaRepository<Company,Long>, JpaSpeci
             """
                 SELECT new com.goat.HireHub.company.dto.CompanyResponseSummary(
                     c.id,
-                    c.name
+                    c.name,
+                     c.tagline,
+                    c.industry,
+                    c.location,
+                    c.openJobsCount
                 )
                 FROM Company c
                    \s"""
@@ -28,7 +32,12 @@ public interface CompanyRepository extends JpaRepository<Company,Long>, JpaSpeci
             value= """
                     SELECT company_id AS id,company_name AS name
                     FROM(
-                       SELECT company_id,company_name
+                       SELECT company_id,
+                              company_name,
+                              tagline,
+                              industry,
+                              location,
+                              open_jobs_count
                        FROM companies
                        WHERE LOWER(company_name) LIKE :pattern
                        LIMIT :limit OFFSET :offset

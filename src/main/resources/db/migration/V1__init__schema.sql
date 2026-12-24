@@ -14,7 +14,11 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE TABLE companies(
     company_id BIGINT primary key DEFAULT nextval('companies_seq'),
     company_name VARCHAR(100) NOT NULL,
-    company_description VARCHAR(200) NOT NULL
+    tagline VARCHAR(140),
+    industry VARCHAR(50) NOT NULL,
+    location VARCHAR(100) NOT NULL,
+    company_description VARCHAR(200) NOT NULL,
+    open_jobs_count INT NOT NULL DEFAULT 0
 );
 
 -- jobs
@@ -66,8 +70,6 @@ CREATE TABLE candidate_profiles(
      search_status VARCHAR(50)
  );
 
-
-
 -- skills
 CREATE TABLE skills(
      skill_id BIGINT primary key DEFAULT nextval('skills_seq'),
@@ -86,7 +88,7 @@ CREATE TABLE profile_skills(
 CREATE TABLE educations(
     education_id BIGINT primary key DEFAULT nextval('educations_seq'),
     profile_id BIGINT NOT NULL references candidate_profiles(profile_id) ON DELETE CASCADE,
-    institution_name VARCHAR(50) NOT NULL,
+    institution_name VARCHAR(120) NOT NULL,
     degree_type VARCHAR(50) NOT NULL,
     field_of_study VARCHAR(100) NOT NULL,
     start_date DATE NOT NULL,
@@ -109,7 +111,7 @@ CREATE TABLE experiences(
    job_title VARCHAR(50) NOT NULL,
    company_id BIGINT REFERENCES companies(company_id),
    company_name_raw VARCHAR(100),
-    location VARCHAR(50),
+   location VARCHAR(50),
    start_date DATE NOT NULL,
    end_date DATE,
    is_current BOOLEAN NOT NULL DEFAULT FALSE,
@@ -158,9 +160,10 @@ CREATE index idx_job_skill_id ON job_skills (skill_id,job_id);
 CREATE INDEX idx_jobs_skill_count_id ON jobs (required_skills_count, job_id) WHERE required_skills_count > 0;
 
 -- companies
-create index company_name_idx on companies (company_name);
-CREATE INDEX idx_company_name_trgm ON companies USING gin (LOWER(company_name) gin_trgm_ops);
-
+CREATE INDEX idx_companies_name ON companies (company_name);
+CREATE INDEX idx_companies_name_trgm ON companies USING gin (LOWER(company_name) gin_trgm_ops);
+CREATE INDEX idx_companies_industry ON companies (industry);
+CREATE INDEX idx_companies_location ON companies (LOWER(location));
 -- company_memberships
 CREATE INDEX idx_company_memberships_company_id ON company_memberships(company_id);
 -- users
@@ -228,3 +231,41 @@ CREATE TRIGGER trg_job_skills_delete
     AFTER DELETE ON job_skills
     REFERENCING OLD TABLE AS old_rows
 FOR EACH STATEMENT EXECUTE FUNCTION sync_job_required_skills_count();
+
+-- company job count trigger
+CREATE OR REPLACE FUNCTION company_job_count()
+RETURNS TRIGGER AS $$
+BEGIN
+       IF TG_OP='INSERT' THEN
+UPDATE companies c
+SET open_jobs_count=c.open_jobs_count+sub.cnt
+     FROM (
+           SELECT company_id,COUNT(*) AS cnt
+           FROM new_rows
+           GROUP BY company_id
+     )sub
+WHERE c.company_id=sub.company_id;
+
+ELSIF TG_OP='DELETE' THEN
+UPDATE companies c
+SET open_jobs_count=GREATEST(0,c.open_jobs_count-sub.cnt)
+   FROM(
+       SELECT company_id,COUNT(*) AS cnt
+       FROM old_rows
+       GROUP BY company_id
+   )sub
+WHERE c.company_id=sub.company_id;
+END IF;
+RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_company_job_count_insert
+    AFTER INSERT  ON jobs
+    REFERENCING NEW TABLE AS new_rows
+FOR EACH STATEMENT EXECUTE FUNCTION company_job_count();
+
+CREATE TRIGGER trg_company_job_count_delete
+    AFTER DELETE ON jobs
+    REFERENCING  OLD TABLE  AS old_rows
+FOR EACH STATEMENT EXECUTE FUNCTION company_job_count();

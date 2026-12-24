@@ -1,5 +1,6 @@
 package com.goat.HireHub.config;
 
+import com.goat.HireHub.company.Industry;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowCallbackHandler;
@@ -8,6 +9,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.sql.Date;
 import java.util.*;
 
 @Component
@@ -22,7 +25,7 @@ public class DataSeeder implements CommandLineRunner {
     private static final String[] LAST = {"Mwangi","Otieno","Kamau","Wanjiru","Ochieng","Njoroge","Achieng","Kiptoo","Mutua","Hussein","Naliaka","Kariuki"};
     private static final String[] TITLES = {"Software Engineer","Backend Developer","Frontend Developer","Data Analyst","Data Scientist","DevOps Engineer","Product Manager","QA Engineer","UI/UX Designer","Mobile Developer","Accountant","Sales Executive","Marketing Manager","HR Officer","Project Manager"};
     private static final String[] LEVELS = {"Junior","Mid-level","Senior","Lead","Intern"};
-    private static final String[] INDUSTRIES = {"fintech","healthcare","logistics","e-commerce","education","agritech","telecom","energy"};
+//    private static final String[] INDUSTRIES = {"fintech","healthcare","logistics","e-commerce","education","agritech","telecom","energy"};
     private static final String[] LOCATIONS = {"Nairobi","Kampala","Arusha","Lagos","Cairo","Washington","LA","San francisco"};
     private static final int CANDIDATES = 10_000;
     private static final String[] SEARCH_STATUS = {"ACTIVELY_LOOKING", "OPEN_TO_OFFERS", "NOT_LOOKING"};
@@ -101,6 +104,62 @@ public class DataSeeder implements CommandLineRunner {
             Map.entry("Project Manager", List.of("Scrum", "Risk Management", "Budget Management", "Jira", "Agile", "Confluence"))
     );
 
+
+    private static final Industry[] INDUSTRIES = Industry.values();
+
+    private static final String[] COMPANY_PREFIXES = {
+            "Safiri", "Savanna", "Kilimanjaro", "RiftValley", "Nexus", "Apex", "Nova", "Vanguard",
+            "Pinnacle", "Horizon", "Stratos", "Aether", "Cobalt", "Vertex", "Pulse", "Zuri",
+            "Jambo", "Kazi", "Tala", "Mobi", "CloudNine", "ByteCraft", "DataFlow", "FinEdge",
+            "AfriPay", "Solaris", "Meridian", "Quantum", "Synergy", "Atlas", "Orion", "Catalyst",
+            "Summit", "Harbor", "Beacon", "Pathway", "BridgePoint", "CoreStack", "SwiftLogix", "MedCore",
+            "GreenGrid", "EduSpark", "CyberShield", "LinkWave", "PrimeNet", "Optima", "Elevate", "Terra",
+            "Kibo", "Mara", "Victoria", "Amani", "Upendo", "Umoja", "Baraka", "Imara", "Fahari", "Nyota", "Twiga", "Simba"
+    };
+
+    private static final String[] COMPANY_SUFFIXES = {
+            "Technologies", "Systems", "Labs", "Solutions", "Group", "Holdings", "Digital", "Networks",
+            "Ventures", "Dynamics", "Analytics", "Partners", "Interactive", "Cloud", "Global", "Africa",
+            "Innovations", "Enterprises", "Software", "Capital", "Health", "Logistics", "Connect", "Works",
+            "Studio", "Corp", "Inc", "Limited", "Hub", "Wave", "Scale", "Forge", "Logic", "Pulse",
+            "Stream", "Grid", "Bridge", "Point", "Base", "Edge", "Core", "Link", "Net", "Tech",
+            "Pay", "Data", "AI", "Security", "Consulting", "Media"
+    };
+
+    private static final String[] UNIVERSITIES = {
+            "University of Nairobi",
+            "Kenyatta University",
+            "Strathmore University",
+            "Jomo Kenyatta University of Agriculture and Technology",
+            "Moi University",
+            "Makerere University",
+            "University of Dar es Salaam",
+            "University of Lagos",
+            "American University in Cairo",
+            "United States International University Africa"
+    };
+
+    private static final String[] DEGREES = {"BSc", "BA", "BCom", "MSc", "Diploma"};
+
+    private static final Map<String, String> FIELD_BY_ROLE = Map.ofEntries(
+            Map.entry("Software Engineer", "Computer Science"),
+            Map.entry("Backend Developer", "Software Engineering"),
+            Map.entry("Frontend Developer", "Information Technology"),
+            Map.entry("Data Analyst", "Statistics and Data Science"),
+            Map.entry("Data Scientist", "Applied Mathematics and Data Science"),
+            Map.entry("DevOps Engineer", "Computer Engineering"),
+            Map.entry("Product Manager", "Business Information Technology"),
+            Map.entry("QA Engineer", "Computer Science"),
+            Map.entry("UI/UX Designer", "Interactive Media Design"),
+            Map.entry("Mobile Developer", "Computer Science"),
+            Map.entry("Accountant", "Accounting and Finance"),
+            Map.entry("Sales Executive", "Commerce and Marketing"),
+            Map.entry("Marketing Manager", "Marketing and Communications"),
+            Map.entry("HR Officer", "Human Resource Management"),
+            Map.entry("Project Manager", "Project Planning and Management")
+    );
+
+
     private final JdbcTemplate jdbc;
     private final Random rnd = new Random(42);
     private final String PASSWORD_HASH;
@@ -132,14 +191,34 @@ public class DataSeeder implements CommandLineRunner {
 
     private void seedCompanies() {
         List<Object[]> rows = new ArrayList<>();
-        for (int i = 1; i <= COMPANIES; i++) {
-            String industry = INDUSTRIES[rnd.nextInt(INDUSTRIES.length)];
-            rows.add(new Object[]{
-                    "Company " + i,
-                    "A " + industry + " company based in Nairobi, number " + i
-            });
+        List<String> companyNames = new ArrayList<>(COMPANIES);
+        for (String prefix : COMPANY_PREFIXES) {
+            for (String suffix : COMPANY_SUFFIXES) {
+                companyNames.add(prefix + " " + suffix);
+            }
         }
-        batch("INSERT INTO companies(company_name, company_description) VALUES (?, ?)", rows);
+        Collections.shuffle(companyNames, rnd);
+
+        for (int i = 0; i < COMPANIES; i++) {
+            String name = companyNames.get(i);
+            Industry industry = INDUSTRIES[rnd.nextInt(INDUSTRIES.length)];
+            String location = LOCATIONS[rnd.nextInt(LOCATIONS.length)];
+            String readableIndustry = industry.name().toLowerCase().replace("_", " ");
+
+            String tagline = (rnd.nextInt(5) == 0)
+                    ? null
+                    : "Building modern " + readableIndustry + " solutions across " + location;
+
+            String description = name + " is a leading " + readableIndustry
+                    + " organization headquartered in " + location
+                    + ", focused on delivering scalable, reliable products to customers worldwide.";
+
+            rows.add(new Object[]{name, tagline, industry.name(), location, description});
+        }
+        batch(
+                "INSERT INTO companies(company_name, tagline, industry, location, company_description) VALUES (?, ?, ?, ?, ?)",
+                rows
+        );
     }
 
     private void seedUsers() {
@@ -160,10 +239,15 @@ public class DataSeeder implements CommandLineRunner {
     // (about 50% actively looking, 30% open to offers, 20% not looking) and 3 to 6 skills.
     private void seedProfiles() {
         List<Long> userIds = jdbc.queryForList("SELECT user_id FROM users ORDER BY user_id", Long.class);
+        List<Long> companyIds = jdbc.queryForList("SELECT company_id FROM companies ORDER BY company_id", Long.class);
         Map<String, Long> skillIds = loadSkillIds();
 
         List<Object[]> profileRows = new ArrayList<>();
         List<Object[]> skillRows = new ArrayList<>();
+        List<Object[]> experienceRows = new ArrayList<>();
+        List<Object[]> educationRows = new ArrayList<>();
+
+        LocalDate today = LocalDate.now();
 
         for (Long userId : userIds) {
             String role = TITLES[rnd.nextInt(TITLES.length)];
@@ -173,20 +257,75 @@ public class DataSeeder implements CommandLineRunner {
 
             List<String> pool = new ArrayList<>(SKILLS_BY_ROLE.get(role));
             Collections.shuffle(pool, rnd);
-            List<String> picked = pool.subList(0, Math.min(3 + rnd.nextInt(4), pool.size()));   // 3 to 6
+            List<String> picked = pool.subList(0, Math.min(3 + rnd.nextInt(4), pool.size()));
 
             String headline = level + " " + role;
             profileRows.add(new Object[]{userId, headline, summary(headline, years, picked, status), status});
+
             for (String s : picked) {
                 skillRows.add(new Object[]{userId, skillIds.get(s.toLowerCase())});
             }
+
+            // 1. Seed Education
+            String school = UNIVERSITIES[rnd.nextInt(UNIVERSITIES.length)];
+            String degree = DEGREES[rnd.nextInt(DEGREES.length)];
+            String field = FIELD_BY_ROLE.getOrDefault(role, "Computer Science");
+            LocalDate eduEnd = today.minusYears(years + 1).withMonth(7).withDayOfMonth(15);
+            LocalDate eduStart = eduEnd.minusYears(degree.equals("Diploma") ? 2 : 4).withMonth(9).withDayOfMonth(1);
+
+            educationRows.add(new Object[]{
+                    userId, school, degree, field, Date.valueOf(eduStart), Date.valueOf(eduEnd)
+            });
+
+            // 2. Seed Work Experience
+            if (years == 0 && rnd.nextBoolean()) {
+                Long compId = companyIds.get(rnd.nextInt(companyIds.size()));
+                String loc = LOCATIONS[rnd.nextInt(LOCATIONS.length)];
+                LocalDate start = today.minusMonths(3 + rnd.nextInt(4));
+                experienceRows.add(new Object[]{
+                        userId, "Intern " + role, compId, null, loc, Date.valueOf(start), null, true,
+                        "Assisting the team with " + role.toLowerCase() + " tasks, code reviews, and feature delivery."
+                });
+            } else if (years >= 1 && years <= 2) {
+                Long compId = companyIds.get(rnd.nextInt(companyIds.size()));
+                String loc = LOCATIONS[rnd.nextInt(LOCATIONS.length)];
+                LocalDate start = today.minusYears(years).minusMonths(rnd.nextInt(6));
+                experienceRows.add(new Object[]{
+                        userId, headline, compId, null, loc, Date.valueOf(start), null, true,
+                        "Working as a " + headline + " focusing on " + joinNatural(picked) + "."
+                });
+            } else if (years > 2) {
+                int pastDuration = Math.max(1, years / 2);
+                int currentDuration = years - pastDuration;
+
+                Long pastCompId = companyIds.get(rnd.nextInt(companyIds.size()));
+                String pastLoc = LOCATIONS[rnd.nextInt(LOCATIONS.length)];
+                LocalDate pastStart = today.minusYears(years).minusMonths(2);
+                LocalDate pastEnd = today.minusYears(currentDuration).minusMonths(1);
+
+                experienceRows.add(new Object[]{
+                        userId, "Junior " + role, pastCompId, null, pastLoc,
+                        Date.valueOf(pastStart), Date.valueOf(pastEnd), false,
+                        "Built and maintained core features as a Junior " + role + " using " + joinNatural(picked) + "."
+                });
+
+                Long currCompId = companyIds.get(rnd.nextInt(companyIds.size()));
+                String currLoc = LOCATIONS[rnd.nextInt(LOCATIONS.length)];
+                LocalDate currStart = today.minusYears(currentDuration);
+
+                experienceRows.add(new Object[]{
+                        userId, headline, currCompId, null, currLoc,
+                        Date.valueOf(currStart), null, true,
+                        "Leading technical initiatives and delivering production systems as a " + headline + "."
+                });
+            }
         }
 
-        batch("INSERT INTO candidate_profiles(profile_id, headline, summary, search_status) VALUES (?, ?, ?, ?)",
-                profileRows);
+        batch("INSERT INTO candidate_profiles(profile_id, headline, summary, search_status) VALUES (?, ?, ?, ?)", profileRows);
         batch("INSERT INTO profile_skills(profile_id, skill_id) VALUES (?, ?)", skillRows);
+        batch("INSERT INTO educations(profile_id, institution_name, degree_type, field_of_study, start_date, end_date) VALUES (?, ?, ?, ?, ?, ?)", educationRows);
+        batch("INSERT INTO experiences(profile_id, job_title, company_id, company_name_raw, location, start_date, end_date, is_current, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", experienceRows);
     }
-
     private Map<String, Long> loadSkillIds() {
         Map<String, Long> skillIds = new HashMap<>();
         jdbc.query("SELECT skill_id, skill_name FROM skills",
