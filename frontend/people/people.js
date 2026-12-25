@@ -17,7 +17,10 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
     const pageMessage=document.getElementById("people-message")
     const loadMoreBtn=document.getElementById("load-more-btn")
     
-   
+    const personLoadingTemplate=document.getElementById("person-skeleton-template")
+    function createLoadingCard(){
+          return personLoadingTemplate.content.firstElementChild.cloneNode(true)   
+    }
     const personTemplate=document.getElementById("person-card-template")
     function createUserCard(user){
            //users are an unordered list of lists and each user is a list
@@ -117,6 +120,13 @@ clearFiltersBtn?.addEventListener("click",(event)=>{
     })
 
     async function loadPeople(){
+        const timeoutId=setTimeout(()=>{
+            let skeletons=[]
+            for(let i=0;i<PAGE_SIZE;i++){
+                  skeletons.push(createLoadingCard())
+            }
+            userList.append(...skeletons)
+        },100)
         loadMoreBtn.textContent="Loading..."
         loadMoreBtn.disabled=true
          try{ 
@@ -125,13 +135,14 @@ clearFiltersBtn?.addEventListener("click",(event)=>{
             const users=data.content ?? []
             if(nextPage===0 && users.length===0){
                  showPageMessage(
-                    activeSearchQuery?"No matches found":"No people yet",
+                   activeSearchQuery?"No matches found":"No people yet",
                    activeSearchQuery?"Try a diffrent search":"Check again later",
                    pageMessage,
                    loadMoreBtn
                 )
                  return
             }
+           
             hidePageMessage(pageMessage)
             renderUsers(users)
             nextPage=data.number+1
@@ -142,6 +153,8 @@ clearFiltersBtn?.addEventListener("click",(event)=>{
          }catch(error){
             showPageMessage(activeSearchQuery?"Could not perfom search":"Could not load people",error.message,pageMessage,loadMoreBtn,loadPeople)
          }finally{
+              clearTimeout(timeoutId)
+              skeletons.forEach((skeleton)=>skeleton.remove())
               loadMoreBtn.textContent="Load more"
          }
     }
