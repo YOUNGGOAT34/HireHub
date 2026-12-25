@@ -71,7 +71,8 @@ body {
 #people-message .btn ,
 #recommended-message .btn,
 #jobs-message .btn,
-#job-message .btn{
+#job-message .btn,
+#company-message .btn{
   width: auto;
   align-self: center;
   background-color: #ffffff;

@@ -71,6 +71,7 @@ const loadMoreBtn=document.getElementById("load-more")
         const query=buildQuery(filters)
 
         if(!query && !activeSearchQuery) return
+        nextPage=0
         activeSearchQuery=query || null
         companyList.replaceChildren()
         loadCompanies()
@@ -80,7 +81,6 @@ const loadMoreBtn=document.getElementById("load-more")
    async function loadCompanies(){
         let skeletons=[]
         const timeoutId=setTimeout(()=>{
-            
              for(let i=0;i<PAGE_SIZE;i++){
                        skeletons.push(createLoadingCard())
                     }
@@ -94,6 +94,7 @@ const loadMoreBtn=document.getElementById("load-more")
              const data=await api.get(url)
              const companies=data.content || []
              if(nextPage===0 && companies.length===0){
+                  
                    loadMoreBtn.disabled=true
                    loadMoreBtn.hidden=true
                    showPageMessage(activeSearchQuery?"No matches found":"No companies yet",

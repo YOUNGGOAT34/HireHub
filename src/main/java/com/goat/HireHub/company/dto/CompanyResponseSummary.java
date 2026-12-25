@@ -1,5 +1,6 @@
 package com.goat.HireHub.company.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.goat.HireHub.company.Industry;
 
 public record CompanyResponseSummary(Long id,
@@ -7,4 +8,4 @@ public record CompanyResponseSummary(Long id,
                                      String tagline,
                                      Industry industry,
                                      String location,
-                                     int openJobs){}
+                                     @JsonProperty("openJobs")int openJobsCount){}

@@ -7,7 +7,13 @@ public class CompanySpecification{
             return(root,query,criteriaBuilder)->{
                  if(name==null || name.isBlank()) return null;
 
-                 return criteriaBuilder.like(criteriaBuilder.lower(root.get("name")),"%"+name.toLowerCase()+"%");
+                 String escapedName=name.trim().toLowerCase()
+                         .replace("\\","\\\\")
+                         .replace("%","\\%")
+                         .replace("_","\\_");
+
+                 return criteriaBuilder.like(criteriaBuilder.lower(root.get("name")),"%"+escapedName+"%",'\\');
             };
        }
+
 }

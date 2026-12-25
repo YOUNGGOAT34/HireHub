@@ -163,6 +163,7 @@ export function createBadges(job){
            
             pageMessage.replaceChildren(...nodes)
             pageMessage.hidden=false
+            
           
     }
 

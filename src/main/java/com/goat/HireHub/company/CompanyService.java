@@ -19,6 +19,7 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -53,32 +54,12 @@ public class CompanyService {
 
      @Cacheable(value="companySearch",key="{#name?.trim()?.toLowerCase(),#pageable.pageNumber,#pageable.pageSize,#pageable.sort}")
      public Slice<CompanyResponseSummary> searchCompany(String name,Pageable pageable){
-         String keyword=(name==null)?"":name.trim();
-         String escaped = keyword
-                 .replace("\\", "\\\\")
-                 .replace("%", "\\%")
-                 .replace("_", "\\_");
 
-         String pattern = "%" + escaped + "%";
 
-         int pageSize= pageable.getPageSize();
-         Sort.Order order=pageable.getSort().iterator().next();
-         String direction=order.isDescending()?"DESC":"ASC";
-         String sortBy=switch(order.getProperty()){
-             case "id"->"id";
-             default -> "name";
-         };
-
-         List<CompanyResponseSummary> results=companyRepository.searchAndThenSort(pattern,sortBy,direction,pageSize+1,pageable.getOffset());
-
-         boolean hasNext=results.size()>pageSize;
-
-         if(hasNext){
-             results=results.subList(0,pageSize);
-         }
-
-         return new SliceImpl<>(results,pageable,hasNext);
-
+         Specification<Company> spec=CompanySpecification.nameContains(name);
+         return companyRepository.findBy(spec,
+                   query->query.as(CompanyResponseSummary.class)
+                           .slice(pageable));
      }
      @Cacheable(value="company",key = "#id")
      public CompanyResponse getCompanyById(Long id){
