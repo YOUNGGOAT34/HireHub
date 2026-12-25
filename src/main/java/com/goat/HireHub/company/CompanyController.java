@@ -27,13 +27,19 @@ public class CompanyController {
      }
 
      @GetMapping
-     public ResponseEntity<Slice<CompanyResponseSummary>> getAllCompanies(@RequestParam(defaultValue = "0") @PositiveOrZero(message = "Page must be 0 or greater") int page,
-                                                                   @RequestParam(defaultValue = "10") @Positive(message = "Size must be at least 1")
-                                                                  @Max(value = 100, message = "Size must not exceed 100")int size,
-                                                                   @RequestParam(defaultValue = "id") String sortBy, @RequestParam (defaultValue = "desc") String direction){
+     public ResponseEntity<Slice<CompanyResponseSummary>> getAllCompanies(
+             @RequestParam(defaultValue = "0") @PositiveOrZero(message = "Page must be 0 or greater")
+             int page,
+             @RequestParam(defaultValue = "10") @Positive(message = "Size must be at least 1")
+             @Max(value = 100, message = "Size must not exceed 100")int size,
+             @RequestParam(defaultValue = "id") String sortBy, @RequestParam (defaultValue = "desc") String direction){
          validateSortField(sortBy);
          Sort.Direction sortDirection= Sort.Direction.fromString(direction);
-         Pageable pageable=PageRequest.of(page,size,Sort.by(sortDirection,sortBy));
+         Sort sort=Sort.by(sortDirection,sortBy);
+         if(!sortBy.equals("id")){
+              sort=sort.and(Sort.by("id"));
+         }
+         Pageable pageable=PageRequest.of(page,size,sort);
          return ResponseEntity.ok(companyService.getAllCompanies(pageable));
      }
 
@@ -42,12 +48,16 @@ public class CompanyController {
                                                                 @RequestParam(defaultValue = "10")
                                                                 @Max(value=50,message = "size cannot exceed 50")
                                                                 @Positive(message = "Size must be at least 1")int size,
-                                                                @RequestParam(defaultValue = "name") String sortBy,
+                                                                @RequestParam(defaultValue = "id") String sortBy,
                                                                 @RequestParam(required = false) String name,
                                                                 @RequestParam (defaultValue = "desc") String direction){
          validateSortField(sortBy);
          Sort.Direction sortDirection= validateSortDirection(direction);
-         Pageable pageable=PageRequest.of(page,size,Sort.by(sortDirection,sortBy));
+         Sort sort=Sort.by(sortDirection,sortBy);
+         if(!sortBy.equals("id")){
+              sort=sort.and(Sort.by("id"));
+         }
+         Pageable pageable=PageRequest.of(page,size,sort);
          return ResponseEntity.ok(companyService.searchCompany(name,pageable));
      }
 

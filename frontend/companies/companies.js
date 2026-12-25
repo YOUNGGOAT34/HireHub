@@ -22,6 +22,20 @@ const INDUSTRY_LABELS={
           OTHER:"Other"
 }
 
+function getActiveFilters(form){
+       const formData=new FormData(form)
+       const name=(formData.get("q") || "").trim().toString()
+       return {name}
+}
+
+function buildQuery(filters){
+        const params=new URLSearchParams()
+        for(const [key,value] of Object.entries(filters)){
+           if(value!==undefined && value!==null && value!=="") params.set(key,value)
+        }
+     return params.toString()
+}
+
 function createLoadingCard(){
        const cardTemplate=document.getElementById("company-skeleton-template")
        const card=cardTemplate.content.firstElementChild.cloneNode(true)
@@ -45,9 +59,24 @@ function createCompanyCard(company){
         return card
 }
 
-   const companyList=document.getElementById("companies-list")
-   const pageMessage=document.getElementById("companies-message")
-   const loadMoreBtn=document.getElementById("load-more")
+const companyList=document.getElementById("companies-list")
+const pageMessage=document.getElementById("companies-message")
+const loadMoreBtn=document.getElementById("load-more")
+
+   let activeSearchQuery=null
+  const searchFiltersForm=document.getElementById("companies-filters")
+  searchFiltersForm?.addEventListener("submit",(event)=>{
+        event.preventDefault()
+        const filters=getActiveFilters(searchFiltersForm)
+        const query=buildQuery(filters)
+
+        if(!query && !activeSearchQuery) return
+        activeSearchQuery=query || null
+        companyList.replaceChildren()
+        loadCompanies()
+  })
+
+   
    async function loadCompanies(){
         let skeletons=[]
         const timeoutId=setTimeout(()=>{
@@ -59,13 +88,18 @@ function createCompanyCard(company){
         },100)
         try{
              loadMoreBtn.disabled=true
-          
-             const data=await api.get(`/companies?page=${nextPage}&size=${PAGE_SIZE}`)
+             const url=`/companies${activeSearchQuery?"/search?"+activeSearchQuery+"&"
+               :"?"}page=${nextPage}&size=${PAGE_SIZE}`
+             
+             const data=await api.get(url)
              const companies=data.content || []
              if(nextPage===0 && companies.length===0){
                    loadMoreBtn.disabled=true
                    loadMoreBtn.hidden=true
-                   showPageMessage("No companies yet","check again later",pageMessage)
+                   showPageMessage(activeSearchQuery?"No matches found":"No companies yet",
+                                   activeSearchQuery?"Try a different search":"check again later",
+                                   pageMessage
+                              )
                    return
              }
              const cards=companies.map((company)=>createCompanyCard(company))
