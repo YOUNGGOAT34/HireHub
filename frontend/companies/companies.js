@@ -22,6 +22,12 @@ const INDUSTRY_LABELS={
           OTHER:"Other"
 }
 
+function createLoadingCard(){
+       const cardTemplate=document.getElementById("company-skeleton-template")
+       const card=cardTemplate.content.firstElementChild.cloneNode(true)
+       return card
+}
+
 function createCompanyCard(company){
         const companyTemplate=document.getElementById("company-card-template")
         const card=companyTemplate.content.firstElementChild.cloneNode(true)
@@ -42,19 +48,38 @@ function createCompanyCard(company){
    const companyList=document.getElementById("companies-list")
    const pageMessage=document.getElementById("companies-message")
    const loadMoreBtn=document.getElementById("load-more")
-    async function loadCompanies(){
+   async function loadCompanies(){
+        let skeletons=[]
+        const timeoutId=setTimeout(()=>{
+            
+             for(let i=0;i<PAGE_SIZE;i++){
+                       skeletons.push(createLoadingCard())
+                    }
+                    companyList.append(...skeletons)
+        },100)
         try{
-             
+             loadMoreBtn.disabled=true
+          
              const data=await api.get(`/companies?page=${nextPage}&size=${PAGE_SIZE}`)
              const companies=data.content || []
-
+             if(nextPage===0 && companies.length===0){
+                   loadMoreBtn.disabled=true
+                   loadMoreBtn.hidden=true
+                   showPageMessage("No companies yet","check again later",pageMessage)
+                   return
+             }
              const cards=companies.map((company)=>createCompanyCard(company))
              companyList.append(...cards)
-            
-             
+             nextPage=data.number+1
+             loadMoreBtn.hidden=data.last
+             loadMoreBtn.disabled=data.last
         }catch(error){
              showPageMessage("Could not load companies",error.message,pageMessage,loadMoreBtn,loadCompanies)
+        }finally{
+            clearTimeout(timeoutId)
+            skeletons.forEach((skeleton)=>skeleton.remove())
         }
     }
      loadCompanies()
+     loadMoreBtn.addEventListener("click",loadCompanies)
 })()
