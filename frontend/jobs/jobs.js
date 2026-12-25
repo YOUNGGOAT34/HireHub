@@ -57,7 +57,7 @@ filtersForm?.addEventListener("submit", async function (event) {
    event.preventDefault()
    const filters = getActiveFilters(filtersForm)
    const query = buildQuery(filters)
-   if(!query && !activeSearchQuery) return
+   if(query===(activeSearchQuery || "")) return
 
    isSearchActive = true
    activeSearchQuery = query || null

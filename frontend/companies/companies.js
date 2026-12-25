@@ -1,6 +1,6 @@
 
 import {api} from "../utils/api.js"
-import { showPageMessage } from "../utils/utils.js";
+import { showPageMessage,hidePageMessage} from "../utils/utils.js";
 
 const PAGE_SIZE=10
 let nextPage=0;
@@ -70,7 +70,7 @@ const loadMoreBtn=document.getElementById("load-more")
         const filters=getActiveFilters(searchFiltersForm)
         const query=buildQuery(filters)
 
-        if(!query && !activeSearchQuery) return
+        if(query===(activeSearchQuery || "")) return
         nextPage=0
         activeSearchQuery=query || null
         companyList.replaceChildren()
@@ -94,7 +94,7 @@ const loadMoreBtn=document.getElementById("load-more")
              const data=await api.get(url)
              const companies=data.content || []
              if(nextPage===0 && companies.length===0){
-                  
+                   
                    loadMoreBtn.disabled=true
                    loadMoreBtn.hidden=true
                    showPageMessage(activeSearchQuery?"No matches found":"No companies yet",
@@ -105,6 +105,7 @@ const loadMoreBtn=document.getElementById("load-more")
              }
              const cards=companies.map((company)=>createCompanyCard(company))
              companyList.append(...cards)
+             hidePageMessage(pageMessage)
              nextPage=data.number+1
              loadMoreBtn.hidden=data.last
              loadMoreBtn.disabled=data.last

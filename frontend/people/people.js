@@ -102,7 +102,7 @@ searchFiltersForm?.addEventListener("submit",async (event)=>{
            event.preventDefault();
            const filters=getActiveFilters(searchFiltersForm)
            const query=buildQuery(filters)
-           if(!query && !activeSearchQuery) return
+           if(query===(activeSearchQuery || "")) return
            activeSearchQuery=query || null
            userList.replaceChildren()
            nextPage=0
@@ -111,7 +111,7 @@ searchFiltersForm?.addEventListener("submit",async (event)=>{
 const clearFiltersBtn=document.getElementById("clear-btn")
 clearFiltersBtn?.addEventListener("click",(event)=>{
            event.preventDefault()
-            searchFiltersForm?.reset()
+           searchFiltersForm?.reset()
            nextPage=0
            activeSearchQuery=null
            userList.replaceChildren()
@@ -120,8 +120,8 @@ clearFiltersBtn?.addEventListener("click",(event)=>{
     })
 
     async function loadPeople(){
+        let skeletons=[]
         const timeoutId=setTimeout(()=>{
-            let skeletons=[]
             for(let i=0;i<PAGE_SIZE;i++){
                   skeletons.push(createLoadingCard())
             }
