@@ -268,23 +268,18 @@ function renderSkillsCard(skills){
         if(emptySkillEl){
             emptySkillEl.hidden=true
         }
-       
-      skillList.replaceChildren(...skills.map(createChip))
+      const cards=skills.map((skill)=>createChip(skill))
+      skillList.append(...cards)
         
-  
 }
 
+const skillTemplate=document.getElementById("skill-chip-template")
 function createChip(skill){
-         
-         const li=document.createElement("li")
-         li.className="chip"
+         const li=skillTemplate.content.firstElementChild.cloneNode(true)
          li.dataset.skillId=skill.skillId
-         const span=document.createElement("span")
+         const span=li.querySelector(".chip-label")
          span.textContent=skill.skillName
-         const button=document.createElement("button")
-         button.type="button"
-         button.className="chip-remove"
-         button.setAttribute("aria-label",`Remove ${skill.skillName}`)
+         const button=li.querySelector(".chip-remove")
          button.textContent='×'
          li.append(span,button)
          return li
