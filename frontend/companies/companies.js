@@ -85,6 +85,11 @@ const loadMoreBtn=document.getElementById("load-more")
 
    let activeSearchQuery=null
   const searchFiltersForm=document.getElementById("companies-filters")
+  const clearFiltersBtn=document.getElementById("clear-filters")
+  clearFiltersBtn?.addEventListener("click",(event)=>{
+        event.preventDefault()
+        searchFiltersForm.reset()
+  })
   searchFiltersForm?.addEventListener("submit",(event)=>{
         event.preventDefault()
         const filters=getActiveFilters(searchFiltersForm)
