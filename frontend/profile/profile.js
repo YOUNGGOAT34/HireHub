@@ -329,6 +329,8 @@ skillForm?.addEventListener("submit",async (event)=>{
               updateAddSkillButtonState()
         }
 })
+//experience and education entries uses this template
+const entryTemplate=document.getElementById("entry-template")
 
 //experience
 const experienceDialog=document.getElementById("experience-dialog")
@@ -361,6 +363,7 @@ const refreshSaveExperienceBtn=setupFormValidation(
  })
 
  function createExperienceCard(experience){
+       
        const li= createEntryCard({
              icon:"💼",
              title:experience.jobTitle,
@@ -371,9 +374,11 @@ const refreshSaveExperienceBtn=setupFormValidation(
              isCurrent:experience.isCurrent,
              ariaSubject: `${experience.jobTitle} at ${experience.companyName}`
     });
+    
     li.dataset.experienceId = experience.experienceId;
     li.querySelectorAll("button").forEach(btn => btn.dataset.experienceId = experience.experienceId);
     return li
+  
  }
 
  let editingExperience=null
@@ -433,9 +438,8 @@ const refreshSaveExperienceBtn=setupFormValidation(
          return
         }
         emptyExperience.hidden=true
-        experiences.forEach((experience)=>{
-               experienceList.append(createExperienceCard(experience))
-        })
+        const cards=experiences.map((experience)=>createExperienceCard(experience))
+       experienceList.append(...cards)   
  }
 
 experienceForm.addEventListener("submit",async (event)=>{
@@ -542,9 +546,8 @@ function renderUserEducation(educations){
              return
         }
         emptyEducation.hidden=true
-        educations.forEach((education)=>{
-               educationList.append(createEducationCard(education))
-        })   
+        const cards=educations.map((education)=>createEducationCard(education))
+        educationList.append(...cards)
 }
 
 addEducationBtn?.addEventListener("click",()=>{
@@ -720,27 +723,20 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
 //create education and experience card helper
  function createEntryCard({icon,title,meta,startDate,endDate,isCurrent,ariaSubject,showExpected=false}){
        //the main list 
-       const li=document.createElement("li")
-       li.className="entry"
+       const card=entryTemplate.content.firstElementChild.cloneNode(true)
       //entry icon div
-       const iconDiv=document.createElement("div")
-       iconDiv.className="entry-icon"
+       const iconDiv=card.querySelector(".entry-icon")
        iconDiv.textContent=icon
-       iconDiv.setAttribute("aria-hidden","true")
        //entry body div
-       const bodyDiv=document.createElement("div")
-       bodyDiv.className="entry-body"
+       const bodyDiv=card.querySelector(".entry-body")
        //job title
-       const titleEl=document.createElement("h3")
-       titleEl.className="entry-title"
+       const titleEl=bodyDiv.querySelector(".entry-title")
        titleEl.textContent=title
        //job meta(company and location)
-       const metaEl=document.createElement("p")
-       metaEl.className="entry-meta"
+       const metaEl=bodyDiv.querySelector(".entry-meta")
        metaEl.textContent=meta
        //experience period
-       const periodEl=document.createElement("p")
-       periodEl.className="entry-dates"
+       const periodEl=bodyDiv.querySelector(".entry-dates")
        const start=formatMonthYear(startDate)
        let end;
        const today=new Date().toLocaleDateString("en-CA")
@@ -751,30 +747,16 @@ confirmDeleteBtn?.addEventListener("click",async ()=>{
        }else{
             end=formatMonthYear(endDate)
        }
-       
        periodEl.textContent=`${start}-${end}`
        //actions(edit and delete buttons)
-       const actionsDiv=document.createElement("div")
-       actionsDiv.className="entry-actions"
+       const actionsDiv=card.querySelector(".entry-actions")
        //edit button
-       const editBtn=document.createElement("button")
-       editBtn.className="btn"
-       editBtn.classList.add("btn-ghost")
-       editBtn.setAttribute("data-action","edit")
-       editBtn.setAttribute("aria-label",`Edit ${ariaSubject}`)
+       const editBtn=actionsDiv.querySelector('.btn[data-action="edit"]')
        editBtn.textContent="Edit"
        //delete button
-       const deleteEntryBtn=document.createElement("button")
-       deleteEntryBtn.className="btn"
-       deleteEntryBtn.classList.add("btn-ghost")
-       deleteEntryBtn.setAttribute("data-action","delete")
-       deleteEntryBtn.textContent="Delete"
-       deleteEntryBtn.setAttribute("aria-label",`Delete ${ariaSubject}`)
-        
-       bodyDiv.append(titleEl,metaEl,periodEl)
-       actionsDiv.append(editBtn,deleteEntryBtn)
-       li.append(iconDiv,bodyDiv,actionsDiv)
-       return li
+       const deleteEntryBtn=actionsDiv.querySelector('.btn[data-action="delete"]') 
+       deleteEntryBtn.textContent="delete"
+       return card
  }
 
 const profilePage=document.getElementById("profile-page")
