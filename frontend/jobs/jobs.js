@@ -1,13 +1,18 @@
 
 import { api} from "../utils/api.js"
-import {setStatus,createJobCard,showPageMessage ,hidePageMessage} from "../utils/utils.js"
+import {createJobCard,showPageMessage ,hidePageMessage} from "../utils/utils.js"
 
 const PAGE_SIZE = 10
 let currentPage = 0
 let activeSearchQuery = ""
 let isSearchActive = false
 
+const loadingTemplate=document.getElementById("job-skeleton-template")
+function createLoadingTemplate(){
+     return loadingTemplate.content.firstElementChild.cloneNode(true)
+}
 const jobList = document.getElementById("job-list")
+
 
 //loading a page of jobs
 let nextPage = 0
@@ -15,7 +20,15 @@ const loadMoreBtn = document.getElementById("load-more-btn")
 const pageMessage=document.getElementById("jobs-message")
 
 async function loadJobs() {
-   setStatus(jobList.children.length === 0 ? "Loading jobs..." : "")
+    const timeoutId=setTimeout(()=>{
+       const skeletons=[]
+       for(let i=0;i<PAGE_SIZE;i++){
+           skeletons.push(createLoadingTemplate())
+       }
+     
+       jobList.append(...skeletons)
+    },100)
+
    loadMoreBtn.disabled = true
    loadMoreBtn.textContent = "Loading..."
    try {
@@ -42,11 +55,10 @@ async function loadJobs() {
       loadMoreBtn.disabled =response.last
       
    }catch (error) {
-      // jobList.replaceChildren()
       showPageMessage("Could not load jobs",error.message,pageMessage,loadMoreBtn,loadJobs)
      
    }finally{
-        setStatus("")
+         clearTimeout(timeoutId)
    }
 }
 loadMoreBtn?.addEventListener("click", loadJobs);

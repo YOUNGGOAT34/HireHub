@@ -1,6 +1,6 @@
 
 import { getToken,api } from "../utils/api.js"
-import { setStatus,showPageMessage,hidePageMessage,createJobCard } from "../utils/utils.js"
+import { showPageMessage,hidePageMessage,createJobCard } from "../utils/utils.js"
 
 
 (()=>{
@@ -9,14 +9,19 @@ import { setStatus,showPageMessage,hidePageMessage,createJobCard } from "../util
           window.location.href="../auth/index.html?redirect=../jobs/recommended.html"
           return
       } 
-
+    
       let nextPage=0
       let PAGE_SIZE=10
       const pageMessage=document.getElementById("recommended-message")
       const loadMoreBtn=document.getElementById("load-more-btn")
       //variables
       const jobList=document.getElementById("job-list")
-     
+const loadingTemplate=document.getElementById("job-skeleton-template")
+function createLoadingSkeleton(){
+      
+       return loadingTemplate.content.firstElementChild.cloneNode(true)
+}
+
 function createRecommendedJobCard(job) {
             //base card
             const card = createJobCard(job);
@@ -67,9 +72,17 @@ function createRecommendedJobCard(job) {
             return row;
         }
 
-
+     
       async function getRecommendedJobs(){
-             setStatus(jobList.children.length===0?"Loading jobs...":"")
+            const skeletons=[]
+            const timeoutId=setTimeout(()=>{
+                for(let i=0;i<PAGE_SIZE;i++){
+                     skeletons.push(createLoadingSkeleton())
+                    
+                }
+                 jobList.append(...skeletons)
+            },100)
+             
              loadMoreBtn.disabled=true
              loadMoreBtn.textContent="Loading..."
              try{
@@ -90,10 +103,10 @@ function createRecommendedJobCard(job) {
                       )
                       return
                  }
-                  setStatus("")
+                
                  hidePageMessage(pageMessage)
                 
-                 const cards=jobs.map((job)=>createJobCard(job))
+                 const cards=jobs.map((job)=>createRecommendedJobCard(job))
                  jobList.append(...cards)
                  
                  nextPage=data.number+1
@@ -103,7 +116,8 @@ function createRecommendedJobCard(job) {
              }catch(error){
                 showPageMessage("Could not load recommended jobs",error.message,pageMessage,loadMoreBtn,getRecommendedJobs)
              }finally{
-                  setStatus("")
+                  clearTimeout(timeoutId)
+                  skeletons.forEach((skeleton)=>skeleton.remove())
                   loadMoreBtn.disabled=false
                   loadMoreBtn.textContent="Load more"
              }

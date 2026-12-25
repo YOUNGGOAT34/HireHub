@@ -33,8 +33,16 @@
             <h1>Top picks for you</h1>
         </header>
 
-        <p class="status" id="job-status" role="status"></p>
         <ul class="job-list" id="job-list"></ul>
+        <template id="job-skeleton-template">
+            <li class="job-card is-skeleton" aria-hidden="true">
+                <div class="job-info">
+                <div class="skeleton-line w-60"></div>
+                <div class="skeleton-line w-40"></div>
+                <div class="skeleton-line w-80"></div>
+                </div>
+            </li>
+         </template>
         <p class="status" id="job-status" role="status"></p>
         <div id="recommended-message" class="state-message" role="status" hidden></div>
 

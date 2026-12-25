@@ -108,9 +108,17 @@
                </div>
             </div>
         </form>
-        <p class="status" id="job-status" role="status"></p>
         <ul class="job-list" id="job-list"></ul>
-        <!-- <p class="status" id="job-status" role="status"></p> -->
+        <!-- --- loading template--- -->
+        <template id="job-skeleton-template">
+            <li class="job-card is-skeleton" aria-hidden="true">
+                <div class="job-info">
+                <div class="skeleton-line w-60"></div>
+                <div class="skeleton-line w-40"></div>
+                <div class="skeleton-line w-80"></div>
+                </div>
+            </li>
+         </template>
         <div id="jobs-message" class="state-message" role="status" hidden></div>
         <div class="pagination">
             <button type="button" class="btn-secondary" id="load-more-btn" disabled>Load more</button>
