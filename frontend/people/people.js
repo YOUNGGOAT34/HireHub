@@ -17,73 +17,24 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
     const pageMessage=document.getElementById("people-message")
     const loadMoreBtn=document.getElementById("load-more-btn")
     
-    function createAvatar({ src = "", alt = "", size = "md" } = {}) {
-            const wrapper = document.createElement("div");
-            wrapper.className = `avatar avatar-${size}`;
-            
-            const img = document.createElement("img");
-            img.className = "avatar-img";
-            img.alt = alt;
-
-            const svgNS = "http://www.w3.org/2000/svg";
-            const svg = document.createElementNS(svgNS, "svg");
-            svg.setAttribute("class", "avatar-placeholder");
-            svg.setAttribute("viewBox", "0 0 24 24");
-            svg.setAttribute("aria-hidden", "true");
-
-            const circle = document.createElementNS(svgNS, "circle");
-            circle.setAttribute("cx", "12");
-            circle.setAttribute("cy", "8");
-            circle.setAttribute("r", "4");
-
-            const path = document.createElementNS(svgNS, "path");
-            path.setAttribute("d", "M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z");
-
-            svg.append(circle, path);
-
-            if (src) {
-                img.src = src;
-                img.hidden = false;
-                svg.hidden = true;
-
-                // Fallback to placeholder if the image fails to load
-                img.onerror = () => {
-                img.hidden = true;
-                svg.hidden = false;
-                };
-            } else {
-                img.hidden = true;
-                svg.hidden = false;
-            }
-
-            wrapper.append(img, svg);
-            return wrapper;
-            }
-
+   
+    const personTemplate=document.getElementById("person-card-template")
     function createUserCard(user){
            //users are an unordered list of lists and each user is a list
            //the list holding the user card
-           const li=document.createElement("li")
-           li.className="person-card"
-            
-           const avatar=createAvatar()
-            
+           const li=personTemplate.content.firstElementChild.cloneNode(true)
+           
            //person info
-           const infoDiv=document.createElement("div")
-           infoDiv.className="person-info"
-           
+           const infoDiv=li.querySelector(".person-info")
+          
            const fullName=[user.firstName,user.lastName].filter(Boolean).join(" ")
-           const nameTag=document.createElement("h2")
-           nameTag.className="person-name"
-           
-           const link=document.createElement("a")
-           link.className="person-link"
+
+           const link=infoDiv.querySelector(".person-link")
+            
            link.textContent=fullName
            link.href="../profile/profile.html?id="+encodeURIComponent(user.id)
-           nameTag.append(link)
-
-           const headline=document.createElement("p")
-           headline.className="person-headline"
+           
+           const headline=infoDiv.querySelector(".person-headline")
            headline.textContent=user.headline ?? ""
 
            const metaDiv=document.createElement("div")
@@ -92,14 +43,11 @@ import { showPageMessage,hidePageMessage, STATUS_LABELS } from "../utils/utils.j
            const label=STATUS_LABELS[user.searchStatus]
            if(label){
 
-               const badgeSpan=document.createElement("span")
-               badgeSpan.className="badge"
+               const badgeSpan=li.querySelector(".badge-status")
                badgeSpan.dataset.status=user.searchStatus
                badgeSpan.textContent=label
-               metaDiv.append(badgeSpan)
+               badgeSpan.hidden=false
            }
-           infoDiv.append(nameTag,headline,metaDiv)
-           li.append(avatar,infoDiv)
            return li
     }
 

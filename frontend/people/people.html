@@ -78,9 +78,44 @@
       </details>
     </form>
     <!-- People grid-->
-    <ul id="people-list" class="people-grid" aria-busy="false">  
+    <ul id="people-list" class="people-grid" aria-busy="false"> 
+       
     </ul>
      
+
+    <!-- person template -->
+    <template id="person-card-template">
+      <li class="person-card">
+        <div class="avatar avatar-md">
+          <img class="avatar-img" alt="" hidden />
+          <svg class="avatar-placeholder" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+          </svg>
+        </div>
+        <div class="person-info">
+          <h2 class="person-name"><a class="person-link" href="#"></a></h2>
+          <p class="person-headline"></p>
+          <div class="person-meta">
+            <span class="badge badge-status" hidden></span>
+            <span class="badge badge-you" hidden>You</span>
+          </div>
+          <ul class="person-skills" aria-label="Top skills"></ul>
+        </div>
+      </li>
+    </template>
+
+    <!-- loading template -->
+    <template id="person-skeleton-template">
+      <li class="person-card is-skeleton" aria-hidden="true">
+        <div class="skeleton-circle"></div>
+        <div class="person-info">
+          <div class="skeleton-line w-60"></div>
+          <div class="skeleton-line w-80"></div>
+          <div class="skeleton-line w-40"></div>
+        </div>
+      </li>
+    </template>
     <!-- Empty, error and loading messages (JS fills and unhides) -->
     <div id="people-message" class="state-message" role="status" hidden></div>
     <div class="pagination">
