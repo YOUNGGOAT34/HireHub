@@ -162,8 +162,10 @@ CREATE INDEX idx_jobs_skill_count_id ON jobs (required_skills_count, job_id) WHE
 -- companies
 CREATE INDEX idx_companies_name ON companies (company_name);
 CREATE INDEX idx_companies_name_trgm ON companies USING gin (LOWER(company_name) gin_trgm_ops);
+CREATE INDEX idx_companies_location_trgm ON companies USING gin(LOWER(location) gin_trgm_ops);
 CREATE INDEX idx_companies_industry ON companies (industry);
 CREATE INDEX idx_companies_location ON companies (LOWER(location));
+CREATE INDEX idx_companies_industry_id ON companies(industry,company_id DESC);
 -- company_memberships
 CREATE INDEX idx_company_memberships_company_id ON company_memberships(company_id);
 -- users

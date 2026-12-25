@@ -53,10 +53,10 @@ public class CompanyService {
      }
 
      @Cacheable(value="companySearch",key="{#name?.trim()?.toLowerCase(),#pageable.pageNumber,#pageable.pageSize,#pageable.sort}")
-     public Slice<CompanyResponseSummary> searchCompany(String name,Pageable pageable){
+     public Slice<CompanyResponseSummary> searchCompany(String name,Industry industry,String location,Pageable pageable){
 
 
-         Specification<Company> spec=CompanySpecification.nameContains(name);
+         Specification<Company> spec=CompanySpecification.withFilters(name,location,industry);
          return companyRepository.findBy(spec,
                    query->query.as(CompanyResponseSummary.class)
                            .slice(pageable));

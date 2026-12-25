@@ -22,10 +22,30 @@ const INDUSTRY_LABELS={
           OTHER:"Other"
 }
 
+function populateIndustrySelect(selectElement){
+       if(!selectElement) return
+
+       const options=Object.entries(INDUSTRY_LABELS).map(
+               ([value,label])=>{
+                     const option=document.createElement("option")
+                     option.value=value
+                     option.textContent=label
+                     return option
+               }
+       )
+
+       selectElement.append(...options)
+}
+
+const industrySelect=document.getElementById("industry-filter")
+populateIndustrySelect(industrySelect)
+
 function getActiveFilters(form){
        const formData=new FormData(form)
        const name=(formData.get("q") || "").trim().toString()
-       return {name}
+       const industry=(formData.get("industry") || null)
+       const location=(formData.get("location") || "").trim().toString()
+       return {name,industry,location}
 }
 
 function buildQuery(filters){

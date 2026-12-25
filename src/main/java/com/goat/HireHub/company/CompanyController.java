@@ -50,6 +50,8 @@ public class CompanyController {
                                                                 @Positive(message = "Size must be at least 1")int size,
                                                                 @RequestParam(defaultValue = "id") String sortBy,
                                                                 @RequestParam(required = false) String name,
+                                                                @RequestParam(required=false) Industry industry,
+                                                                @RequestParam(required=false)String location,
                                                                 @RequestParam (defaultValue = "desc") String direction){
          validateSortField(sortBy);
          Sort.Direction sortDirection= validateSortDirection(direction);
@@ -58,7 +60,7 @@ public class CompanyController {
               sort=sort.and(Sort.by("id"));
          }
          Pageable pageable=PageRequest.of(page,size,sort);
-         return ResponseEntity.ok(companyService.searchCompany(name,pageable));
+         return ResponseEntity.ok(companyService.searchCompany(name,industry,location,pageable));
      }
 
      @GetMapping("/{id}")

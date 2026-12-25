@@ -56,9 +56,10 @@ async function loadJobs() {
       
    }catch (error) {
       showPageMessage("Could not load jobs",error.message,pageMessage,loadMoreBtn,loadJobs)
-     
+      
    }finally{
-         clearTimeout(timeoutId)
+      clearTimeout(timeoutId)
+      skeletons.forEach((skeleton)=>skeleton.remove())
    }
 }
 loadMoreBtn?.addEventListener("click", loadJobs);

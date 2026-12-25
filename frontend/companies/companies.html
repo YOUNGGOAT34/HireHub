@@ -51,27 +51,27 @@
         <label for="industry-filter">Industry</label>
         <select id="industry-filter" name="industry">
           <option value="">Any industry</option>
-          <option value="TECHNOLOGY">Technology</option>
-          <option value="FINANCE">Finance</option>
-          <option value="HEALTHCARE">Healthcare</option>
-          <option value="EDUCATION">Education</option>
-          <option value="RETAIL">Retail</option>
-          <option value="MANUFACTURING">Manufacturing</option>
-          <option value="OTHER">Other</option>
         </select>
       </div>
 
       <div class="field">
-        <label for="size-filter">Company size</label>
-        <select id="size-filter" name="companySize">
-          <option value="">Any size</option>
-          <option value="1-10">1–10 employees</option>
-          <option value="11-50">11–50 employees</option>
-          <option value="51-200">51–200 employees</option>
-          <option value="201-500">201–500 employees</option>
-          <option value="501-1000">501–1,000 employees</option>
-          <option value="1001+">1,001+ employees</option>
-        </select>
+        <label for="location-filter">Location</label>
+        <input
+          type="search"
+          id="location-filter"
+          name="location"
+          list="location-suggestions"
+          placeholder="e.g. Nairobi, Mombasa, Remote"
+          autocomplete="off"
+        />
+        <datalist id="location-suggestions">
+          <option value="Nairobi"></option>
+          <option value="Mombasa"></option>
+          <option value="Kisumu"></option>
+          <option value="Nakuru"></option>
+          <option value="Eldoret"></option>
+          <option value="Remote"></option>
+        </datalist>
       </div>
 
       <div class="filter-actions">
@@ -141,7 +141,7 @@
       <span>Jobs</span>
     </a>
 
-    <a href="../recommended/recommended.html" class="tab" >
+    <a href="../jobs/recommended.html" class="tab" >
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
