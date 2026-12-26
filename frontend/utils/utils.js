@@ -30,40 +30,49 @@ function createBadge(text){
 
 
 //job card
+function jobCardTemplate(){
+       const template=document.createElement("template")
+       template.innerHTML=`
+          <li class="job-card">
+          <div class="job-card-body">
+               <span class="job-avatar-slot"></span>
+               <div class="job-info">
+               <div class="job-card-header">
+                    <h2 class="job-title"><a class="job-link"></a></h2>
+               </div>
+               <p class="job-company"></p>
+               <p class="job-meta job-location"></p>
+               <p class="job-meta job-posted"></p>
+               <span class="job-badges-slot"></span>
+               <div class="job-extras"></div>
+               </div>
+          </div>
+          </li>
+       `
+       return template
+}
 export function createJobCard(job) {
-   const card = document.createElement("li")
-   card.className = "job-card"
-   const body = document.createElement("div")
-   body.className = "job-card-body"
-   const info = document.createElement("div")
-   info.className = "job-info"
-   // job title
-   const title = document.createElement("h2")
-   title.className = "job-title"
-   const link = document.createElement("a")
-   link.className = "job-link"
+  const template=jobCardTemplate()
+  const card =template.content.firstElementChild.cloneNode(true)
+   card.querySelector(".job-avatar-slot").replaceWith(createAvatar(job.companyName))
+   const link = card.querySelector(".job-link")
    link.href = "job.html?id=" + encodeURIComponent(job.id)
    link.textContent = job.title
-   title.appendChild(link)
+  
    //the company that posted the job
-   const company = document.createElement("p")
-   company.className = "job-company"
+   const company = card.querySelector(".job-company")
    company.textContent = job.companyName
    //location
    const location = job.location
-   const locationTag = document.createElement("p")
-   locationTag.className = "job-meta"
+   const locationTag = card.querySelector(".job-location")
    locationTag.textContent = location
    //job metadata
-   const meta = document.createElement("p")
-   meta.className = "job-meta"
+   const meta = card.querySelector(".job-posted")
    const posted = job.createdAt ? new Date(job.createdAt).toLocaleDateString() : ""
    meta.textContent = [
       "Posted " + posted + ""
    ].filter(Boolean).join(" . ")
-   info.append(title, company, locationTag, meta, createBadges(job))
-   body.append(createAvatar(job.companyName), info)
-   card.appendChild(body)
+   card.querySelector(".job-badges-slot").replaceWith(createBadges(job))
    return card
 }
 
