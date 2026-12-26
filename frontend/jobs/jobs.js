@@ -47,14 +47,14 @@ async function loadJobs() {
 
       hidePageMessage(pageMessage)
       const cards=jobs.map((job)=>createJobCard(job))
-       jobList.append(...cards)
+      jobList.append(...cards)
 
       nextPage = response.number + 1
       loadMoreBtn.textContent = "Load more"
       loadMoreBtn.hidden=response.last
       loadMoreBtn.disabled =response.last
       
-   }catch (error) {
+   }catch (error){
       showPageMessage("Could not load jobs",error.message,pageMessage,loadMoreBtn,loadJobs)
       
    }finally{

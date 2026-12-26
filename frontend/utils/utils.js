@@ -30,6 +30,19 @@ function createBadge(text){
 
 
 //job card
+export function jobLoadingTemplate(){
+      const template=document.createElement("template")
+      template.innerHTML=`
+            <li class="job-card is-skeleton" aria-hidden="true">
+                <div class="job-info">
+                <div class="skeleton-line w-60"></div>
+                <div class="skeleton-line w-40"></div>
+                <div class="skeleton-line w-80"></div>
+                </div>
+            </li>
+        `
+     return template.content.firstElementChild.cloneNode(true)
+}
 function jobCardTemplate(){
        const template=document.createElement("template")
        template.innerHTML=`
@@ -49,19 +62,21 @@ function jobCardTemplate(){
           </div>
           </li>
        `
-       return template
+       return template.content.firstElementChild.cloneNode(true)
 }
-export function createJobCard(job) {
-  const template=jobCardTemplate()
-  const card =template.content.firstElementChild.cloneNode(true)
+export function createJobCard(job,showCompany=true) {
+
+  const card =jobCardTemplate()
    card.querySelector(".job-avatar-slot").replaceWith(createAvatar(job.companyName))
    const link = card.querySelector(".job-link")
-   link.href = "job.html?id=" + encodeURIComponent(job.id)
+   showCompany?link.href = "job.html?id=" + encodeURIComponent(job.id) :link.href="../jobs/job.html?id="+encodeURIComponent(job.id)
    link.textContent = job.title
   
    //the company that posted the job
-   const company = card.querySelector(".job-company")
-   company.textContent = job.companyName
+   if(showCompany && job.companyName){
+        const company = card.querySelector(".job-company")
+        company.textContent = job.companyName
+   }
    //location
    const location = job.location
    const locationTag = card.querySelector(".job-location")

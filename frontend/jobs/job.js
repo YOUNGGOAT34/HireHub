@@ -1,6 +1,6 @@
 
 import { api,getToken } from "../utils/api.js"
-import { formatDate,createBadges,hidePageMessage,showPageMessage,setStatus,createAvatar } from "../utils/utils.js"
+import { formatDate,createBadges,hidePageMessage,showPageMessage,setStatus,createAvatar, jobLoadingTemplate } from "../utils/utils.js"
 
 const params = new URLSearchParams(window.location.search)
 const jobId = params.get("id")
@@ -24,7 +24,6 @@ if(!getToken()){
       const returnUrl=window.location.search
       window.location.replace(`../auth/index.html?redirect=${encodeURIComponent(returnUrl)}`)
 }
-
 
 const backLink=document.querySelector(".back-link")
 if(backLink){
@@ -104,10 +103,17 @@ function renderJob(job) {
 }
 const pageMessage=document.getElementById("job-message")
 async function loadJob() {
+     let skeleton=null
      if (!jobId) {
           setStatus("No job selected")
           return
      }
+
+     const timeoutId=setTimeout(()=>{
+          skeleton=jobLoadingTemplate()
+          detailEl.before(skeleton)
+     },100)
+
      setStatus("Loading job")
      try {
           const results = await Promise.all(
@@ -125,6 +131,8 @@ async function loadJob() {
      } catch (error) {
           showPageMessage("Could not load job",error.message,pageMessage,null,loadJob)
      }finally{
+          clearTimeout(timeoutId)
+          skeleton.remove()
            setStatus("")
      }
 }

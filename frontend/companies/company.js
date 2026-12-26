@@ -1,5 +1,5 @@
 import { api } from "../utils/api.js"
-import { createJobCard, INDUSTRY_LABELS } from "../utils/utils.js"
+import { createJobCard, INDUSTRY_LABELS,jobLoadingTemplate, showPageMessage } from "../utils/utils.js"
 
 
 (()=>{
@@ -11,18 +11,46 @@ import { createJobCard, INDUSTRY_LABELS } from "../utils/utils.js"
     const peopleBtn=document.getElementById("tab-people")
     const aboutBtn=document.getElementById("tab-about")
     const tabs=[jobsBtn,peopleBtn,aboutBtn].filter(Boolean)
-    async function loadCompanyPeople(){
-        const companyJobs=document.getElementById("company-jobs")
+    const companyJobs=document.getElementById("company-jobs")
+    const loadMoreJobsBtn=document.getElementById("jobs-load-more")
+    const emptyJobsMessage=document.getElementById("jobs-empty")
+    const loadedTabs=new Set(["tab-count"])
+    let nextPage=0
+    const jobsPageMessage=document.getElementById("jobs-message")
+    async function loadCompanyJobs(){
+        const skeletons=[]
+         const timeoutId=setTimeout(()=>{
+              
+             for(let i=0;i<3;i++){
+                  skeletons.push(jobLoadingTemplate())
+             }
+             companyJobs.append(...skeletons)
+         },100)
+          
           try{
-              const data=await api.get(`/jobs/search?companyId=${companyId}`)
+              const data=await api.get(`/jobs/search?companyId=${companyId}&page=${nextPage}`)
               const jobs=data.content || []
-              const cards=jobs.map((job)=>createJobCard(job))
-             
+              if(nextPage==0 && jobs.length===0){
+                    emptyJobsMessage.hidden=false
+                    return
+              }
+             emptyJobsMessage.hidden=true
+              const cards=jobs.map((job)=>createJobCard(job,false))
               companyJobs.append(...cards)
+              nextPage=data.number+1
+              loadMoreJobsBtn.hidden=data.last
+              loadMoreJobsBtn.disabled=data.last
           }catch(error){
-             console.log(error.message)
+              loadedTabs.delete("tab-jobs")
+              showPageMessage("Could not load company jobs",error.message,jobsPageMessage,loadMoreJobsBtn,loadCompanyJobs,"Try again")
+            }finally{
+              clearTimeout(timeoutId)
+              skeletons.forEach((skeleton)=>skeleton.remove())
           }
     }
+
+    loadMoreJobsBtn?.addEventListener("click",loadCompanyJobs)
+      
     tabs.forEach((clickedTab)=>{
            clickedTab.addEventListener("click",()=>{
                 tabs.forEach((tab)=>{
@@ -34,10 +62,11 @@ import { createJobCard, INDUSTRY_LABELS } from "../utils/utils.js"
                         const panel=panelId? document.getElementById(panelId) : null
                         if(panel) panel.hidden=!isSelected
                 })
-
+               
+                if(loadedTabs.has(clickedTab.id) || !companyId) return
+                loadedTabs.add(clickedTab.id)
                 if(clickedTab===jobsBtn){
-                     if(!companyId) return
-                     loadCompanyPeople()
+                     loadCompanyJobs()
                      
                 }
            })
@@ -86,5 +115,4 @@ import { createJobCard, INDUSTRY_LABELS } from "../utils/utils.js"
            }
     }
     loadCompany()
-     
 })()
