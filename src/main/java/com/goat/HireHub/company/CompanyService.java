@@ -62,9 +62,9 @@ public class CompanyService {
                            .slice(pageable));
      }
      @Cacheable(value="company",key = "#id")
-     public CompanyResponseSummary getCompanyById(Long id){
+     public CompanyResponse getCompanyById(Long id){
          Company company=findOrThrow(id);
-         return CompanyResponseSummary.from(company);
+         return CompanyResponse.from(company);
      }
      @Transactional
      @Caching(

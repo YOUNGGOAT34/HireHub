@@ -8,7 +8,8 @@ import com.goat.HireHub.job.WorkplaceType;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-public record JobResponse(Long id,
+public record JobResponse(
+                          Long id,
                           String title,
                           String description,
                           BigDecimal salary,
@@ -22,7 +23,8 @@ public record JobResponse(Long id,
                           Instant createdAt
                           ) {
      public static JobResponse from(Job job){
-           return new JobResponse(job.getId(),
+           return new JobResponse(
+                   job.getId(),
                    job.getTitle(),
                    job.getDescription(),
                    job.getSalary(),

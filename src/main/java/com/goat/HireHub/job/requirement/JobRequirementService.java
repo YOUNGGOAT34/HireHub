@@ -19,24 +19,24 @@ import java.util.stream.Collectors;
 public class JobRequirementService {
     private final JobRequirementsRepository jobRequirementsRepository;
     private final SecurityUtils securityUtils;
-    private final JobService jobService;
+
 
     public JobRequirementService(JobRequirementsRepository jobRequirementsRepository,
-                                 SecurityUtils securityUtils,
-                                 JobService jobService
+                                 SecurityUtils securityUtils
+
                                  ){
          this.jobRequirementsRepository=jobRequirementsRepository;
          this.securityUtils=securityUtils;
-         this.jobService=jobService;
+
 
     }
     @Transactional(readOnly = true)
     public JobRequirementsResponse getJobRequirements(Long jobId){
         List<JobRequirement> requirements=jobRequirementsRepository.findByJobIdOrderByDisplayOrderAsc(jobId);
         if(requirements.isEmpty()){
-            if(!jobService.existsById(jobId)){
                 throw new ResourceNotFoundException("job",jobId);
-            }
+        }else if(requirements.size()==1 && requirements.getFirst().getRequirementType()==null){
+                return new JobRequirementsResponse(List.of(),List.of(),List.of(),List.of());
         }
         Map<RequirementType,List<JobRequirementResponse>> groupedRequirements=requirements
                  .stream()
@@ -46,7 +46,6 @@ public class JobRequirementService {
                 ));
 
         return new JobRequirementsResponse(
-             jobId,
              groupedRequirements.getOrDefault(RequirementType.RESPONSIBILITY,List.of()),
              groupedRequirements.getOrDefault(RequirementType.QUALIFICATION,List.of()),
              groupedRequirements.getOrDefault(RequirementType.PREFERRED_QUALIFICATION,List.of()),
@@ -57,22 +56,23 @@ public class JobRequirementService {
 
     @Transactional
     public JobRequirementResponse addJobRequirement(Long jobId, JobRequirementRequest request){
-          authorizeAccess(jobId);
-          Job job=jobService.findOrThrow(jobId);
-          JobRequirement requirement=new JobRequirement();
-          requirement.setJob(job);
-          requirement.setRequirementType(request.requirementType());
-          requirement.setContent(request.content());
-          Integer position= request.position();
-          if (position==null){
-              position=jobRequirementsRepository.nextPosition(jobId,request.requirementType().name());
-          }else{
-              jobRequirementsRepository.shiftPositionDownForPost(jobId,request.requirementType().name(),position);
-          }
-          requirement.setDisplayOrder(position);
-          jobRequirementsRepository.markSkillsStale(jobId, Instant.now());
-          JobRequirement savedRequirement=jobRequirementsRepository.save(requirement);
-          return JobRequirementResponse.from(savedRequirement);
+//          authorizeAccess(jobId);
+//          Job job=jobService.findOrThrow(jobId);
+//          JobRequirement requirement=new JobRequirement();
+//          requirement.setJob(job);
+//          requirement.setRequirementType(request.requirementType());
+//          requirement.setContent(request.content());
+//          Integer position= request.position();
+//          if (position==null){
+//              position=jobRequirementsRepository.nextPosition(jobId,request.requirementType().name());
+//          }else{
+//              jobRequirementsRepository.shiftPositionDownForPost(jobId,request.requirementType().name(),position);
+//          }
+//          requirement.setDisplayOrder(position);
+//          jobRequirementsRepository.markSkillsStale(jobId, Instant.now());
+//          JobRequirement savedRequirement=jobRequirementsRepository.save(requirement);
+//          return JobRequirementResponse.from(savedRequirement);
+        return null;
     }
 
     @Transactional
@@ -138,14 +138,14 @@ public class JobRequirementService {
     private void authorizeAccess(Long jobId){
         Long currentUserId=securityUtils.getCurrentUser().id();
         Role role=jobRequirementsRepository.findRoleForJob(jobId,currentUserId).orElse(null);
-        if(role==null){
-             if(!jobService.existsById(jobId)){
-                 throw new ResourceNotFoundException("job not found",jobId);
-             }
-             throw new org.springframework.security.access.AccessDeniedException(
-                    "Access Denied: you are not a member of the company that posted this job."
-            );
-        }
+//        if(role==null){
+//             if(!jobService.existsById(jobId)){
+//                 throw new ResourceNotFoundException("job not found",jobId);
+//             }
+//             throw new org.springframework.security.access.AccessDeniedException(
+//                    "Access Denied: you are not a member of the company that posted this job."
+//            );
+//        }
         if(role!= Role.ADMIN && role!=Role.RECRUITER){
             throw new org.springframework.security.access.AccessDeniedException(
                     "Access Denied: Only a company recruiters and admin can modify job requirements belonging to that company."
@@ -156,9 +156,7 @@ public class JobRequirementService {
 
 
     private JobRequirement findOrThrow(Long requirementId,Long jobId){
-          return jobRequirementsRepository.findByIdAndJobId(requirementId,jobId).orElseThrow(
-                  ()->new ResourceNotFoundException("job requirement",requirementId)
-          );
+          return null;
     }
 
     private void updatePosition(Long jobId,

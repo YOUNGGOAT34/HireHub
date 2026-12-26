@@ -64,6 +64,10 @@
       font-weight:600;
 }
 
+.job-company a{
+        text-decoration: none;
+}
+
 .job-meta{
       margin-top:6px;
       font-size: 0.85rem;

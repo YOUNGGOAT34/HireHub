@@ -18,7 +18,8 @@ CREATE TABLE companies(
     industry VARCHAR(50) NOT NULL,
     location VARCHAR(100) NOT NULL,
     company_description VARCHAR(200) NOT NULL,
-    open_jobs_count INT NOT NULL DEFAULT 0
+    open_jobs_count INT NOT NULL DEFAULT 0,
+    employees_count INT NOT NULL DEFAULT 0
 );
 
 -- jobs
@@ -59,7 +60,6 @@ CREATE TABLE company_memberships(
     company_id BIGINT NOT NULL REFERENCES companies(company_id),
     role VARCHAR(50) NOT NULL,
     UNIQUE(user_id,company_id)
-
 );
 
 -- candidate_profiles
@@ -271,3 +271,41 @@ CREATE TRIGGER trg_company_job_count_delete
     AFTER DELETE ON jobs
     REFERENCING  OLD TABLE  AS old_rows
 FOR EACH STATEMENT EXECUTE FUNCTION company_job_count();
+
+-- company membership count
+CREATE OR REPLACE FUNCTION company_members_count()
+RETURNS TRIGGER AS $$
+BEGIN
+   IF TG_OP='INSERT' THEN
+UPDATE companies c
+SET employees_count=c.employees_count+sub.cnt
+FROM(
+    SELECT company_id,COUNT(*) AS cnt
+    FROM new_rows
+    GROUP BY company_id
+)sub
+WHERE c.company_id=sub.company_id;
+ELSIF TG_OP='DELETE' THEN
+UPDATE companies c
+SET employees_count=GREATEST(c.employees_count-sub.cnt)
+FROM(
+    SELECT company_id,COUNT(*) AS cnt
+    FROM old_rows
+    GROUP BY company_id
+)sub
+WHERE c.company_id=sub.company_id;
+END IF;
+RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_company_member_added
+     AFTER INSERT ON company_memberships
+     REFERENCING NEW TABLE AS new_rows
+FOR EACH STATEMENT EXECUTE FUNCTION company_members_count();
+
+CREATE TRIGGER trg_company_member_removed
+    AFTER DELETE ON company_memberships
+    REFERENCING OLD TABLE AS old_rows
+FOR EACH STATEMENT EXECUTE FUNCTION company_members_count();
+

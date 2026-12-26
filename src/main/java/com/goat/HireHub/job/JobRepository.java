@@ -1,4 +1,5 @@
 package com.goat.HireHub.job;
+import com.goat.HireHub.job.dto.JobResponse;
 import com.goat.HireHub.job.dto.JobResponseSummary;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -12,6 +13,28 @@ public interface JobRepository extends JpaRepository<Job,Long>, JpaSpecification
 
     @EntityGraph(attributePaths = {"company"})
     Optional<Job> findWithCompanyById(Long id);
+    @Query(
+            value= """
+                SELECT new com.goat.HireHub.job.dto.JobResponse(
+                                   j.id,
+                                   j.title,
+                                   j.description,
+                                   j.salary,
+                                   c.id,
+                                   c.name,
+                                   j.location,
+                                   j.employmentType,
+                                   j.experienceLevel,
+                                   j.workPlaceType,
+                                   j.url,
+                                   j.createdAt
+                             )
+                FROM Job j
+                LEFT JOIN Company c ON j.company.id=c.id
+                WHERE j.id= :jobId
+             """
+    )
+    Optional<JobResponse> getJobById(@Param("jobId")Long jobId);
     @Query(
             """
                 SELECT new com.goat.HireHub.job.dto.JobResponseSummary(

@@ -65,7 +65,7 @@ public class CompanyController {
      }
 
      @GetMapping("/{id}")
-     public ResponseEntity<CompanyResponseSummary> getCompanyById(@PathVariable @Positive(message="Id must be greater than zero") Long id){
+     public ResponseEntity<CompanyResponse> getCompanyById(@PathVariable @Positive(message="Id must be greater than zero") Long id){
          return ResponseEntity.ok(companyService.getCompanyById(id));
      }
 
@@ -74,7 +74,6 @@ public class CompanyController {
            Pageable pageable=PageRequest.of(0,10);
            return ResponseEntity.ok(companyService.getMembers(id,pageable));
      }
-
      @PostMapping
     public ResponseEntity<CompanyResponse> addCompany(@Valid @RequestBody CompanyRequest company){
           return ResponseEntity.status(HttpStatus.CREATED).body(companyService.addCompany(company));

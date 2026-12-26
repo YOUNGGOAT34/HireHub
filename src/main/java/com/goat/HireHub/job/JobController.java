@@ -49,7 +49,7 @@ public class JobController {
 
       //get a job by an id
       @GetMapping("/{id}")
-      public ResponseEntity<JobResponse> getById(@PathVariable Long id){
+      public ResponseEntity<JobDetailResponse> getById(@PathVariable Long id){
             return ResponseEntity.ok(jobService.getById(id));
       }
 
@@ -67,8 +67,10 @@ public class JobController {
                                            @RequestParam(required = false) Set<WorkplaceType> workplaceType,
                                            @RequestParam(required = false)Set<ExperienceLevel> experienceLevel,
                                            @RequestParam(required = false)Set<EmploymentType> employmentType,
-                                           @RequestParam(required = false) @Positive(message = "company id must be greater than zero") Long companyId,
-                                           @RequestParam(defaultValue = "desc")String direction){
+                                           @RequestParam(required = false) @Positive(message = "company id must be greater than zero")
+                                            Long companyId,
+                                           @RequestParam(defaultValue = "desc")String direction
+    ){
         validateSortField(sortBy);
         if (minSalary != null && maxSalary != null && minSalary.compareTo(maxSalary) > 0){
             throw new BadRequestException(

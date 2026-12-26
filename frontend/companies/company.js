@@ -1,5 +1,5 @@
 import { api } from "../utils/api.js"
-import { createJobCard, INDUSTRY_LABELS,jobLoadingTemplate, showPageMessage } from "../utils/utils.js"
+import { createJobCard, hidePageMessage, INDUSTRY_LABELS,jobLoadingTemplate, showPageMessage } from "../utils/utils.js"
 
 
 (()=>{
@@ -17,6 +17,7 @@ import { createJobCard, INDUSTRY_LABELS,jobLoadingTemplate, showPageMessage } fr
     const loadedTabs=new Set(["tab-count"])
     let nextPage=0
     const jobsPageMessage=document.getElementById("jobs-message")
+    const pageMessage=document.getElementById("company-message")
     async function loadCompanyJobs(){
         const skeletons=[]
          const timeoutId=setTimeout(()=>{
@@ -34,7 +35,7 @@ import { createJobCard, INDUSTRY_LABELS,jobLoadingTemplate, showPageMessage } fr
                     emptyJobsMessage.hidden=false
                     return
               }
-             emptyJobsMessage.hidden=true
+              emptyJobsMessage.hidden=true
               const cards=jobs.map((job)=>createJobCard(job,false))
               companyJobs.append(...cards)
               nextPage=data.number+1
@@ -79,7 +80,7 @@ import { createJobCard, INDUSTRY_LABELS,jobLoadingTemplate, showPageMessage } fr
           const tagline=document.getElementById("company-tagline")
           tagline.textContent=company.tagline || ""
           const industry=document.getElementById("company-industry")
-          industry.textContent=company.industry?`${INDUSTRY_LABELS[company.industry]}·`:""
+          industry.textContent=company.industry?`${INDUSTRY_LABELS[company.industry]} ·`:""
           const location=document.getElementById("company-location")
           location.textContent=company.location?`${company.location} ·`: ""
           const companyLink=document.getElementById("company-website")
@@ -105,14 +106,15 @@ import { createJobCard, INDUSTRY_LABELS,jobLoadingTemplate, showPageMessage } fr
               return
           } 
            try{
+            setLoadingState(false)
              const data=await api.get(`/companies/${companyId}`)
-             setLoadingState(false)
+             hidePageMessage(pageMessage)
              renderCompany(data)
            }catch(error){
-        
                setLoadingState(true)
-               console.log(error)
+               showPageMessage("An Error occurred",error.message,pageMessage,null,loadCompany)
            }
+          
     }
     loadCompany()
 })()

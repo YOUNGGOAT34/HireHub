@@ -4,7 +4,9 @@ import com.goat.HireHub.company.*;
 import com.goat.HireHub.exception.BadRequestException;
 import com.goat.HireHub.exception.ResourceNotFoundException;
 import com.goat.HireHub.job.dto.*;
+import com.goat.HireHub.job.requirement.JobRequirementService;
 import com.goat.HireHub.job.requirement.JobRequirementsRepository;
+import com.goat.HireHub.job.requirement.dto.JobRequirementsResponse;
 import com.goat.HireHub.security.SecurityUtils;
 import com.goat.HireHub.skill.SkillRepository;
 import org.springframework.cache.annotation.CacheEvict;
@@ -31,16 +33,19 @@ public class JobService {
     private final CompanyService companyService;
     private final JobRequirementsRepository requirementsRepository;
     private final SkillRepository skillRepository;
+    private final JobRequirementService requirementService;
 
     public JobService(JobRepository jobRep,
                       SecurityUtils securityUtils,
                       CompanyService companyService,
                       SkillRepository skillRepository,
+                      JobRequirementService requirementService,
                       JobRequirementsRepository requirementsRepository
                       ){
          this.jobRepository=jobRep;
          this.securityUtils=securityUtils;
          this.companyService=companyService;
+         this.requirementService=requirementService;
         this.requirementsRepository=requirementsRepository;
         this.skillRepository=skillRepository;
     }
@@ -89,8 +94,12 @@ public class JobService {
     }
 
     @Cacheable(value="job",key="#jobId")
-    public JobResponse getById(Long jobId){
-            return JobResponse.from(findWithCompanyOrThrow(jobId));
+    public JobDetailResponse getById(Long jobId){
+
+            JobResponse job= jobRepository.getJobById(jobId)
+                    .orElseThrow(()->new ResourceNotFoundException("job",jobId));
+        JobRequirementsResponse requirements=requirementService.getJobRequirements(jobId);
+        return new JobDetailResponse(job,requirements);
     }
 
     @Transactional

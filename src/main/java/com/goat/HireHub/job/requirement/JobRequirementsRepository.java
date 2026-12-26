@@ -1,6 +1,7 @@
 package com.goat.HireHub.job.requirement;
 
 import com.goat.HireHub.company.Role;
+import com.goat.HireHub.job.requirement.dto.JobRequirementResponse;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -13,7 +14,17 @@ import java.util.Optional;
 
 public interface JobRequirementsRepository extends JpaRepository<JobRequirement,Long> {
     List<JobRequirement> findByJobIdOrderByDisplayOrderAsc(Long id);
-    Optional<JobRequirement> findByIdAndJobId(Long id, Long jobId);
+
+    @Query(
+             value= """
+                     SELECT jr.id,jr.requirementType,jr.content
+                     FROM Job j
+                     LEFT JOIN JobRequirement jr ON jr.job.id=j.id
+                     WHERE j.id= :jobId
+                     ORDER BY jr.displayOrder ASC
+                """
+    )
+    List<JobRequirementResponse> findByIdAndJobId(@Param("jobId")Long jobId);
     @Query(
             value = """
                     SELECT m.role

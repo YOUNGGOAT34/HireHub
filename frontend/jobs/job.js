@@ -14,10 +14,10 @@ const avatarEl = document.getElementById("job-avatar")
 const SECTIONS = [
      { key: "description", title: "About the role" },
      { key: "responsibilities", title: "Responsibilities" },
-     { key: "Qualifications", title: "Qualifications" },
+     { key: "qualifications", title: "Qualifications" },
      { key: "preferredQualifications", title: "preferred qualifications" },
      { key: "niceToHave", title: "Nice To Have" },
-     { key: "aboutUs", title: "About us" }
+     
 ]
 
 if(!getToken()){
@@ -86,13 +86,16 @@ applyBtn?.addEventListener("click", function (event) {
 function renderJob(job) {
      document.title = job.title + " | HireHub"
      titleEl.textContent = job.title
+    
      companyEl.textContent = job.companyName
+     companyEl.href=`../companies/company.html?id=${encodeURIComponent(job.companyId)}`
      const posted = formatDate(job.createdAt)
      const parts = [job.location, posted ? "Posted " + posted : "", "Job ID: " + job.id]
      metaEl.textContent = parts.filter(Boolean).join(" . ")
      badgesEl?.replaceChildren(createBadges(job))
      sectionsEl?.replaceChildren()
      SECTIONS.forEach(function (section) {
+        
           const value = job[section.key]
           if (!isEmpty(value)) {
                sectionsEl.appendChild(createSection(section.title, value))
@@ -108,32 +111,23 @@ async function loadJob() {
           setStatus("No job selected")
           return
      }
-
+   
      const timeoutId=setTimeout(()=>{
           skeleton=jobLoadingTemplate()
           detailEl.before(skeleton)
      },100)
-
-     setStatus("Loading job")
+     detailEl.parentElement.setAttribute("aria-busy","true")
      try {
-          const results = await Promise.all(
-               [
-
-                    api.get("/jobs/" + encodeURIComponent(jobId)),
-                    api.get("/jobs/" + encodeURIComponent(jobId) + "/requirements")
-               ]
-          )
+          const job = await api.get("/jobs/" + encodeURIComponent(jobId))
           hidePageMessage(pageMessage)
-          const job = Object.assign({}, results[0], results[1])
           renderJob(job)
-          setStatus("")
           detailEl.classList.remove("hidden")
-     } catch (error) {
+     } catch (error){
           showPageMessage("Could not load job",error.message,pageMessage,null,loadJob)
      }finally{
           clearTimeout(timeoutId)
-          skeleton.remove()
-           setStatus("")
+          skeleton?.remove()
+          detailEl.parentElement.setAttribute("aria-busy","false")
      }
 }
 loadJob()

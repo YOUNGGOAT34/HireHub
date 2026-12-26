@@ -10,15 +10,6 @@ public record CompanyResponseSummary(Long id,
                                      Industry industry,
                                      String location,
                                      @JsonProperty("openJobs")int openJobsCount){
-    public static CompanyResponseSummary from(Company company) {
 
-           return new CompanyResponseSummary(
-                   company.getId(),
-                   company.getName(),
-                   company.getTagline(),
-                   company.getIndustry(),
-                   company.getLocation(),
-                   company.getOpenJobsCount()
-           );
-    }
 }
+

@@ -32,6 +32,8 @@ public class Company {
      private String description;
      @Column(name = "open_jobs_count", insertable = false, updatable = false)
      private int openJobsCount;
+     @Column(name="employees_count",insertable = false,updatable = false)
+     private int employeesCount;
      @OneToMany(mappedBy = "company",cascade = CascadeType.ALL, orphanRemoval =true)
      private List<Job> jobs;
      @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -90,12 +92,12 @@ public class Company {
           return this.openJobsCount;
      }
 
-     public void setOpenJobsCount(int openJobsCount){
-           this.openJobsCount=openJobsCount;
-     }
-
      public void setDescription(String description) {
           this.description = description;
+     }
+
+     public int getEmployeesCount(){
+           return this.employeesCount;
      }
 
      public List<Job> getJobs() {
