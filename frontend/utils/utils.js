@@ -6,6 +6,21 @@ export const STATUS_LABELS={
     NOT_LOOKING:"Not looking"
 }
 
+export const INDUSTRY_LABELS={
+         FINTECH:"Fintech",
+          HEALTHTECH:"Healthtech",
+          EDTECH:"Edtech",
+          ECOMMERCE:"Ecommerce",
+          SAAS_CLOUD:"Saas cloud",
+          AI_DATA:"AI Data",
+          CYBERSECURITY:"Cybersecurity",
+          TELECOM:"Telecom",
+          LOGISTICS:"Logistics",
+          MEDIA_ENTERTAINMENT:"Media Entertainment",
+          CONSULTING:"Consulting",
+          OTHER:"Other"
+}
+
 function createBadge(text){
      const badge=document.createElement("span")
      badge.className="badge"

@@ -23,7 +23,8 @@ import java.util.Set;
 public class CompanyController {
      private final CompanyService companyService;
      public CompanyController(CompanyService companyService){
-          this.companyService=companyService;
+
+         this.companyService=companyService;
      }
 
      @GetMapping
@@ -64,7 +65,7 @@ public class CompanyController {
      }
 
      @GetMapping("/{id}")
-     public ResponseEntity<CompanyResponse> getCompanyById(@PathVariable @Positive(message="Id must be greater than zero") Long id){
+     public ResponseEntity<CompanyResponseSummary> getCompanyById(@PathVariable @Positive(message="Id must be greater than zero") Long id){
          return ResponseEntity.ok(companyService.getCompanyById(id));
      }
 

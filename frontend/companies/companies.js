@@ -1,26 +1,13 @@
 
 import {api} from "../utils/api.js"
-import { showPageMessage,hidePageMessage} from "../utils/utils.js";
+import { showPageMessage,INDUSTRY_LABELS,hidePageMessage} from "../utils/utils.js";
 
 const PAGE_SIZE=10
 let nextPage=0;
 
 (()=>{
 
-const INDUSTRY_LABELS={
-         FINTECH:"Fintech",
-          HEALTHTECH:"Healthtech",
-          EDTECH:"Edtech",
-          ECOMMERCE:"Ecommerce",
-          SAAS_CLOUD:"Saas cloud",
-          AI_DATA:"AI Data",
-          CYBERSECURITY:"Cybersecurity",
-          TELECOM:"Telecom",
-          LOGISTICS:"Logistics",
-          MEDIA_ENTERTAINMENT:"Media Entertainment",
-          CONSULTING:"Consulting",
-          OTHER:"Other"
-}
+
 
 function populateIndustrySelect(selectElement){
        if(!selectElement) return
@@ -83,7 +70,7 @@ const companyList=document.getElementById("companies-list")
 const pageMessage=document.getElementById("companies-message")
 const loadMoreBtn=document.getElementById("load-more")
 
-   let activeSearchQuery=null
+  let activeSearchQuery=null
   const searchFiltersForm=document.getElementById("companies-filters")
   const clearFiltersBtn=document.getElementById("clear-filters")
   clearFiltersBtn?.addEventListener("click",(event)=>{
