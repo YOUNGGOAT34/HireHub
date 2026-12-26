@@ -20,8 +20,8 @@ const loadMoreBtn = document.getElementById("load-more-btn")
 const pageMessage=document.getElementById("jobs-message")
 
 async function loadJobs() {
+   const skeletons=[]
     const timeoutId=setTimeout(()=>{
-       const skeletons=[]
        for(let i=0;i<PAGE_SIZE;i++){
            skeletons.push(createLoadingTemplate())
        }

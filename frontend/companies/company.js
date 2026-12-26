@@ -1,5 +1,6 @@
 import { api } from "../utils/api.js"
-import { INDUSTRY_LABELS } from "../utils/utils.js"
+import { createJobCard, INDUSTRY_LABELS } from "../utils/utils.js"
+
 
 (()=>{
     
@@ -10,12 +11,35 @@ import { INDUSTRY_LABELS } from "../utils/utils.js"
     const peopleBtn=document.getElementById("tab-people")
     const aboutBtn=document.getElementById("tab-about")
     const tabs=[jobsBtn,peopleBtn,aboutBtn].filter(Boolean)
+    async function loadCompanyPeople(){
+        const companyJobs=document.getElementById("company-jobs")
+          try{
+              const data=await api.get(`/jobs/search?companyId=${companyId}`)
+              const jobs=data.content || []
+              const cards=jobs.map((job)=>createJobCard(job))
+             
+              companyJobs.append(...cards)
+          }catch(error){
+             console.log(error.message)
+          }
+    }
     tabs.forEach((clickedTab)=>{
            clickedTab.addEventListener("click",()=>{
                 tabs.forEach((tab)=>{
                         const isSelected=tab==clickedTab
                         tab.setAttribute("aria-selected",String(isSelected))
+
+                        const panelId=tab.getAttribute("aria-controls")
+                        
+                        const panel=panelId? document.getElementById(panelId) : null
+                        if(panel) panel.hidden=!isSelected
                 })
+
+                if(clickedTab===jobsBtn){
+                     if(!companyId) return
+                     loadCompanyPeople()
+                     
+                }
            })
     })
     
